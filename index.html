@@ -1,12 +1,12 @@
-<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.7.1 优化换新 · 文件必须完整下载，见页脚徽标 -->
+<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.8 单词时代 · 文件必须完整下载，见页脚徽标 -->
 <!DOCTYPE html>
 <!-- build 20261112-0112 -->
-<!-- v1.5.7.1 优化换新 -->
+<!-- v1.5.8 单词时代 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考研成长系统 v1.5.7.1「优化换新」</title>
+<title>考研成长系统 v1.5.8「单词时代」</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.7.1</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -2409,17 +2409,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 
 <!-- 背单词默写 v1.5.6-v1 -->
 <div id="page-vocab" class="page">
-  <header class="dl-head">
-    <div>
-      <div class="pv-kicker">VOCAB WORKSHEET · 默写台 v2.9</div>
-      <div class="pv-title" style="margin-bottom:6px">📝 背单词默写</div>
-      <div class="pv-sub" id="vcSub2">按今日任务分类 · 每任务独立窗口</div>
-    </div>
-    <span id="vcTimer" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--gold-l);border:1px solid rgba(232,163,61,.4);border-radius:999px;padding:5px 14px;background:rgba(240,179,92,.07);white-space:nowrap">⏱ --:--</span>
-  </header>
-  <div id="vcGate"></div>
-  <div id="vcTabs" style="display:none;gap:8px;margin-bottom:12px;flex-wrap:wrap"></div>
-  <section class="dl-panel" id="vcBody"></section>
+  <div id="vb-host"></div>
 </div>
 <!-- 邮件 v2 -->
 <div id="page-mail" class="page">
@@ -6145,7 +6135,7 @@ function submitDaily(){
   /* 背单词打卡：不再单独登记，与其他任务一致——当天有完成且填了 EP 的背单词任务即视为打卡 */
   let didVocab=state.todayTasks.some(function(t){if(!(t.completed&&t.baseEp!==''))return false;const tg=getTag(t.tagId);return tg&&tg.path.join(' ').indexOf('背单词')>-1;});
   state.didVocab=didVocab;
-  const listClearToday=0;
+  const listClearToday=(typeof vocabClearedToday==='function')?vocabClearedToday():0;
   const mods=calcBrawlMods();
   const sk=state.brawlSkills||{exemptTagId:null};
   const evo=getEvolveMods();
@@ -9074,7 +9064,7 @@ function grantRW2(rw,tagId){Object.keys(rw).forEach(function(k){if(k==='_mats'){
 
 function renderAnnouncements(){
   const box=document.getElementById('ann-list');if(!box)return;
-  const list=[{t:'📢 v1.5.7.1 优化换新',d:'每日登记改单栏并上移增益矩阵 · 天赋/进化/乱斗三页重做 · 扣减统一双轨（完成缺口+未完成扣罚）· 杯赛与竞技奖励改走邮箱 · 随机周期任务与行情现实化（详见邮件）',c:'#34c759'},{t:'📢 v1.5.2.3 进度可视化+杯赛重做（最终版）',d:'完成条四档变色+封印金段 · 五件专属功能进度UI · 全杯赛父级化重置（冲刺5天5不同父级/核心杯周五~周日双标签任选/科目级计分）· 追踪标记入任务卡（详见邮件）',c:'#ff3b30'},{t:'📢 v1.5.2.2 平衡与修复',d:'乱斗属性确认后锁定/可撤销 · 超额改为70%保底 · 结算弹窗新增增益构成审计 · 大量bug修复与数值对齐图面（详见邮件）',c:'#ff3b30'},{t:'📢 v1.5.2.1 修复更新',d:'修复长期任务EP入口（仅在每日登记填入，完成后自动回写、杜绝逾期误扣50%）；或昼或夜与账单文案对齐1.5.1表；邮件新增一键读取。玩法加成全面审计修复进行中，详见邮件。',c:'#007aff'},{t:'📢 v1.5.2 精英降临',d:'🎖️ 精英任务：考研英二/过级单词、专业课作业/备考、刷题改错标签开放性能调整（锁定前四元素±10%、SP±5%、此消彼长、性能分参考、100积分常驻面板、耐久系统、ELITE标识）；🎴 专属功能×6 代币商品（600-1200，第5槽Lv.28随首槽、每日可切换一次）：16追踪标记/17越战越勇/18残骸强化/19漫画爆炸/20封印无双/21善恶之交；功能属性四项调整（灵魂武者+进化5%、韧性20%、母体威慑15%/10%、以一当十20%）；质量权重60/25/8/7。',c:'#d9832a'},{t:'📢 v1.5.1.1 修复更新',d:'修复：背单词打卡连击不再因历史记录虚挂（断一天即清零）；无限火力（3号乱斗属性）正式接线；结算明细重排（任务侧增益归入各任务、幸运/置顶同列，全局增益汇总底部）；邮件改为标题列表、点开查看。',c:'#007aff'},{t:'📢 v1.5.1 天赋降温',d:'❄️ 33个天赋数值全面下调（稳步积累25%→4%、时政闭环70%→7%、语言攻坚80%→8%等，详见天赋页）；🔥 不灭阳炎重做：首扣15%→7%、每分钟追加1%→0.7%、持续100→143分钟、锁定期15→10分钟、首任务加成70%→20%，且燃烧期间可随时手动结束（扣除不低于7%）；🔮 心态壁垒借用的属性效果降为30%（乱斗模式持续40分钟/灵魂武者20分钟）；⚡ 属性强化：乱斗放大100%→10%、新增进化效果放大5%、结算扣除15%→6%。',c:'#007aff'},{t:'📢 v1.5.0.2 进化数值平衡',d:'📉 升级门槛全面上调：<300=1级 → 每+200升1级至1500=8级 → 1500–1899平台期 → 1900=9级大门槛 → 2300=10级满级（原2064EP一天满级的情况不再出现）；⚔️ 攻击10级复利利率 0.7%→0.3%/秒。另修复：体验卡期间装备的功能属性在正赛解锁后不再越槽生效（按实际解锁槽位数截断）；体验卡到期且未到Lv.28时属性清零从0开始。🏷️ 标签最大EP下调11处（明细见邮件）。📦 材料修复与降门槛：入全局池（仓库可见）、训练印记+2/任务、冲刺奖章改为「技能生效中或当天前2个完成」、巅峰凭证 90%→60%（明细见邮件）。',c:'#e8a33d'},{t:'📢 v1.5.0.1 进化9/10级重做',d:'⚔️ 攻击：9级「💰复利」——每秒额外获得当前EP的0.01%（10级升至0.03%/秒，9级阶段利息在升10级时定格（1.5.0.2起）），计息基数为经天赋/功能/全部等级增益后的获得EP；🛡️ 防御：9级「⚖️缓刑」——豁免最多2个未完成任务并自动顺延明日，再未完成罚率×1.5几何滚动（上限100%），10级豁免全部；幸运任务回归通用逻辑（≥5任务1个），母体威慑全玩法统一早/中/晚时段。',c:'#e8a33d'},{t:'📢 v1.5.0 终极进化',d:'🧬 全新玩法「进化」：与乱斗同级解锁（Lv.33），更新发放体验卡×1。选定后选择攻击/防御路径，完成任务按原始填入EP从Lv.1成长至Lv.10（1500=8级→1900=9级大门槛→2300满级）。每级小增益+3/6/9级随机大幅增益，最大EP/扣减变化实时显示在任务卡上。',c:'#e8a33d'},{t:'📢 v1.4.9.1 赛季UI与修复',d:'①顶栏与首页新增赛季可视化（序号/主题/持续月份，艺术字呈现），首页点击可查看赛季简介（主题配色+内涵意象，本赛季「并肩有光」：你不是一个人，并肩之处便有光）与通行证奖励一览；②通行证等级奖励改为段位式分层展示（每10级一档，单击展开查看每级内容）；③公告栏限高滚动；④修复周期任务副本逾期后仍留在每日登记、以及未完成副本到点不跳过的问题。',c:'#ff2d95'},{t:'📢 v1.4.9 通行证上线',d:'🎫 全新模块「通行证」：两月一季，共100级（每级4000 LP）。S1赛季「并肩有光」现已开启（2026.09.30–11.30，秋光同路主题全站换肤，面板为浅象牙色保证阅读体验）：日常结算最终EP×3计入LP（特殊玩法加成EP同样计入），每周6个词条任务各+5000 LP，每日签到+50里程币。升级自动发放积分/里程币/代币/票券/材料/💠核心/终极升级碎片，20/40/60/80/100级送赛季主题称号（并入成就称号）。里程商店每10级解锁一个模块（Lv.80全解锁）：可换经验卡、重铸券、核心、终极升级碎片（5片合成终极改装包）、扣罚降低10%/20%/50%（上限-50%），Lv.100可里程币+代币换终极升级。赛季结束冷却3天后开启新季 · 🔓 任务锁定机制改版：可随时解锁再编辑（仅未完成可改，已完成只读；删除仍扣标签上限10%EP，解锁后新增任务未完成罚率+50%；幸运任务按条件重新校验，满足则随机补发）',c:'#ff2d95'},{t:'📢 v1.4.8 大更新',d:'🧾 结算页改版：顶部展示真实EP/增益EP/扣减EP/最终EP四项汇总，任务EP明细改为点击展开折叠式，未完成任务额外标注"若完成可减少的损失" · 🔧 逆境追赶潜能改为只在第1栏出现、选择后当天免罚修改3次（任务修改机制见 v1.4.9 公告：解锁再编辑） · ⚡ 33号天赋"绝对免疫"重做"属性强化"：经典模式被动效果+20%，乱斗模式乱斗效果翻倍但结算EP-15% · 🔁 循环温故天赋新增适用「旧list重刷」「旧list新轮次」标签 · 🛒 商店：积分兑代币不限购，天赋额外抽取降至100代币 · ⚔️ 竞技时长90→120分钟，窗口内任务EP达标签上限90%时资格分+50 · 🏆 各杯赛卡片新增本期剩余时间显示',c:'#007aff'},{t:'📢 v1.4.7.4 修复',d:'🛠 修复冲刺锦标赛及杯赛只统计精确标签的问题：父级标签悬赏现在会计入其全部子标签任务（如 本科·专业课 悬赏可计入 课堂/作业/备考 任务），往届冲刺奖杯自动按新口径重算 · 🛠 修复冲刺锦标赛今日目标当天不点亮的问题（现在实时读取今日任务）· 🛠 修复精研核心杯往届补领按钮点击无反应，失败时会提示具体原因',c:'#ff9500'},{t:'📢 v1.4.7.3 修复',d:'🛠 修复杯赛与竞技结算奖励未正确入账的问题：历史漏发的杯赛奖励自动补发，竞技结算奖励补挂到原结算邮件（邮箱点领取即可）· 📮 竞技周结算奖励自动入账，结算邮件列明奖励明细 · 🛠 修复精研核心杯周末结束后补领入口被隐藏 · 🛠 修复背单词打卡勾选不存档：重开/更新后勾选不再丢失，连续打卡不再误断 · 🎨 标签配色扩展为7档（新增红/黄两档），7款SP涂装视觉全面优化',c:'#ff9500'},{t:'📢 v1.4.7.1 修复',d:'🛠 修复每日登记首屏仍显示旧版质量EP输入框的问题，任务状态评价面板现在打开即显示',c:'#ff9500'},{t:'📢 v1.4.7 大版本更新',d:'📋 质量EP重做：改为任务状态评价（正确率50%/专注度30%/用时5%/基本状态15%，默认60可改），加权平均×（最大EP-完成EP）自动得出 · 🔄 周期任务错过的副本次日自动清理，不再滞留 · ⚔️ 竞技平衡：挑战频率下调+幽灵活跃度分档，排行榜更真实',c:'#ff3b30'},{t:'📢 v1.4.6.4 更新',d:'🎖️ 军衔升级提示弹窗 · 🎒 新增仓库页（商店可直达）· ⚔️ 竞技改版：移除基地袭击，挑战失利进复仇名单、均可复仇，离线对战自动补算、0-6点降频为每小时5%',c:'#ff3b30'},{t:'📢 v1.4.6 定稿',d:'杯赛五赛制 · 影子竞技 · 标签四维改装+SP · 邮箱/日历/公告栏/游戏指南 全部上线。',c:'#007aff'}];
+  const list=[{t:'📢 v1.5.8 单词时代',d:'背单词模块重做为对战闯关 · 每个小标签独立战场（词库/题库/成绩互不影响）· 同套一客观一主观、伤害总量恒定 · 字母格严格 3×3 / 4×3、20 秒、可改方框 · 题库抽取动画 · 正确率改为「击败比率与答题正确率」的平均（详见邮件）',c:'#34c759'},{t:'📢 v1.5.7.1 优化换新',d:'每日登记改单栏并上移增益矩阵 · 天赋/进化/乱斗三页重做 · 扣减统一双轨（完成缺口+未完成扣罚）· 杯赛与竞技奖励改走邮箱 · 随机周期任务与行情现实化（详见邮件）',c:'#34c759'},{t:'📢 v1.5.2.3 进度可视化+杯赛重做（最终版）',d:'完成条四档变色+封印金段 · 五件专属功能进度UI · 全杯赛父级化重置（冲刺5天5不同父级/核心杯周五~周日双标签任选/科目级计分）· 追踪标记入任务卡（详见邮件）',c:'#ff3b30'},{t:'📢 v1.5.2.2 平衡与修复',d:'乱斗属性确认后锁定/可撤销 · 超额改为70%保底 · 结算弹窗新增增益构成审计 · 大量bug修复与数值对齐图面（详见邮件）',c:'#ff3b30'},{t:'📢 v1.5.2.1 修复更新',d:'修复长期任务EP入口（仅在每日登记填入，完成后自动回写、杜绝逾期误扣50%）；或昼或夜与账单文案对齐1.5.1表；邮件新增一键读取。玩法加成全面审计修复进行中，详见邮件。',c:'#007aff'},{t:'📢 v1.5.2 精英降临',d:'🎖️ 精英任务：考研英二/过级单词、专业课作业/备考、刷题改错标签开放性能调整（锁定前四元素±10%、SP±5%、此消彼长、性能分参考、100积分常驻面板、耐久系统、ELITE标识）；🎴 专属功能×6 代币商品（600-1200，第5槽Lv.28随首槽、每日可切换一次）：16追踪标记/17越战越勇/18残骸强化/19漫画爆炸/20封印无双/21善恶之交；功能属性四项调整（灵魂武者+进化5%、韧性20%、母体威慑15%/10%、以一当十20%）；质量权重60/25/8/7。',c:'#d9832a'},{t:'📢 v1.5.1.1 修复更新',d:'修复：背单词打卡连击不再因历史记录虚挂（断一天即清零）；无限火力（3号乱斗属性）正式接线；结算明细重排（任务侧增益归入各任务、幸运/置顶同列，全局增益汇总底部）；邮件改为标题列表、点开查看。',c:'#007aff'},{t:'📢 v1.5.1 天赋降温',d:'❄️ 33个天赋数值全面下调（稳步积累25%→4%、时政闭环70%→7%、语言攻坚80%→8%等，详见天赋页）；🔥 不灭阳炎重做：首扣15%→7%、每分钟追加1%→0.7%、持续100→143分钟、锁定期15→10分钟、首任务加成70%→20%，且燃烧期间可随时手动结束（扣除不低于7%）；🔮 心态壁垒借用的属性效果降为30%（乱斗模式持续40分钟/灵魂武者20分钟）；⚡ 属性强化：乱斗放大100%→10%、新增进化效果放大5%、结算扣除15%→6%。',c:'#007aff'},{t:'📢 v1.5.0.2 进化数值平衡',d:'📉 升级门槛全面上调：<300=1级 → 每+200升1级至1500=8级 → 1500–1899平台期 → 1900=9级大门槛 → 2300=10级满级（原2064EP一天满级的情况不再出现）；⚔️ 攻击10级复利利率 0.7%→0.3%/秒。另修复：体验卡期间装备的功能属性在正赛解锁后不再越槽生效（按实际解锁槽位数截断）；体验卡到期且未到Lv.28时属性清零从0开始。🏷️ 标签最大EP下调11处（明细见邮件）。📦 材料修复与降门槛：入全局池（仓库可见）、训练印记+2/任务、冲刺奖章改为「技能生效中或当天前2个完成」、巅峰凭证 90%→60%（明细见邮件）。',c:'#e8a33d'},{t:'📢 v1.5.0.1 进化9/10级重做',d:'⚔️ 攻击：9级「💰复利」——每秒额外获得当前EP的0.01%（10级升至0.03%/秒，9级阶段利息在升10级时定格（1.5.0.2起）），计息基数为经天赋/功能/全部等级增益后的获得EP；🛡️ 防御：9级「⚖️缓刑」——豁免最多2个未完成任务并自动顺延明日，再未完成罚率×1.5几何滚动（上限100%），10级豁免全部；幸运任务回归通用逻辑（≥5任务1个），母体威慑全玩法统一早/中/晚时段。',c:'#e8a33d'},{t:'📢 v1.5.0 终极进化',d:'🧬 全新玩法「进化」：与乱斗同级解锁（Lv.33），更新发放体验卡×1。选定后选择攻击/防御路径，完成任务按原始填入EP从Lv.1成长至Lv.10（1500=8级→1900=9级大门槛→2300满级）。每级小增益+3/6/9级随机大幅增益，最大EP/扣减变化实时显示在任务卡上。',c:'#e8a33d'},{t:'📢 v1.4.9.1 赛季UI与修复',d:'①顶栏与首页新增赛季可视化（序号/主题/持续月份，艺术字呈现），首页点击可查看赛季简介（主题配色+内涵意象，本赛季「并肩有光」：你不是一个人，并肩之处便有光）与通行证奖励一览；②通行证等级奖励改为段位式分层展示（每10级一档，单击展开查看每级内容）；③公告栏限高滚动；④修复周期任务副本逾期后仍留在每日登记、以及未完成副本到点不跳过的问题。',c:'#ff2d95'},{t:'📢 v1.4.9 通行证上线',d:'🎫 全新模块「通行证」：两月一季，共100级（每级4000 LP）。S1赛季「并肩有光」现已开启（2026.09.30–11.30，秋光同路主题全站换肤，面板为浅象牙色保证阅读体验）：日常结算最终EP×3计入LP（特殊玩法加成EP同样计入），每周6个词条任务各+5000 LP，每日签到+50里程币。升级自动发放积分/里程币/代币/票券/材料/💠核心/终极升级碎片，20/40/60/80/100级送赛季主题称号（并入成就称号）。里程商店每10级解锁一个模块（Lv.80全解锁）：可换经验卡、重铸券、核心、终极升级碎片（5片合成终极改装包）、扣罚降低10%/20%/50%（上限-50%），Lv.100可里程币+代币换终极升级。赛季结束冷却3天后开启新季 · 🔓 任务锁定机制改版：可随时解锁再编辑（仅未完成可改，已完成只读；删除仍扣标签上限10%EP，解锁后新增任务未完成罚率+50%；幸运任务按条件重新校验，满足则随机补发）',c:'#ff2d95'},{t:'📢 v1.4.8 大更新',d:'🧾 结算页改版：顶部展示真实EP/增益EP/扣减EP/最终EP四项汇总，任务EP明细改为点击展开折叠式，未完成任务额外标注"若完成可减少的损失" · 🔧 逆境追赶潜能改为只在第1栏出现、选择后当天免罚修改3次（任务修改机制见 v1.4.9 公告：解锁再编辑） · ⚡ 33号天赋"绝对免疫"重做"属性强化"：经典模式被动效果+20%，乱斗模式乱斗效果翻倍但结算EP-15% · 🔁 循环温故天赋新增适用「旧list重刷」「旧list新轮次」标签 · 🛒 商店：积分兑代币不限购，天赋额外抽取降至100代币 · ⚔️ 竞技时长90→120分钟，窗口内任务EP达标签上限90%时资格分+50 · 🏆 各杯赛卡片新增本期剩余时间显示',c:'#007aff'},{t:'📢 v1.4.7.4 修复',d:'🛠 修复冲刺锦标赛及杯赛只统计精确标签的问题：父级标签悬赏现在会计入其全部子标签任务（如 本科·专业课 悬赏可计入 课堂/作业/备考 任务），往届冲刺奖杯自动按新口径重算 · 🛠 修复冲刺锦标赛今日目标当天不点亮的问题（现在实时读取今日任务）· 🛠 修复精研核心杯往届补领按钮点击无反应，失败时会提示具体原因',c:'#ff9500'},{t:'📢 v1.4.7.3 修复',d:'🛠 修复杯赛与竞技结算奖励未正确入账的问题：历史漏发的杯赛奖励自动补发，竞技结算奖励补挂到原结算邮件（邮箱点领取即可）· 📮 竞技周结算奖励自动入账，结算邮件列明奖励明细 · 🛠 修复精研核心杯周末结束后补领入口被隐藏 · 🛠 修复背单词打卡勾选不存档：重开/更新后勾选不再丢失，连续打卡不再误断 · 🎨 标签配色扩展为7档（新增红/黄两档），7款SP涂装视觉全面优化',c:'#ff9500'},{t:'📢 v1.4.7.1 修复',d:'🛠 修复每日登记首屏仍显示旧版质量EP输入框的问题，任务状态评价面板现在打开即显示',c:'#ff9500'},{t:'📢 v1.4.7 大版本更新',d:'📋 质量EP重做：改为任务状态评价（正确率50%/专注度30%/用时5%/基本状态15%，默认60可改），加权平均×（最大EP-完成EP）自动得出 · 🔄 周期任务错过的副本次日自动清理，不再滞留 · ⚔️ 竞技平衡：挑战频率下调+幽灵活跃度分档，排行榜更真实',c:'#ff3b30'},{t:'📢 v1.4.6.4 更新',d:'🎖️ 军衔升级提示弹窗 · 🎒 新增仓库页（商店可直达）· ⚔️ 竞技改版：移除基地袭击，挑战失利进复仇名单、均可复仇，离线对战自动补算、0-6点降频为每小时5%',c:'#ff3b30'},{t:'📢 v1.4.6 定稿',d:'杯赛五赛制 · 影子竞技 · 标签四维改装+SP · 邮箱/日历/公告栏/游戏指南 全部上线。',c:'#007aff'}];
   const dc=getDayCupInfo();const dtag=getTag(dc.tagId);
   if(dc.active)list.push({t:'🏆 日杯今日开启',d:'指定「'+cupName(dc.tagId)+'」，1 能量报名，冠军 🪙15。',c:'#ff9500'});
   else list.push({t:'🏆 日杯预告',d:'下一次日杯：'+dc.daysToActive+' 天后（'+dc.dateStr+'），前一天邮件提醒。',c:'#ff9500'});
@@ -16046,7 +16036,7 @@ try{T();}catch(e){}
 (function(){
 'use strict';
 
-try{document.title='考研成长系统 v1.5.7.1「优化换新」';}catch(e){}
+try{document.title='考研成长系统 v1.5.8「单词时代」';}catch(e){}
 try{Array.prototype.forEach.call(document.querySelectorAll('span'),function(s){if((s.textContent||'').indexOf('UI-v2.4')>-1)s.textContent='1.5.4';});}catch(e){}
 
 /* ---------- ② 公告栏 ---------- */
@@ -22013,10 +22003,10 @@ window.cupSignFX=function(cupName,energy){
 
 /* ================= 首页 · 华为风版本热门海报轮播 ================= */
 var HP_SLIDES=[
- {cls:'s-fin',art:'🧭',ver:'v1.5.7.1 · 当前版本',name:'优化换新 · 全站重整',en:'RENEWAL UPDATE',
-  desc:'每日登记单栏重排 + 台账可回看 · 天赋/进化/乱斗三页重做 · 扣减口径统一为双轨 · 杯赛与竞技奖励改由邮箱发放 · 行情引擎现实化。',
-  cta:'查看每日登记',page:'daily',
-  tabs:[{ic:'📋',lb:'每日登记',pg:'DAILY',page:'daily'},{ic:'🎯',lb:'天赋',pg:'TALENT',page:'talent'},{ic:'🧬',lb:'进化',pg:'EVOLVE',page:'evolve'}]},
+ {cls:'s-fin',art:'🗣',ver:'v1.5.8 · 当前版本',name:'单词时代 · 背单词重构',en:'WORD ERA',
+  desc:'背单词改对战闯关：每个小标签独立战场、单词录入与四套题库各自独立 · 字母格严格 3×3 / 4×3、20 秒、同字母任选 · 抽题库动画 · 正确率取「击败比率 + 答题正确率」平均。',
+  cta:'进入背单词',page:'vocab',
+  tabs:[{ic:'🗣',lb:'背单词',pg:'VOCAB',page:'vocab'},{ic:'📋',lb:'每日登记',pg:'DAILY',page:'daily'},{ic:'🎫',lb:'通行证',pg:'PASS',page:'pass'}]},
  {cls:'s-fin',art:'📈',ver:'v1.5.6.1 · 常驻热门',name:'交易所 × 货币股市',en:'EXCHANGE & STOCK MARKET',
   desc:'19 种货品幽灵撮合 · 万人在线虚拟市场 · 双币汇率对锁 · 概念股六板块 —— 黑币经济全速运转。',
   cta:'进入金融中心',page:'exchange',
@@ -24346,7 +24336,7 @@ body>div:has(#gain-ok){background:rgba(9,16,29,.72)!important;backdrop-filter:bl
   /* ---------- ① 冬季视觉 ---------- */
   function applyWinter(){
     try{
-      document.title='考研成长系统 v1.5.7.1「优化换新」';
+      document.title='考研成长系统 v1.5.8「单词时代」';
       /* v2.0：赛季标识统一为 s2（'winter' 保留为别名，老样式若写 [data-season=winter] 仍生效） */
       document.documentElement.setAttribute('data-season','s2');
       document.documentElement.setAttribute('data-season-alias','winter');
@@ -32306,15 +32296,14 @@ html[data-season="s2"]{
 <script id="v239-shelf">
 (function(){
   if(window.__shelf239)return; window.__shelf239=1;
-  var OFF=['exchange','treasure','deals'];
+  var OFF=['treasure','deals'];
   var NAMES={exchange:'交易所',treasure:'宝藏冲刺',deals:'特惠'};
   function toastShelf(n){ try{ if(typeof toast==='function')toast('「'+(NAMES[n]||n)+'」已下架'); }catch(e){} }
   function hideNav(){
     try{
       var t=document.getElementById('nd-opt-treasure'); if(t)t.style.display='none';
       document.querySelectorAll('button[data-nd="deals"]').forEach(function(b){b.style.display='none';});
-      var opts=document.querySelectorAll('#menu-panel .nd-opt, .nd-opt');
-      opts.forEach(function(o){ if(/交易所/.test(o.textContent||'')) o.style.display='none'; });
+      /* v1.5.7.1：交易所已恢复，不再隐藏其导航项 */
     }catch(e){}
   }
   var _sw=window.switchPage;
@@ -32547,6 +32536,24 @@ function vocabClearedCount(){
   }catch(e){ return 0; }
 }
 window.vocabClearedCount=vocabClearedCount;
+/* 今天通过（四套题库全胜）的小标签战场数量 → 结算时自动记 W4 通关 */
+function vocabClearedToday(){
+  try{
+    var t=todayStr(),n=0,pools=(state&&state.vb&&state.vb.pools)||{};
+    Object.keys(pools).forEach(function(k){
+      var c=pools[k]&&pools[k].campaign;
+      if(!c||!c.passed)return;
+      if(c.passedKey===t)return n++;
+      if(c.passedAt){
+        var d=new Date(c.passedAt);
+        var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(key===t)return n++;
+      }
+    });
+    return n;
+  }catch(e){ return 0; }
+}
+window.vocabClearedToday=vocabClearedToday;
 </script>
 <script id="v171-update">
 /* ============ v1.5.7.1「优化换新」：公告 + 邮件 ============ */
@@ -32645,7 +32652,7 @@ window.vocabClearedCount=vocabClearedCount;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.7.1';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -32665,6 +32672,1105 @@ window.vocabClearedCount=vocabClearedCount;
   }catch(e){}
   setTimeout(ensureV171,4200);
   setTimeout(syncTopVer,5200);
+})();
+</script>
+<style id="v244-vbattle-css">
+/* ===== 背单词对战 v1.5.7.1 ===== */
+#vb-card{margin-bottom:12px}
+#vb-card .vb-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#vb-card .vb-kick{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.2em;color:#5d7590}
+#vb-card .vb-title{font-size:17px;font-weight:800;color:#e6f0ff}
+#vb-card .vb-badge{margin-left:auto;font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid rgba(140,180,240,.3);color:#a9c1da;background:rgba(124,196,255,.06)}
+#vb-card .vb-badge.on{border-color:rgba(126,226,160,.5);color:#7ee2a0;background:rgba(126,226,160,.08)}
+#vb-card .vb-badge.war{border-color:rgba(255,138,128,.5);color:#ff9a8a;background:rgba(255,59,48,.08)}
+#vb-card .vb-hint{font-size:12px;color:#8ea8c8;line-height:1.7;margin-bottom:10px}
+#vb-card .vb-hint b{color:#cfe3f8}
+#vb-card textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid #1e2f47;border-radius:10px;background:#0d1826;color:#e6f0ff;font-size:13px;line-height:1.6;box-sizing:border-box;font-family:inherit}
+#vb-card textarea:focus{outline:none;border-color:#6f9fd0;box-shadow:0 0 0 3px rgba(140,180,240,.18)}
+#vb-card .vb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#vb-card .vb-in{flex:1;min-width:130px;padding:9px 11px;border:1px solid #1e2f47;border-radius:9px;background:#0d1826;color:#e6f0ff;font-size:13px;box-sizing:border-box}
+#vb-card .vb-in:focus{outline:none;border-color:#6f9fd0}
+#vb-card .vb-btn{padding:9px 15px;border-radius:9px;border:1px solid rgba(140,180,240,.3);background:rgba(124,196,255,.08);color:#dbe7f6;font-size:12.5px;font-weight:700;cursor:pointer}
+#vb-card .vb-btn:hover{background:rgba(124,196,255,.16);color:#fff}
+#vb-card .vb-btn.pri{border-color:rgba(124,196,255,.55);background:linear-gradient(135deg,#7cc4ff,#3f7fc4);color:#06121f}
+#vb-card .vb-btn.war{border-color:rgba(255,138,128,.55);background:linear-gradient(135deg,#ff8a6e,#c2401f);color:#1a0700}
+#vb-card .vb-btn:disabled{opacity:.45;cursor:not-allowed}
+#vb-card .vb-list{max-height:190px;overflow:auto;margin-top:10px;border:1px solid rgba(140,180,240,.16);border-radius:10px}
+#vb-card .vb-item{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid rgba(140,180,240,.08);font-size:12.5px}
+#vb-card .vb-item:last-child{border-bottom:none}
+#vb-card .vb-item b{color:#cfe3f8;font-family:ui-monospace,Menlo,Consolas,monospace;min-width:110px}
+#vb-card .vb-item span{color:#a9c1da;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vb-card .vb-item i{cursor:pointer;color:#5d7590;font-style:normal;padding:0 4px}
+#vb-card .vb-item i:hover{color:#ff8a80}
+#vb-card .vb-stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+#vb-card .vb-stat div{font-size:11.5px;color:#7d92ad}
+#vb-card .vb-stat b{display:block;font-size:16px;color:#cfe3f8;font-weight:800}
+
+/* ===== 对战层 ===== */
+#vb-war{position:fixed;inset:0;z-index:9400;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,9,16,.86);backdrop-filter:blur(6px)}
+#vb-war.on{display:flex}
+#vb-war .vbw-box{width:min(760px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(140,180,240,.28);border-radius:18px;background:radial-gradient(circle at 70% -10%,rgba(255,90,70,.12),transparent 45%),linear-gradient(165deg,rgba(16,26,42,.99),rgba(8,13,22,.99));box-shadow:0 30px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(200,225,255,.06);padding:16px 18px 18px}
+#vb-war .vbw-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#vb-war .vbw-k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.2em;color:#8ea8c8}
+#vb-war .vbw-x{margin-left:auto;cursor:pointer;color:#5d7590;font-size:16px;padding:2px 8px}
+#vb-war .vbw-x:hover{color:#ff8a80}
+#vb-war .vbw-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#vb-war .vbw-bar{border:1px solid rgba(140,180,240,.18);border-radius:12px;padding:8px 10px;background:rgba(9,16,27,.7)}
+#vb-war .vbw-bar .t{display:flex;justify-content:space-between;font-size:11.5px;color:#a9c1da;margin-bottom:5px}
+#vb-war .vbw-bar .t b{font-family:ui-monospace,Menlo,Consolas,monospace}
+#vb-war .vbw-tr{height:9px;border-radius:6px;background:#0b1626;overflow:hidden;border:1px solid rgba(140,180,240,.12)}
+#vb-war .vbw-tr i{display:block;height:100%;transition:width .35s ease;border-radius:6px}
+#vb-war .vbw-boss i{background:linear-gradient(90deg,#ff3b30,#ff8a6e);box-shadow:0 0 14px -2px rgba(255,59,48,.7)}
+#vb-war .vbw-me i{background:linear-gradient(90deg,#3f7fc4,#7ee2a0);box-shadow:0 0 14px -2px rgba(126,226,160,.6)}
+#vb-war .vbw-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:#7d92ad;margin-bottom:10px;align-items:center}
+#vb-war .vbw-chip{padding:2px 9px;border-radius:999px;border:1px solid rgba(140,180,240,.22);font-family:ui-monospace,Menlo,Consolas,monospace}
+#vb-war .vbw-chip.hot{color:#ffd60a;border-color:rgba(255,214,10,.45);background:rgba(255,214,10,.08)}
+#vb-war .vbw-time{margin-left:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#cfe3f8}
+#vb-war .vbw-time.warn{color:#ff8a80}
+#vb-war .vbw-q{border:1px solid rgba(140,180,240,.2);border-radius:14px;padding:14px;background:rgba(11,20,34,.72)}
+#vb-war .vbw-type{font-size:11px;color:#7cc4ff;letter-spacing:.08em;margin-bottom:8px}
+#vb-war .vbw-stem{font-size:26px;font-weight:800;color:#eaf4ff;letter-spacing:.02em;word-break:break-word}
+#vb-war .vbw-stem.cn{font-size:20px;line-height:1.5}
+#vb-war .vbw-sub{font-size:12.5px;color:#8ea8c8;margin-top:6px}
+#vb-war .vbw-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#vb-war .vbw-opt{padding:11px 12px;border:1px solid rgba(140,180,240,.24);border-radius:10px;background:rgba(124,196,255,.05);color:#dbe7f6;font-size:13.5px;text-align:left;cursor:pointer;line-height:1.45}
+#vb-war .vbw-opt:hover{border-color:rgba(124,196,255,.55);background:rgba(124,196,255,.12)}
+#vb-war .vbw-opt.ok{border-color:rgba(126,226,160,.7);background:rgba(126,226,160,.16);color:#eafff2}
+#vb-war .vbw-opt.bad{border-color:rgba(255,59,48,.7);background:rgba(255,59,48,.14);color:#ffe4e0}
+#vb-war .vbw-in{width:100%;padding:12px;margin-top:12px;border:1px solid #1e2f47;border-radius:10px;background:#0d1826;color:#e6f0ff;font-size:15px;box-sizing:border-box}
+#vb-war .vbw-in:focus{outline:none;border-color:#6f9fd0;box-shadow:0 0 0 3px rgba(140,180,240,.18)}
+#vb-war .vbw-send{margin-top:10px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(124,196,255,.5);background:linear-gradient(135deg,#7cc4ff,#3f7fc4);color:#06121f;font-weight:800;font-size:13.5px;cursor:pointer}
+#vb-war .vbw-grid{display:grid;gap:4px;margin-top:12px;justify-content:center}
+#vb-war .vbw-cell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(140,180,240,.2);background:rgba(124,196,255,.05);color:#dbe7f6;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:700;cursor:pointer;user-select:none}
+#vb-war .vbw-cell:hover{border-color:rgba(124,196,255,.5)}
+#vb-war .vbw-cell.sel{border-color:#7cc4ff;background:rgba(124,196,255,.25);color:#fff}
+#vb-war .vbw-sel-str{text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#7cc4ff;letter-spacing:.16em;min-height:18px}
+#vb-war .vbw-fb{margin-top:11px;font-size:13.5px;min-height:20px;text-align:center}
+#vb-war .vbw-fb.ok{color:#7ee2a0}
+#vb-war .vbw-fb.bad{color:#ff8a80}
+#vb-war .vbw-fb .cri{color:#ffd60a;font-weight:800}
+#vb-war .vbw-dmg{position:absolute;pointer-events:none;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;animation:vbFloat 1s ease-out forwards}
+@keyframes vbFloat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-46px);opacity:0}}
+#vb-war .vbw-res{text-align:center;padding:6px 0 2px}
+#vb-war .vbw-res h3{font-size:22px;margin-bottom:6px}
+#vb-war .vbw-res .big{font-size:40px;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+#vb-war .vbw-res .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 4px;text-align:left}
+#vb-war .vbw-res .cell{border:1px solid rgba(140,180,240,.18);border-radius:10px;padding:9px 11px;background:rgba(9,16,27,.6)}
+#vb-war .vbw-res .cell small{display:block;font-size:10.5px;color:#7d92ad}
+#vb-war .vbw-res .cell b{font-size:17px;color:#cfe3f8;font-family:ui-monospace,Menlo,Consolas,monospace}
+#vb-war .vbw-res .star{color:#ffd60a;letter-spacing:.2em;font-size:18px;margin-top:8px}
+#vb-war .vbw-res .rule{font-size:11.5px;color:#7d92ad;line-height:1.8;margin-top:10px;text-align:left}
+@media(max-width:620px){
+  #vb-war .vbw-opts{grid-template-columns:1fr}
+  #vb-war .vbw-bars{grid-template-columns:1fr}
+  #vb-war .vbw-cell{width:29px;height:29px;font-size:13px}
+}
+/* ===== 四套题闯关 ===== */
+#vb-card .vb-sets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#vb-card .vb-set{border:1px solid rgba(140,180,240,.18);border-radius:11px;padding:8px 9px;background:rgba(9,16,27,.6);text-align:center}
+#vb-card .vb-set b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;color:#7d92ad;line-height:1.2}
+#vb-card .vb-set span{display:block;font-size:10.5px;color:#5d7590;margin-top:3px}
+#vb-card .vb-set em{display:block;font-style:normal;font-size:10px;color:#7d92ad;margin-top:3px}
+#vb-card .vb-set.done{border-color:rgba(126,226,160,.45);background:rgba(126,226,160,.08)}
+#vb-card .vb-set.done b,#vb-card .vb-set.done span{color:#7ee2a0}
+#vb-card .vb-set.cur{border-color:rgba(124,196,255,.6);background:rgba(124,196,255,.1);box-shadow:0 0 0 1px rgba(124,196,255,.18),0 8px 22px -14px rgba(124,196,255,.7)}
+#vb-card .vb-set.cur b{color:#e6f0ff}
+#vb-card .vb-set.cur span{color:#7cc4ff}
+#vb-card .vb-set.wait{opacity:.6}
+@media(max-width:620px){#vb-card .vb-sets{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+
+<style id="v245-vbfx">
+#vb-war .vbw-box{position:relative;will-change:transform}
+#vb-war.vbfx-hit .vbw-box{animation:vbfxShake .26s cubic-bezier(.36,.07,.19,.97)}
+#vb-war.vbfx-crit .vbw-box{animation:vbfxShakeHard .42s cubic-bezier(.36,.07,.19,.97)}
+#vb-war.vbfx-hurt .vbw-box{animation:vbfxShakeHard .36s cubic-bezier(.36,.07,.19,.97)}
+@keyframes vbfxShake{0%,100%{transform:translate(0,0)}22%{transform:translate(-5px,3px)}44%{transform:translate(4px,-3px)}66%{transform:translate(-3px,-2px)}84%{transform:translate(2px,1px)}}
+@keyframes vbfxShakeHard{0%,100%{transform:translate(0,0) rotate(0)}14%{transform:translate(-9px,5px) rotate(-.5deg)}30%{transform:translate(8px,-5px) rotate(.5deg)}46%{transform:translate(-7px,-4px) rotate(-.35deg)}62%{transform:translate(6px,4px) rotate(.35deg)}78%{transform:translate(-4px,2px) rotate(-.2deg)}}
+#vb-war .vbfx-tint{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:16px;opacity:0}
+#vb-war .vbfx-tint.fire{background:radial-gradient(circle at 50% 42%,rgba(255,120,80,.30),rgba(255,60,40,0) 62%);animation:vbfxTint .34s ease-out}
+#vb-war .vbfx-tint.gold{background:radial-gradient(circle at 50% 40%,rgba(255,214,10,.34),rgba(255,140,0,0) 68%);animation:vbfxTint .44s ease-out}
+#vb-war .vbfx-tint.hurt{background:radial-gradient(circle at 50% 50%,rgba(255,60,50,.34),rgba(120,0,0,0) 66%);animation:vbfxTint .40s ease-out}
+#vb-war .vbfx-tint.heal{background:radial-gradient(circle at 50% 70%,rgba(126,226,160,.28),rgba(20,120,70,0) 66%);animation:vbfxTint .52s ease-out}
+@keyframes vbfxTint{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
+#vb-war .vbw-boss .vbw-tr.hit i{animation:vbfxBossHit .26s ease-out}
+#vb-war .vbw-boss .vbw-tr.hit::after{content:'';position:absolute;inset:-3px;border-radius:99px;background:rgba(255,180,150,.5);animation:vbfxTint .26s ease-out}
+@keyframes vbfxBossHit{0%{filter:brightness(2.1)}100%{filter:brightness(1)}}
+#vb-war .vbw-tr{position:relative}
+#vb-war .vbw-dmg{font-size:27px;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.75),0 0 18px currentColor}
+#vb-war .vbw-dmg.pop{animation:vbDmgPop .96s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes vbDmgPop{0%{transform:translateY(8px) scale(.55);opacity:0}14%{transform:translateY(-2px) scale(1.42);opacity:1}38%{transform:translateY(-16px) scale(1.06)}100%{transform:translateY(-58px) scale(.9);opacity:0}}
+#vb-war .vbfx-spark{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:4;animation:vbfxSpark .62s ease-out forwards}
+@keyframes vbfxSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#vb-war .vbfx-crit{position:absolute;left:50%;top:34%;transform:translate(-50%,0);z-index:6;pointer-events:none;font-weight:900;font-size:34px;color:#ffd60a;letter-spacing:.04em;text-shadow:0 4px 16px rgba(255,170,0,.75),0 0 30px rgba(255,90,0,.5);animation:vbfxCrit .85s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes vbfxCrit{0%{transform:translate(-50%,10px) scale(.5) rotate(-6deg);opacity:0}18%{transform:translate(-50%,0) scale(1.25) rotate(2deg);opacity:1}55%{transform:translate(-50%,-6px) scale(1.06) rotate(-1deg);opacity:1}100%{transform:translate(-50%,-26px) scale(.96);opacity:0}}
+#vb-war .vbw-chip.hot{animation:vbfxChip .5s ease-out}
+@keyframes vbfxChip{0%{transform:scale(1)}35%{transform:scale(1.18);box-shadow:0 0 18px -2px rgba(255,170,0,.7)}100%{transform:scale(1)}}
+#vb-war .vbw-cell.pop{animation:vbfxCell .24s ease-out}
+@keyframes vbfxCell{0%{transform:scale(1)}45%{transform:scale(1.18);box-shadow:0 0 16px -2px rgba(124,196,255,.8)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  #vb-war.vbfx-hit .vbw-box,#vb-war.vbfx-crit .vbw-box,#vb-war.vbfx-hurt .vbw-box{animation:none}
+  #vb-war .vbfx-tint,#vb-war .vbw-dmg.pop,#vb-war .vbfx-spark,#vb-war .vbfx-crit{animation-duration:.01s}
+}
+</style>
+<style id="v246-vb2">
+/* 字母格答题方框 */
+#vb-war .vbw-boxes{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+#vb-war .vbw-bx{width:46px;height:52px;border-radius:10px;border:1.5px dashed rgba(140,180,240,.34);
+  background:rgba(124,196,255,.05);color:#eaf4ff;font:800 22px/52px 'SF Mono',Menlo,monospace;text-align:center;
+  cursor:pointer;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s;letter-spacing:0}
+#vb-war .vbw-bx.on{border-style:solid;border-color:rgba(124,196,255,.62);background:rgba(124,196,255,.14);
+  box-shadow:0 0 14px -4px rgba(124,196,255,.8)}
+#vb-war .vbw-bx.cur{border-color:#ffd60a;box-shadow:0 0 0 2px rgba(255,214,10,.22),0 0 16px -3px rgba(255,214,10,.7);transform:translateY(-2px)}
+#vb-war .vbw-bx:hover{border-color:rgba(124,196,255,.8);transform:translateY(-2px)}
+#vb-war .vbw-boxes .vbw-send{margin-left:6px;height:44px;padding:0 18px;flex:0 0 auto}
+/* 相同字母提示 */
+#vb-war .vbw-cell.hint{color:#ffd60a;box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.55),0 0 12px -4px rgba(255,214,10,.7)}
+#vb-war .vbw-cell.sel{background:linear-gradient(160deg,rgba(124,196,255,.42),rgba(63,127,196,.3));color:#0a1220;font-weight:800}
+/* 标签切换 */
+#vb-card .vb-tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+#vb-card .vb-tag{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+  border:1px solid rgba(140,180,240,.22);background:rgba(124,196,255,.05);color:#c3d6ec;font:600 12px/1 inherit;cursor:pointer;transition:.16s}
+#vb-card .vb-tag i{font-style:normal;font-size:10px;color:#7d92ad;background:rgba(124,196,255,.10);padding:2px 6px;border-radius:6px}
+#vb-card .vb-tag.on{border-color:rgba(124,196,255,.6);background:rgba(124,196,255,.16);color:#eaf4ff;box-shadow:0 0 16px -6px rgba(124,196,255,.9)}
+#vb-card .vb-tag:hover{border-color:rgba(124,196,255,.45);color:#eaf4ff}
+/* 抽取题库动画 */
+#vb-draw{position:fixed;inset:0;z-index:9420;display:none;align-items:center;justify-content:center;
+  background:rgba(4,9,16,.82);backdrop-filter:blur(8px)}
+#vb-draw.on{display:flex}
+#vb-draw .vbd-box{width:min(680px,92vw);padding:26px 26px 22px;border-radius:20px;text-align:center;
+  border:1px solid rgba(140,180,240,.26);background:linear-gradient(165deg,rgba(18,30,48,.98),rgba(8,15,26,.99));
+  box-shadow:0 40px 90px -40px #000}
+#vb-draw .vbd-t{font:800 18px/1.2 inherit;color:#eaf4ff;letter-spacing:.06em}
+#vb-draw .vbd-sub{margin-top:6px;font-size:11.5px;color:#8ea8c8}
+#vb-draw .vbd-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 12px}
+#vb-draw .vbd-c{padding:18px 8px 14px;border-radius:14px;border:1px solid rgba(140,180,240,.2);
+  background:rgba(124,196,255,.04);transition:transform .12s,box-shadow .18s,border-color .18s,background .18s}
+#vb-draw .vbd-c b{display:block;font:800 24px/1 inherit;color:#cfe3f8}
+#vb-draw .vbd-c em{display:block;margin-top:6px;font-style:normal;font-size:10.5px;color:#7d92ad}
+#vb-draw .vbd-c.on{border-color:#7cc4ff;background:linear-gradient(160deg,rgba(124,196,255,.26),rgba(63,127,196,.18));
+  box-shadow:0 0 30px -8px rgba(124,196,255,.95);transform:translateY(-4px) scale(1.03)}
+#vb-draw .vbd-c.on b{color:#fff}
+#vb-draw .vbd-c.done{opacity:.42}
+#vb-draw .vbd-hint{font-size:12px;color:#a9c1da;margin-bottom:14px}
+#vb-draw .vbd-act{display:flex;gap:10px;justify-content:center}
+#vb-draw .vbd-btn{min-width:150px;height:46px;border-radius:12px;border:1px solid rgba(124,196,255,.5);
+  background:linear-gradient(135deg,#7cc4ff,#3f7fc4);color:#06121f;font:800 14px/1 inherit;cursor:pointer;letter-spacing:.08em}
+#vb-draw .vbd-btn:hover{filter:brightness(1.07)}
+#vb-draw .vbd-btn.ghost{background:rgba(124,196,255,.06);color:#a9c1da;border-color:rgba(140,180,240,.24);letter-spacing:0}
+@media (max-width:560px){#vb-draw .vbd-row{grid-template-columns:repeat(2,1fr)}#vb-war .vbw-bx{width:38px;height:44px;font-size:18px;line-height:44px}}
+</style>
+<script id="v244-vbattle">
+/* ============================================================
+   背单词对战 v1.5.7.2
+   · 当日任务选中「背单词·新list」→ 开放单词录入
+   · 当日任务选中「背单词·当前list新轮次」→ 四套题闯关
+   · 每套固定 44 题（英译汉8 / 汉译英8 / 拼写8 / 释义8 / 判断8 / 字母格4）
+   · 每套覆盖全部单词；四套覆盖全部题型；一套失败则作废重生成
+   ============================================================ */
+(function(){
+  if(window.__vb244)return; window.__vb244=1;
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  /* 每个小标签一个独立战场：state.vb.pools[tagKey]={words,records,campaign} */
+  function baseTag(id){return String(id||'').replace(/_(new|old)$/,'');}
+  function isVocabTag(id){try{var t=getTag(id);return (t.path||[]).join(' ').indexOf('背单词')>=0;}catch(e){return false;}}
+  function battleTags(){
+    var ts=[],out=[],seen={};
+    try{ts=state.todayTasks||[];}catch(e){}
+    ts.forEach(function(t){
+      var id=t.tagId||'';
+      if(!/_(new|old)$/.test(id))return;
+      if(!isVocabTag(id))return;
+      var b=baseTag(id); if(seen[b])return; seen[b]=1;
+      var nm=id; try{nm=(getTag(id).path||[]).slice(-2).join(' · ');}catch(e){}
+      var phase=/_old$/.test(id)?'old':'new';
+      out.push({key:b,id:id,name:nm,phase:phase});
+    });
+    return out;
+  }
+  function curTag(){
+    var st=null; try{st=state.vb||null;}catch(e){}
+    var lt=battleTags();
+    if(st&&st.sel&&lt.some(function(x){return x.key===st.sel;}))return st.sel;
+    if(lt.length)return lt[0].key;
+    return (st&&st.sel)||'general';
+  }
+  function V(tag){
+    try{
+      state.vb=state.vb||{};
+      var s=state.vb;
+      if(!s.pools||typeof s.pools!=='object'){
+        s.pools={};
+        if(Array.isArray(s.words)&&s.words.length){
+          var k0=curTag();
+          s.pools[k0]={words:s.words,records:s.records||[],campaign:s.campaign,updatedAt:s.updatedAt||0};
+        }
+      }
+      tag=tag||curTag();
+      var p=s.pools[tag];
+      if(!p||typeof p!=='object')p=s.pools[tag]={words:[],records:[],updatedAt:0};
+      p.words=Array.isArray(p.words)?p.words:[];
+      p.records=Array.isArray(p.records)?p.records:[];
+      return p;
+    }catch(e){return {words:[],records:[]};}
+  }
+  function save(){try{saveState();}catch(e){}}
+
+  var MIN_WORDS=8, MAX_WORDS=16;
+  var SET_COUNTS={en2cn:7,cn2en:7,spell:6,cnSpell:6,meaning:6,judge:6,grid:6}; /* 旧的固定配比，只在需要时参考 */
+  var SET_TOTAL=44;              /* 旧版满编题数（已不再强制） */
+  var DMG_TARGET=21000;          /* 一套题满伤总量：BOSS 20000 + 5% 容错，刚好需要答完全部题 */
+
+  /* ---------- 今日任务 ---------- */
+  function tids(){try{return (state.todayTasks||[]).map(function(t){return t.tagId||'';});}catch(e){return [];}}
+  function gate(){
+    var ids=tids(),n=0,o=0;
+    ids.forEach(function(id){if(/_new$/.test(id))n++;if(/_old$/.test(id))o++;});
+    if(o&&!n)return 'battle';
+    if(n&&!o)return 'intake';
+    if(n&&o)return 'both';
+    return 'idle';
+  }
+  function oldTask(){
+    try{var ts=state.todayTasks||[];for(var i=0;i<ts.length;i++){if(/_old$/.test(ts[i].tagId||''))return {i:i,t:ts[i]};}}catch(e){}
+    return null;
+  }
+  function modeLabel(g){return g==='battle'?'⚔ 闯关开放':(g==='intake'?'✍ 录入开放':(g==='both'?'⚔ 闯关 + ✍ 录入':'等待今日任务'));}
+
+  /* ---------- 解析 / 词库 ---------- */
+  function normW(w){return String(w||'').trim().toLowerCase().replace(/\s+/g,' ');}
+  function hasCn(s){return /[\u4e00-\u9fa5]/.test(s);}
+  function parseIntake(text){
+    var out=[];
+    String(text||'').split(/\r?\n/).forEach(function(line){
+      var raw=line.replace(/\u3000/g,' ').trim();
+      if(!raw)return; if(/^#/.test(raw))return;
+      var w='',m='';
+      var tab=raw.split('\t');
+      if(tab.length>=2){w=tab[0];m=tab.slice(1).join(' ');}
+      if(!w||!m){var idx=raw.search(/[\u4e00-\u9fa5]/);if(idx>0){w=raw.slice(0,idx);m=raw.slice(idx);}}
+      if(!w||!m){var parts=raw.split(/\s*[-—–:：,，|]\s*/);if(parts.length>=2){w=parts[0];m=parts.slice(1).join(' ');}}
+      if(!w||!m){var sp=raw.split(/\s+/);if(sp.length>=2&&!hasCn(sp[0])){w=sp[0];m=sp.slice(1).join(' ');}}
+      w=String(w||'').replace(/[.,;:]+$/,'').trim();
+      m=String(m||'').replace(/^[\s\-—–:：,，|]+/,'').trim();
+      if(!w||!m)return; if(!/[a-zA-Z]/.test(w))return;
+      if(w.length>28||m.length>60)return;
+      out.push({w:w,m:m});
+    });
+    return out;
+  }
+  function addWords(list){
+    var v=V(),seen={},added=0;
+    v.words.forEach(function(it){seen[normW(it.w)]=1;});
+    (list||[]).forEach(function(it){
+      var w=String(it.w||'').trim(),m=String(it.m||'').trim();
+      if(!w||!m)return; var k=normW(w); if(seen[k])return;
+      seen[k]=1; v.words.push({w:w,m:m,addedAt:Date.now()}); added++;
+    });
+    if(added){v.updatedAt=Date.now();save();}
+    return added;
+  }
+
+  /* ---------- 四套题闯关状态 ---------- */
+  function listKey(){
+    try{return curTag()+':'+((state.vocab&&state.vocab.rounds)||0);}catch(e){return 'general';}
+  }
+  function newCampaign(){
+    return {key:listKey(),round:0,pool:[0,0,0,0],results:[],passed:false,lastSlot:-1};
+  }
+  function campaign(){
+    var v=V(),key=listKey(),c=v.campaign;
+    if(!c||c.key!==key||!Array.isArray(c.pool)||c.pool.length!==4){ c=v.campaign=newCampaign(); }
+    c.results=Array.isArray(c.results)?c.results:[];
+    return c;
+  }
+  function resetCampaign(){
+    var v=V(); v.campaign=newCampaign(); save(); return v.campaign;
+  }
+  function drawSlot(c){
+    var done={}; (c.results||[]).forEach(function(r){if(r)done[r.slot]=1;});
+    var fresh=[0,1,2,3].filter(function(i){return !(c.pool[i]>0)&&!done[i+1];});
+    var cand=fresh.length?fresh:[0,1,2,3].filter(function(i){return !done[i+1];});
+    if(!cand.length)cand=[0,1,2,3];
+    return cand[Math.floor(Math.random()*cand.length)];
+  }
+
+  /* ---------- 种子随机 ---------- */
+  function hashStr(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+  function rngFrom(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+  function shuffleWith(a,R){for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  var TYPES=['en2cn','cn2en','spell','cnSpell','meaning','judge','grid'];
+
+  /* 生成一套题：每个单词只考一次，一套 = 词库数量（8–16 题）
+     题型按套序轮转，保证同词在四套里题型不同；单词少时靠伤害等比放大保证可通关 */
+  var OBJ=['en2cn','cn2en','judge','grid'], SUBJ=['spell','cnSpell','meaning'];
+  function catOf(t){return OBJ.indexOf(t)>=0?'obj':'subj';}
+  function wlen(w){return String(w||'').replace(/[^a-zA-Z]/g,'').length;}
+  /* 一套题：每个词至少一次；词少时同一词可再考一次，但必须「一客观 + 一主观」 */
+  function buildSet(setIdx,attempt,words){
+    var seed=hashStr(curTag()+'#'+setIdx+'#'+attempt+'#'+words.length);
+    var R=rngFrom(seed);
+    var N=words.length;
+    var order=[]; for(var w=0;w<N;w++)order.push(w);
+    shuffleWith(order,R);
+    var qs=[],cnt={},kind={};
+    for(var k=0;k<N;k++){
+      var wi=order[k], L=wlen(words[wi]&&words[wi].w);
+      var t=TYPES[(k+setIdx*2)%TYPES.length];
+      if(t==='grid'&&!(L>=1&&L<=9))t='meaning';
+      qs.push({i:wi,t:t}); cnt[wi]=1; kind[wi]=catOf(t);
+    }
+    var target=Math.min(2*N,24);
+    var guard=0;
+    while(qs.length<target&&guard++<300){
+      shuffleWith(order,R);
+      var added=false;
+      for(var j=0;j<N&&qs.length<target;j++){
+        var w2=order[j];
+        if(cnt[w2]>=2)continue;
+        var want=kind[w2]==='obj'?'subj':'obj';
+        var L2=wlen(words[w2]&&words[w2].w);
+        var t2;
+        if(want==='obj'){ t2=OBJ[(j+qs.length+setIdx)%OBJ.length]; if(t2==='grid'&&!(L2>=1&&L2<=9))t2='en2cn'; }
+        else { t2=SUBJ[(j+qs.length)%SUBJ.length]; }
+        qs.push({i:w2,t:t2}); cnt[w2]=(cnt[w2]||0)+1; kind[w2]=want; added=true;
+      }
+      if(!added)break;
+    }
+    shuffleWith(qs,R);
+    return qs;
+  }
+  /* 一套题的伤害缩放：满伤总量固定 DMG_TARGET，与题量多少无关 */
+  function setScale(qs){
+    var sum=0;
+    for(var i=0;i<qs.length;i++){
+      var wd=V().words[qs[i].i];
+      if(wd)sum+=dmgFor(qs[i].t,wd.w);
+    }
+    if(!sum)return 1;
+    return DMG_TARGET/sum;
+  }
+
+  /* ---------- 卡片渲染 ---------- */
+  function mount(){
+    var page=$('page-vocab'); if(!page)return;
+    var card=$('vb-card');
+    if(!card){
+      var anchor=$('vb-host');
+      card=document.createElement('section');
+      card.className='dl-panel'; card.id='vb-card';
+      if(anchor&&anchor.parentNode===page)anchor.insertAdjacentElement('afterend',card);
+      else page.insertBefore(card,page.children[1]||null);
+    }
+    render();
+  }
+  function setCells(c){
+    var h='';
+    for(var i=0;i<4;i++){
+      var tries=c.pool[i]||0;
+      var wins=(c.results||[]).filter(function(r){return r.slot===i+1;}).length;
+      var st=wins?'done':(i===c.lastSlot?'cur':'wait');
+      h+='<div class="vb-set '+st+'"><b>'+(i+1)+'</b><span>'+(wins?'✓ 已通过':'基础题库')+'</span>'
+        +'<em>'+(tries?'第 '+(tries+1)+' 次':'未抽取')+'</em></div>';
+    }
+    return '<div class="vb-sets">'+h+'</div>'
+      +'<div class="vb-hint" style="margin-top:8px">已通过 <b style="color:#7ee2a0">'+(c.round||0)+' / 4</b> 轮 · 开战从 4 个基础题库里随机抽一套；失败则该题库重新生成。</div>';
+  }
+  function render(){
+    var card=$('vb-card'); if(!card)return;
+    var v=V(),g=gate(),n=v.words.length;
+    var lt=battleTags(),ct=curTag();
+    var html='<div class="vb-head"><div><div class="vb-kick">VOCAB BATTLE · 单词对战</div>'
+      +'<div class="vb-title">⚔️ 背单词对战</div></div>'
+      +'<span class="vb-badge '+(g==='battle'||g==='both'?'war':(g==='idle'?'':'on'))+'">'+modeLabel(g)+'</span></div>';
+
+    if(lt.length>1){
+      html+='<div class="vb-tags">'+lt.map(function(x){
+        return '<button class="vb-tag'+(x.key===ct?' on':'')+'" onclick="__vb.setTag(\''+x.key+'\')">'
+          +esc(x.name)+'<i>'+(x.phase==='old'?'当前list':'新list')+'</i></button>';
+      }).join('')+'</div><div class="vb-hint" style="margin-top:6px">每个小标签是一个独立战场：词库、题库进度、成绩互不影响。</div>';
+    }
+
+    if(g==='idle'){
+      html+='<div class="vb-hint">今日任务还没有选中背单词标签。<br>'
+        +'· 选中 <b>背单词 · 新list</b> → 这里开放<b>单词录入</b><br>'
+        +'· 选中 <b>背单词 · 当前list新轮次</b> → 这里变成<b>四套题闯关</b><br>'
+        +'任务本身的完成 EP 仍然照常自己填。</div>';
+      card.innerHTML=html; return;
+    }
+
+    if(g==='intake'||g==='both'){
+      html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；建议 <b>8–16 个</b>（四套题要覆盖所有单词与所有题型）。</div>'
+        +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
+        +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
+        +'<button class="vb-btn" onclick="__vb.parsePaste()">✂️ 解析上方文本</button>'
+        +'<button class="vb-btn" onclick="__vb.clearWords()">🗑 清空词库</button></div>'
+        +'<div class="vb-row"><input class="vb-in" id="vb-w" placeholder="单词" style="flex:0 0 160px">'
+        +'<input class="vb-in" id="vb-m" placeholder="释义"><button class="vb-btn" onclick="__vb.addOne()">➕ 添加</button></div>';
+    }
+
+    var okRange=n>=MIN_WORDS&&n<=MAX_WORDS;
+    html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>MAX_WORDS?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–16</b></div>'
+      +'<div>历史对战<b>'+(v.records||[]).length+'</b></div>'
+      +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>';
+
+    if(g==='battle'||g==='both'){
+      var c=campaign();
+      if(c.passed){
+        html+='<div class="vb-hint" style="color:#7ee2a0;margin-top:10px">🏁 本 list 已通过（四套题全部击败 BOSS）。成绩已写入「当前list新轮次」任务的正确率 / 用时。</div>';
+      }
+      html+=setCells(c);
+      if(!okRange){
+        html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" disabled>⚔️ 进入对战</button>'
+          +'<span style="font-size:11.5px;color:#ffd60a">'
+          +(n<MIN_WORDS?'单词太少：四套题无法覆盖全部单词与题型，请至少录到 '+MIN_WORDS+' 个（当前 '+n+'）'
+                      :'单词太多：为保证四套题覆盖全部题型，请控制在 '+MAX_WORDS+' 个以内（当前 '+n+'）')
+          +'</span></div>';
+      }else{
+        html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" onclick="__vb.draw()">'
+          +(c.passed?'🔁 重新挑战四轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 4）')+'</button>'
+          +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量（'+MIN_WORDS+'–'+MAX_WORDS+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span></div>';
+      }
+      if(v.records&&v.records.length){
+        var r=v.records[0];
+        html+='<div class="vb-hint" style="margin-top:8px">上一场：第 '+(r.round||'?')+' 轮（题库 '+(r.slot||r.set||'?')+'）· 伤害 '+r.acc+'% · 用时评分 '+r.timeScore+' · '+(r.win?'<span style="color:#7ee2a0">击败</span>':'<span style="color:#ff8a80">失败（该题库作废并重生成）</span>')+'</div>';
+      }
+    }
+
+    if(n){
+      html+='<div class="vb-list">'+v.words.slice(0,300).map(function(it,i){
+        return '<div class="vb-item"><b>'+esc(it.w)+'</b><span>'+esc(it.m)+'</span><i onclick="__vb.del('+i+')" title="删除">✕</i></div>';
+      }).join('')+'</div>';
+    }
+    card.innerHTML=html;
+    var f=$('vb-file');
+    if(f)f.onchange=function(){
+      var file=f.files&&f.files[0]; if(!file)return;
+      var fr=new FileReader();
+      fr.onload=function(){var a=addWords(parseIntake(fr.result));render();if(typeof toast==='function')toast('已导入 '+a+' 个单词');};
+      fr.readAsText(file,'utf-8');
+    };
+  }
+  function bestText(v){var b=0;(v.records||[]).forEach(function(r){if(r.acc>b)b=r.acc;});return b?b+'%':'—';}
+
+  /* ---------- 对外 ---------- */
+  window.__vb={
+    mount:mount,render:render,gate:gate,parse:parseIntake,
+    parsePaste:function(){var t=$('vb-paste');if(!t)return;var a=addWords(parseIntake(t.value));render();if(typeof toast==='function')toast(a?('已录入 '+a+' 个单词'):'没有解析到单词');},
+    addOne:function(){var w=$('vb-w'),m=$('vb-m');if(!w||!m)return;var a=addWords([{w:w.value,m:m.value}]);if(a){w.value='';m.value='';}render();},
+    del:function(i){var v=V();v.words.splice(i,1);save();render();},
+    clearWords:function(){var v=V();v.words=[];save();render();},
+    start:openDraw,startSlot:startBattle,draw:openDraw,answer:function(x){submit(x);},quit:quit,
+    gridSubmit:function(){submit(gridStr());},step:function(){if(!B||B.over)return;nextQ();},
+    tags:battleTags,setTag:function(k){try{state.vb=state.vb||{};state.vb.sel=k;save();}catch(e){}render();},
+    tagKey:curTag,
+    st:function(){return B;},records:function(){return V().records;},words:function(){return V().words;},
+    campaign:campaign,resetCampaign:resetCampaign,setPlan:function(s,a){return buildSet(s,a,V().words);},
+    testStrict:function(v,m){return strictCn(v,m);},
+    gridFor:function(w){return buildGrid(w);},
+    mkFor:function(w,t){return mkFrom(w,t,V().words);},
+    testGrid:function(){var ws=V().words;for(var i=0;i<60;i++){var w=pick(ws);if(!w)return null;var g=buildGrid(w.w);if(g)return g;}return null;}
+  };
+
+  /* ============================================================
+     对战
+     ============================================================ */
+  var BOSS_HP=20000, MY_HP=1000, BOSS_TICK=25, BOSS_TICK_MS=20000;
+  var LIMIT={en2cn:5,cn2en:5,judge:5,spell:15,cnSpell:15,meaning:15,grid:10};
+  var DMG={en2cn:280,cn2en:320,judge:240,spell:520,cnSpell:540,meaning:560,grid:460};
+  var HEAL={en2cn:0.05,cn2en:0.05,judge:0.05,spell:0.15,cnSpell:0.15,grid:0.15,meaning:0.10};
+  var TYPENAME={en2cn:'英译汉 · 选择',cn2en:'汉译英 · 选择',judge:'判断正误',spell:'汉译英拼写',cnSpell:'英译汉拼写',meaning:'写出释义',grid:'字母格识别'};
+  var B=null,timer=null,bossTimer=null;
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function cnTokens(m){return String(m||'').split(/[;；,，、/|\s]+/).map(function(s){return s.trim();}).filter(function(s){return s.length>=1;});}
+  function cnMatch(input,meaning){
+    var a=String(input||'').replace(/\s+/g,'').toLowerCase(); if(!a)return false;
+    if(a===String(meaning||'').replace(/\s+/g,'').toLowerCase())return true;
+    var toks=cnTokens(meaning);
+    for(var i=0;i<toks.length;i++){
+      var t=toks[i].replace(/\s+/g,'').toLowerCase();
+      if(t.length>=2&&(a.indexOf(t)>=0||(t.indexOf(a)>=0&&a.length>=2)))return true;
+      if(t.length===1&&a===t)return true;
+    }
+    return false;
+  }
+  function strictCn(input,meaning){
+    var a=String(input||'').replace(/\s+/g,'').toLowerCase();
+    if(!a)return false;
+    return a===String(meaning||'').replace(/\s+/g,'').toLowerCase();
+  }
+  function dmgFor(type,word){
+    var len=String(word||'').replace(/[^a-zA-Z]/g,'').length;
+    return (DMG[type]||300)+len*30;      /* 每个字母 +30 伤害 */
+  }
+
+  /* 由 (词, 题型) 生成题目 */
+  function mkFrom(word,type,ws){
+    if(!word)return null;
+    var q={type:type,word:word.w,meaning:word.m,limit:LIMIT[type],dmg:dmgFor(type,word.w)};
+    if(type==='en2cn'||type==='cn2en'){
+      var others=shuffle(ws.filter(function(x){return normW(x.w)!==normW(word.w);})).slice(0,3);
+      if(others.length<3){ return mkFrom(word,'spell',ws); }
+      var opts=shuffle([{t:type==='en2cn'?word.m:word.w,ok:true}].concat(others.map(function(x){return {t:type==='en2cn'?x.m:x.w,ok:false};})));
+      q.stem=type==='en2cn'?word.w:word.m; q.cn=(type==='cn2en');
+      q.options=opts.map(function(o){return o.t;}); q.answer=opts.findIndex(function(o){return o.ok;});
+    }else if(type==='judge'){
+      var right=Math.random()<0.5,shown=word.m;
+      if(!right){var oth=shuffle(ws.filter(function(x){return normW(x.w)!==normW(word.w);}))[0];if(oth)shown=oth.m;else right=true;}
+      q.stem=word.w;q.sub=shown;q.options=['✅ 匹配','❌ 不匹配'];q.answer=right?0:1;
+    }else if(type==='spell'){
+      q.stem=word.m;q.cn=true;q.input='word';
+      q.sub='提示：'+word.w.replace(/[^a-zA-Z]/g,'').length+' 个字母'+(word.w.length>3?'，首字母 '+String(word.w[0]||'').toUpperCase():'');
+    }else if(type==='cnSpell'){
+      q.stem=word.w;q.input='cn';q.strict=true;
+      q.sub='按原释义拼写中文（需完全一致）';
+    }else if(type==='meaning'){
+      q.stem=word.w;q.input='cn';
+    }else if(type==='grid'){
+      q.grid=buildGrid(word.w,ws);
+      if(!q.grid)return mkFrom(word,'meaning',ws);
+      /* 识别题时长随矩阵格数等比放宽：3×3=14s、4×3=15s、5×5=20s、5×9=28s */
+      q.limit=Math.max(12,Math.min(45,Math.round(10+q.grid.rows*q.grid.cols*0.4)));
+    }
+    return q;
+  }
+  function buildGrid(word){
+    var w=String(word||'').replace(/[^a-zA-Z]/g,'').toUpperCase();
+    if(!w.length)return null;
+    if(w.length>9)return null;                 /* 最长 9 个字母 */
+    var cols,rows;
+    if(w.length<=3){ cols=3;rows=3; }          /* 1–3 个字母：3x3 = 9 格 */
+    else if(w.length===4){ cols=4;rows=3; }    /* 4 个字母：4x3 = 12 格 */
+    else { rows=5; cols=Math.max(5,w.length); }/* 5 个字母起：5x5；更长按 5x6、5x7… 放宽列 */
+    /* 长词只横向放置（竖/斜放不下 6 个以上） */
+    var dirs=w.length>5?[[1,0]]:[[1,0],[0,1],[1,1],[-1,1]];
+    var d=pick(dirs), cells=[], placed=false, tries=0;
+    for(var r=0;r<rows;r++)cells.push(new Array(cols).fill(''));
+    while(!placed&&tries<60){
+      tries++;
+      var c0=Math.floor(Math.random()*cols),r0=Math.floor(Math.random()*rows);
+      var c1=c0+d[0]*(w.length-1),r1=r0+d[1]*(w.length-1);
+      if(c1<0||c1>=cols||r1<0||r1>=rows)continue;
+      for(var i=0;i<w.length;i++)cells[r0+d[1]*i][c0+d[0]*i]=w[i];
+      placed=true;
+    }
+    if(!placed){                               /* 兜底：横排 */
+      var sc=Math.floor(Math.random()*(cols-w.length+1));
+      for(var j=0;j<w.length;j++)cells[0][sc+j]=w[j];
+    }
+    var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for(var rr=0;rr<rows;rr++)for(var cc=0;cc<cols;cc++)if(!cells[rr][cc])cells[rr][cc]=A[Math.floor(Math.random()*26)];
+    return {cols:cols,rows:rows,cells:cells,word:w};
+  }
+
+  /* ---------- 开始 / 结束 ---------- */
+  function startBattle(pickSlot){
+    var v=V();
+    if(v.words.length<MIN_WORDS){if(typeof toast==='function')toast('至少录入 '+MIN_WORDS+' 个单词');return;}
+    if(v.words.length>MAX_WORDS){if(typeof toast==='function')toast('最多 '+MAX_WORDS+' 个单词');return;}
+    var c=campaign();
+    if(c.passed)c=resetCampaign();
+    var slot=(typeof pickSlot==='number'&&pickSlot>=0&&pickSlot<=3)?pickSlot:drawSlot(c);
+    c.lastSlot=slot;
+    var plan=buildSet(slot,c.pool[slot]||0,v.words);
+    var scale=setScale(plan);
+    B={boss:BOSS_HP,bossMax:BOSS_HP,hp:MY_HP,hpMax:MY_HP,streak:0,maxStreak:0,correct:0,wrong:0,
+       used:0,maxUsed:0,asked:0,q:null,over:false,startedAt:Date.now(),
+       plan:plan,pos:0,slot:slot,attempt:c.pool[slot]||0,setTotal:plan.length,round:c.round,scale:scale,
+       slots:[],path:[],fillIdx:0,
+       recoil:Math.round(MY_HP*0.9/Math.max(3,Math.ceil(plan.length*0.4)))};
+    var war=$('vb-war');
+    if(!war){war=document.createElement('div');war.id='vb-war';document.body.appendChild(war);}
+    war.classList.add('on');
+    war.innerHTML='<div class="vbw-box" id="vbw-box"></div>';
+    $('vbw-box').innerHTML=
+       '<div class="vbw-top"><span class="vbw-k">题库 '+(slot+1)+' · 第 '+(c.round+1)+' / 4 轮</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+      +'<div class="vbw-bars">'
+      +'<div class="vbw-bar vbw-boss"><div class="t"><span>👹 词海巨兽</span><b id="vbw-bossnum">20000 / 20000</b></div><div class="vbw-tr"><i id="vbw-bossbar" style="width:100%"></i></div></div>'
+      +'<div class="vbw-bar vbw-me"><div class="t"><span>🧑‍🎓 你</span><b id="vbw-menun">1000 / 1000</b></div><div class="vbw-tr"><i id="vbw-mebar" style="width:100%"></i></div></div>'
+      +'</div>'
+      +'<div class="vbw-meta"><span class="vbw-chip" id="vbw-streak">连对 0</span>'
+      +'<span class="vbw-chip" id="vbw-no">第 1 / '+plan.length+' 题</span>'
+      +'<span class="vbw-chip" id="vbw-type">—</span><span class="vbw-time" id="vbw-time">—</span></div>'
+      +'<div class="vbw-q" id="vbw-q"></div><div class="vbw-fb" id="vbw-fb"></div>';
+    clearInterval(bossTimer);
+    bossTimer=setInterval(function(){
+      if(!B||B.over)return;
+      B.hp=Math.max(0,B.hp-BOSS_TICK); paintBars(); floatDmg('me',BOSS_TICK); impact('hurt');
+      if(B.hp<=0)finish(false);
+    },BOSS_TICK_MS);
+    nextQ();
+  }
+  function openDraw(){
+    var v=V();
+    if(v.words.length<MIN_WORDS){if(typeof toast==='function')toast('至少录入 '+MIN_WORDS+' 个单词');return;}
+    if(v.words.length>MAX_WORDS){if(typeof toast==='function')toast('最多 '+MAX_WORDS+' 个单词');return;}
+    var c=campaign();
+    if(c.passed)c=resetCampaign();
+    var war=$('vb-draw');
+    if(!war){war=document.createElement('div');war.id='vb-draw';document.body.appendChild(war);}
+    war.classList.add('on');
+    war.innerHTML='<div class="vbd-box"><div class="vbd-t">抽取题库 · SET DRAW</div>'
+      +'<div class="vbd-sub">四套题库里随机抽一套 · 已通过的不会再抽到</div>'
+      +'<div class="vbd-row" id="vbd-row">'
+      +[0,1,2,3].map(function(i){
+          var done=(c.results||[]).some(function(r){return r&&r.slot===i+1;});
+          return '<div class="vbd-c'+(done?' done':'')+'" data-i="'+i+'"><b>'+(i+1)+'</b><em>'+(done?'已通过':'基础题库')+'</em></div>';
+        }).join('')
+      +'</div>'
+      +'<div class="vbd-hint" id="vbd-hint">正在抽取… 点「停止」锁定题库</div>'
+      +'<div class="vbd-act"><button class="vbd-btn" id="vbd-stop">停 止</button>'
+      +'<button class="vbd-btn ghost" id="vbd-cancel">取消</button></div></div>';
+    var cells=war.querySelectorAll('.vbd-c');
+    var cur=0, stopped=false, spin=null;
+    function mark(i){
+      for(var k=0;k<cells.length;k++)cells[k].classList.remove('on');
+      if(cells[i]&&!cells[i].classList.contains('done'))cells[i].classList.add('on');
+    }
+    mark(0);
+    spin=setInterval(function(){ cur=(cur+1)%4; mark(cur); },95);
+    function stop(){
+      if(stopped)return; stopped=true;
+      clearInterval(spin);
+      var target=drawSlot(c);
+      $('vbd-hint').textContent='抽中：题库 '+(target+1)+' · 正在载入…';
+      mark(target);
+      setTimeout(function(){war.classList.remove('on');war.innerHTML='';startBattle(target);},760);
+    }
+    $('vbd-stop').onclick=stop;
+    $('vbd-cancel').onclick=function(){
+      stopped=true;clearInterval(spin);war.classList.remove('on');war.innerHTML='';render();
+    };
+  }
+  function quit(){
+    B=null;clearInterval(timer);clearInterval(bossTimer);
+    var dw=$('vb-draw'); if(dw){dw.classList.remove('on');dw.innerHTML='';}
+    var w=$('vb-war');if(w){w.classList.remove('on');w.innerHTML='';}
+    render();
+  }
+  function paintBars(){
+    if(!B)return;
+    var bp=Math.max(0,B.boss/B.bossMax*100),mp=Math.max(0,B.hp/B.hpMax*100);
+    if($('vbw-bossnum'))$('vbw-bossnum').textContent=Math.max(0,B.boss)+' / '+B.bossMax;
+    if($('vbw-menun'))$('vbw-menun').textContent=Math.max(0,B.hp)+' / '+B.hpMax;
+    if($('vbw-bossbar'))$('vbw-bossbar').style.width=bp+'%';
+    if($('vbw-mebar'))$('vbw-mebar').style.width=mp+'%';
+    if($('vbw-streak')){
+      var s=$('vbw-streak');var hot=B.streak>=3;
+      s.textContent='连对 '+B.streak;
+      s.classList.remove('hot'); void s.offsetWidth;
+      s.className='vbw-chip'+(hot?' hot':'');
+    }
+  }
+  function sparkBurst(kind){
+    try{
+      var box=$('vbw-box'); if(!box)return;
+      var tr=box.querySelector('.vbw-boss .vbw-tr'); if(!tr)return;
+      var r=tr.getBoundingClientRect(), br=box.getBoundingClientRect();
+      var cx=(r.left-br.left)+r.width*(kind==='hurt'?0.5:0.35+Math.random()*0.3), cy=(r.top-br.top)+r.height/2;
+      var n=kind==='crit'?16:(kind==='hurt'?8:10);
+      for(var i=0;i<n;i++){
+        var d=document.createElement('i'); d.className='vbfx-spark';
+        var a=Math.random()*Math.PI*2, dist=26+Math.random()*68;
+        d.style.setProperty('--dx',(Math.cos(a)*dist).toFixed(1)+'px');
+        d.style.setProperty('--dy',(Math.sin(a)*dist-10).toFixed(1)+'px');
+        d.style.left=cx+'px'; d.style.top=cy+'px';
+        d.style.background=kind==='crit'?'#ffd60a':(kind==='hurt'?'#ff6b5e':'#ffb38a');
+        d.style.boxShadow='0 0 10px '+d.style.background;
+        box.appendChild(d);
+        (function(el){setTimeout(function(){try{el.remove();}catch(e){}},680);})(d);
+      }
+    }catch(e){}
+  }
+  function critBanner(txt){
+    try{
+      var box=$('vbw-box'); if(!box)return;
+      var old=box.querySelector('.vbfx-crit'); if(old)old.remove();
+      var el=document.createElement('div'); el.className='vbfx-crit'; el.textContent=txt||'暴击！';
+      box.appendChild(el); setTimeout(function(){try{el.remove();}catch(e){}},900);
+    }catch(e){}
+  }
+  function impact(kind){
+    try{
+      var war=$('vb-war'); if(!war)return;
+      war.classList.remove('vbfx-hit','vbfx-crit','vbfx-hurt');
+      void war.offsetWidth;
+      if(kind==='crit')war.classList.add('vbfx-crit');
+      else if(kind==='hurt')war.classList.add('vbfx-hurt');
+      else if(kind==='hit')war.classList.add('vbfx-hit');
+      setTimeout(function(){try{war.classList.remove('vbfx-hit','vbfx-crit','vbfx-hurt');}catch(e){}},470);
+      var box=$('vbw-box');
+      if(box&&kind!=='heal'){
+        var tint=document.createElement('div');
+        tint.className='vbfx-tint '+(kind==='crit'?'gold':kind==='hurt'?'hurt':'fire');
+        box.appendChild(tint);
+        setTimeout(function(){try{tint.remove();}catch(e){}},560);
+      }
+      if(kind==='heal'){
+        if(box){
+          var g=document.createElement('div'); g.className='vbfx-tint heal'; box.appendChild(g);
+          setTimeout(function(){try{g.remove();}catch(e){}},620);
+        }
+        return;
+      }
+      var tr=box&&box.querySelector('.vbw-boss .vbw-tr');
+      if(tr&&(kind==='hit'||kind==='crit')){tr.classList.add('hit');setTimeout(function(){try{tr.classList.remove('hit');}catch(e){}},300);}
+      if(kind==='crit')critBanner('暴击！');
+      sparkBurst(kind);
+    }catch(e){}
+  }
+  function floatDmg(who,n){
+    try{
+      var box=$('vbw-box');if(!box)return;
+      var el=document.createElement('div');el.className='vbw-dmg pop';el.textContent=(n<0?'+'+Math.abs(n):'-'+n);
+      el.style.color=who==='boss'?'#ffb38a':'#7ee2a0';
+      var jitter=(Math.random()*22-11).toFixed(1);
+      el.style.left='calc('+(who==='boss'?'32%':'66%')+' + '+jitter+'px)';el.style.top='60px';el.style.position='absolute';
+      box.appendChild(el);setTimeout(function(){try{el.remove();}catch(e){}},1000);
+    }catch(e){}
+  }
+  function nextQ(){
+    if(!B||B.over)return;
+    if(B.boss<=0)return finish(true);
+    if(B.hp<=0)return finish(false);
+    if(B.pos>=B.plan.length)return finish(B.boss<=0);
+    var slot=B.plan[B.pos++];
+    var q=mkFrom(V().words[slot.i],slot.t,V().words);
+    if(!q)return nextQ();
+    if(B.scale&&isFinite(B.scale))q.dmg=Math.max(60,Math.round(q.dmg*B.scale));
+    B.q=q;B.deadline=Date.now()+q.limit*1000;B.qStart=Date.now();
+    renderQ();startTimer();
+  }
+  function startTimer(){
+    clearInterval(timer);
+    timer=setInterval(function(){
+      if(!B||B.over||!B.q)return;
+      var left=Math.max(0,B.deadline-Date.now());
+      var el=$('vbw-time');
+      if(el){el.textContent=(left/1000).toFixed(1)+'s';el.className='vbw-time'+(left<=2000?' warn':'');}
+      if(left<=0){clearInterval(timer);submit(null,true);}
+    },100);
+  }
+  function renderQ(){
+    var q=B.q,box=$('vbw-q');if(!box)return;
+    var mult=B.streak>=3?Math.min(1.5,1+(B.streak-2)*0.1):1;
+    var h='<div class="vbw-type">'+TYPENAME[q.type]+' · 伤害 '+q.dmg+(mult>1?' <span style="color:#ffd60a">(×'+mult.toFixed(2)+')</span>':'')+' · 限时 '+q.limit+'s</div>';
+    if(q.type==='en2cn'||q.type==='cn2en'){
+      h+='<div class="vbw-stem'+(q.cn?' cn':'')+'">'+esc(q.stem)+'</div><div class="vbw-opts">'
+        +q.options.map(function(o,i){return '<button class="vbw-opt" data-i="'+i+'" onclick="__vb.answer('+i+')"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(o)+'</button>';}).join('')+'</div>';
+    }else if(q.type==='judge'){
+      h+='<div class="vbw-stem">'+esc(q.stem)+'</div><div class="vbw-sub">释义：'+esc(q.sub)+'</div><div class="vbw-opts">'
+        +q.options.map(function(o,i){return '<button class="vbw-opt" data-i="'+i+'" onclick="__vb.answer('+i+')">'+esc(o)+'</button>';}).join('')+'</div>';
+    }else if(q.type==='spell'||q.type==='meaning'||q.type==='cnSpell'){
+      h+='<div class="vbw-stem'+((q.type==='spell'||q.type==='cnSpell')?' cn':'')+'">'+esc(q.stem)+'</div>'
+        +(q.sub?'<div class="vbw-sub">'+esc(q.sub)+'</div>':'')
+        +'<input class="vbw-in" id="vbw-input" placeholder="'+(q.type==='spell'?'拼写这个单词':(q.type==='cnSpell'?'拼写中文释义（需完全一致）':'写出中文释义（可用；分隔多个）'))+'" autocomplete="off" spellcheck="false">'
+        +'<button class="vbw-send" onclick="__vb.answer((document.getElementById(\'vbw-input\')||{}).value)">提交</button>';
+    }else if(q.type==='grid'){
+      var g=q.grid;
+      B.slots=new Array(g.word.length).fill(''); B.path=[]; B.fillIdx=0;
+      h+='<div class="vbw-sub">在字母格里按顺序点出：<b style="color:#ffd60a">'+esc(q.meaning)+'</b>（'+g.word.length+' 个字母）· 点错可点击下方方框修改那一格</div>'
+        +'<div class="vbw-grid" id="vbw-grid" style="grid-template-columns:repeat('+g.cols+',auto)">'
+        +g.cells.map(function(row,ri){return row.map(function(ch,ci){return '<div class="vbw-cell" data-r="'+ri+'" data-c="'+ci+'">'+ch+'</div>';}).join('');}).join('')+'</div>'
+        +'<div class="vbw-boxes" id="vbw-boxes">'
+        +B.slots.map(function(_,i){return '<b class="vbw-bx" data-i="'+i+'"></b>';}).join('')
+        +'<button class="vbw-send" id="vbw-gsend" onclick="__vb.gridSubmit()">提交</button></div>';
+    }
+    box.innerHTML=h;
+    if(q.type==='grid'){bindGrid();gridPaint();}
+    var inp=$('vbw-input');
+    if(inp){inp.focus();inp.onkeydown=function(e){if(e.key==='Enter')submit(inp.value);};}
+    if($('vbw-no'))$('vbw-no').textContent='第 '+B.pos+' / '+B.plan.length+' 题';
+    if($('vbw-type'))$('vbw-type').textContent=TYPENAME[q.type];
+    paintBars();
+    if($('vbw-fb')){$('vbw-fb').textContent='';$('vbw-fb').className='vbw-fb';}
+  }
+  function gridStr(){return (B&&B.slots?B.slots.join(''):'');}
+  function gridPaint(){
+    if(!B||!B.q||!B.q.grid)return;
+    var boxes=$('vbw-boxes');
+    if(boxes){
+      var bx=boxes.querySelectorAll('.vbw-bx');
+      for(var i=0;i<bx.length;i++){
+        bx[i].textContent=B.slots[i]||'';
+        bx[i].className='vbw-bx'+(B.slots[i]?' on':'')+(i===B.fillIdx?' cur':'');
+      }
+    }
+    var gd=$('vbw-grid'); if(!gd)return;
+    var used={}; (B.path||[]).forEach(function(p){if(p)used[p[0]+','+p[1]]=1;});
+    var need=B.slots[B.fillIdx]||'';
+    var cells=gd.querySelectorAll('.vbw-cell');
+    for(var j=0;j<cells.length;j++){
+      var r=+cells[j].dataset.r,c2=+cells[j].dataset.c;
+      var on=!!used[r+','+c2];
+      var hint=!on&&need&&cells[j].textContent===need;
+      cells[j].className='vbw-cell'+(on?' sel':'')+(hint?' hint':'');
+    }
+  }
+  function bindGrid(){
+    var gd=$('vbw-grid');if(!gd||!B||!B.q||!B.q.grid)return;
+    gd.onclick=function(e){
+      var cell=e.target.closest?e.target.closest('.vbw-cell'):null;if(!cell)return;
+      var r=+cell.dataset.r,c=+cell.dataset.c;
+      var idx=B.fillIdx;
+      if(idx<0||idx>=B.q.grid.word.length)idx=B.slots.findIndex(function(x){return !x;});
+      if(idx<0)return;
+      B.slots[idx]=B.q.grid.cells[r][c];
+      B.path[idx]=[r,c];
+      B.fillIdx=B.slots.findIndex(function(x){return !x;});
+      gridPaint();
+      if(B.slots.every(function(x){return !!x;}))submit(gridStr());
+    };
+    var bx=$('vbw-boxes');
+    if(bx)bx.onclick=function(e){
+      var b=e.target.closest?e.target.closest('.vbw-bx'):null;if(!b)return;
+      var i=+b.dataset.i;
+      B.slots[i]=''; B.path=B.path.slice(0,i); B.fillIdx=i;
+      gridPaint();
+    };
+  }
+  function submit(val,timeout){
+    if(!B||B.over||!B.q)return;
+    var q=B.q;B.q=null;clearInterval(timer);
+    var usedSec=Math.min(q.limit,Math.max(0.4,(Date.now()-(B.qStart||Date.now()))/1000));
+    B.used+=usedSec;B.maxUsed+=q.limit;
+    var ok=false,expected='';
+    if(!timeout){
+      if(q.type==='en2cn'||q.type==='cn2en'||q.type==='judge'){ok=(Number(val)===q.answer);expected=q.options[q.answer];}
+      else if(q.type==='spell'){ok=(normW(val)===normW(q.word));expected=q.word;}
+      else if(q.type==='meaning'){ok=cnMatch(val,q.meaning);expected=q.meaning;}
+      else if(q.type==='cnSpell'){ok=strictCn(val,q.meaning);expected=q.meaning;}
+      else if(q.type==='grid'){ok=(String(val||'').toUpperCase().replace(/[^A-Z]/g,'')===q.grid.word);expected=q.grid.word;}
+    }else{expected=(q.type==='grid'?q.grid.word:(q.options?q.options[q.answer]:(q.type==='spell'?q.word:q.meaning)));}
+    var deal=q.dmg,mult=1,crit=false;
+    if(ok){
+      B.streak++;if(B.streak>B.maxStreak)B.maxStreak=B.streak;
+      if(B.streak>=3)mult=Math.min(1.5,1+(B.streak-2)*0.1);
+      if(B.streak%5===0){crit=true;mult*=1.5;}
+      var d=Math.round(deal*mult);
+      B.boss=Math.max(0,B.boss-d);B.correct++;floatDmg('boss',d);
+      impact(crit?'crit':'hit');
+      var healed=Math.round(B.hpMax*(HEAL[q.type]||0));
+      if(healed>0&&B.hp<B.hpMax){B.hp=Math.min(B.hpMax,B.hp+healed);floatDmg('me',-healed);setTimeout(function(){impact('heal');},90);}
+      else healed=0;
+      paintBars();
+      fb(true,'✅ 命中 BOSS -'+d+(crit?' <span class="cri">暴击！</span>':(mult>1?' <span class="cri">×'+mult.toFixed(2)+'</span>':''))+(healed?' · <span style="color:#7ee2a0">💚 回复 +'+healed+'</span>':''));
+    }else{
+      B.streak=0;B.wrong++;var recoil=B.recoil||deal;B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');
+      var mq=$('vbw-mebar'); if(mq){mq.classList.add('hit');setTimeout(function(){try{mq.classList.remove('hit');}catch(e){}},300);}
+      paintBars();
+      fb(false,(timeout?'⏱ 超时':'❌ 答错')+' · 反噬 -'+(B.recoil||deal)+(expected?' · 正解：'+expected:''));
+    }
+    if(B.boss<=0){
+      impact('crit');critBanner('BOSS 击破！');
+      return setTimeout(function(){if(B&&!B.over)finish(true);},560);
+    }
+    if(B.hp<=0){
+      return setTimeout(function(){if(B&&!B.over)finish(false);},420);
+    }
+    setTimeout(function(){if(B&&!B.over)nextQ();},ok?520:820);
+  }
+  function fb(ok,txt){var el=$('vbw-fb');if(!el)return;el.className='vbw-fb '+(ok?'ok':'bad');el.innerHTML=txt;}
+
+  function finish(win){
+    if(!B||B.over)return;
+    B.over=true;clearInterval(timer);clearInterval(bossTimer);
+    var B2=B;B=null;
+    var timeScore=Math.max(0,Math.min(100,Math.round((1-(B2.maxUsed?B2.used/B2.maxUsed:0))*100)));
+    var bossRatio=Math.max(0,Math.min(1,1-Math.max(0,B2.boss)/B2.bossMax));
+    var answered=B2.correct+B2.wrong;
+    var corrRatio=answered?B2.correct/answered:0;
+    var acc=Math.round((bossRatio+corrRatio)/2*100);
+    var rec={date:new Date().toLocaleDateString('zh-CN'),set:B2.slot+1,slot:B2.slot+1,round:B2.round+1,acc:acc,timeScore:timeScore,win:!!win,
+      correct:B2.correct,wrong:B2.wrong,total:B2.correct+B2.wrong,bossLeft:Math.max(0,B2.boss),hpLeft:Math.max(0,B2.hp),bossRatio:Math.round(bossRatio*100),corrRatio:Math.round(corrRatio*100),
+      used:Math.round(B2.used),maxUsed:B2.maxUsed,maxStreak:B2.maxStreak,ts:Date.now()};
+    var v=V();v.records.unshift(rec);v.records=v.records.slice(0,20);
+    var c=campaign();
+    var passedNow=false;
+    if(win){
+      c.round++;
+      c.results.push({round:c.round,slot:B2.slot+1,acc:acc,time:timeScore});
+      c.pool[B2.slot]=(c.pool[B2.slot]||0)+1;   /* 该题库用过即换一套新题，池里始终 4 套 */
+      if(c.round>=4){c.passed=true;passedNow=true;c.passedAt=Date.now();}
+    }else{
+      c.pool[B2.slot]=(c.pool[B2.slot]||0)+1;   /* 本套作废：同题库位置重新生成 */
+    }
+    save();
+    vbWriteTask(c);
+    render();
+    showResult(B2,rec,win,c,passedNow);
+  }
+
+  function vbWriteTask(c){
+    try{
+      var t=oldTask();if(!t)return false;
+      if(!c.results.length)return false;
+      var accs=0,times=0,n=0;
+      c.results.forEach(function(r){if(r){accs+=r.acc;times+=r.time;n++;}});
+      if(!n)return false;
+      var acc=Math.round(accs/n),tm=Math.round(times/n);
+      if(typeof updateQDim==='function'){
+        updateQDim('today',t.i,'acc',acc,true);
+        updateQDim('today',t.i,'time',tm,true);
+        try{toast('📊 已写入「'+(t.t.name||'当前list新轮次')+'」：正确率 '+acc+' · 用时 '+tm);}catch(e){}
+      }
+      return true;
+    }catch(e){return false;}
+  }
+
+  function showResult(B2,rec,win,c,passedNow){
+    var box=$('vbw-box');if(!box)return;
+    var star=rec.acc>=90?'★★★★★':rec.acc>=70?'★★★★':rec.acc>=50?'★★★':rec.acc>=25?'★★':'★';
+    var next='';
+    if(win&&!passedNow){
+      next='<button class="vbw-send" style="flex:1" onclick="__vb.start()">▶ 继续下一轮（随机抽一套）</button>';
+    }else if(win&&passedNow){
+      next='<button class="vbw-send" style="flex:1" onclick="__vb.start()">🔁 重新挑战四轮</button>';
+    }else{
+      next='<button class="vbw-send" style="flex:1;background:linear-gradient(135deg,#ffb45c,#c2401f);color:#1a0700" onclick="__vb.start()">🎲 该题库作废 · 重新抽一套再战</button>';
+    }
+    box.innerHTML=
+       '<div class="vbw-top"><span class="vbw-k">题库 '+(B2.slot+1)+' · 第 '+(B2.round+1)+' / 4 轮 · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+      +'<div class="vbw-res">'
+      +'<h3 style="color:'+(win?'#7ee2a0':'#ff8a80')+'">'+(passedNow?'🏁 本 LIST 已通过':(win?'👑 击败 BOSS':'💀 本套作废'))+'</h3>'
+      +'<div class="big" style="color:'+(win?'#7ee2a0':'#ff8a80')+'">伤害完成 '+rec.acc+'%</div>'
+      +'<div class="star">'+star+'</div>'
+      +'<div class="grid2">'
+      +'<div class="cell"><small>正确率（伤害完成度）</small><b>'+rec.acc+'%</b></div>'
+      +'<div class="cell"><small>用时评分</small><b>'+rec.timeScore+'</b></div>'
+      +'<div class="cell"><small>作答 / 正确 / 错误</small><b>'+rec.total+' / '+rec.correct+' / '+rec.wrong+'</b></div>'
+      +'<div class="cell"><small>最高连击</small><b>'+rec.maxStreak+'</b></div>'
+      +'<div class="cell"><small>已通过轮次</small><b>'+(c.round||0)+' / 4</b></div>'
+      +'<div class="cell"><small>剩余血量</small><b>'+rec.hpLeft+' / 1000</b></div>'
+      +'</div>'
+      +'<div class="rule">'
+      +(passedNow?'🏁 四套题库全部通过 —— 今日结算会自动记 <b>W4 通关 ×1</b>（并入任务池，+200 EP）。<br>':'')
+      +(win?'✅ 本轮通过，成绩已计入「当前list新轮次」的正确率 / 用时（已通过的轮次取平均）。<br>':'⚠️ 本套失败并作废，该题库会重新生成一套新题（已通过的轮次不受影响）。<br>')
+      +'· 用时评分 =（1 − 实际总用时 ÷ 本套题时限合计）× 100<br>· 正确率 = ［（1 − BOSS 剩余血量 ÷ 20000）+（答对数 ÷ 参与题数）］÷ 2<br>· 连对 3 起每连 +10%（上限 +50%），每满 5 题暴击 ×1.5<br>· 答对回血：选择题 / 判断题 5% · 手写释义 10% · 拼写 / 识别单词 / 英译汉拼写 15%<br>· 答错/超时：自己按题量折算受到反噬（约 4–7 次答错即失败）</div>'
+      +'</div><div style="display:flex;gap:8px;margin-top:14px">'+next
+      +'<button class="vbw-send" style="flex:0 0 120px;background:rgba(124,196,255,.1);color:#dbe7f6;border-color:rgba(140,180,240,.3)" onclick="__vb.quit()">返回</button></div>';
+  }
+
+  /* ---------- 挂载 ---------- */
+  function boot(){
+    try{mount();}catch(e){}
+    try{
+      var sp=window.switchPage;
+      if(typeof sp==='function'&&!sp.__vbw){
+        var wrapped=function(){var r=sp.apply(this,arguments);try{setTimeout(mount,0);setTimeout(mount,150);}catch(e){}return r;};
+        wrapped.__vbw=1;window.switchPage=wrapped;
+        try{eval('switchPage=window.switchPage;');}catch(e){}
+      }
+    }catch(e){}
+    setTimeout(mount,800);setTimeout(mount,2200);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+</script>
+
+
+<script id="v158-word">
+/* ============ v1.5.8「单词时代」：版本号 / 公告 / 邮件 ============ */
+(function(){
+  'use strict';
+  if(window.__v158)return; window.__v158=1;
+  function $(id){return document.getElementById(id);}
+  function syncVer(){
+    try{document.title=document.title.replace(/1\.5\.7\.1/g,'1.5.8').replace(/优化换新/g,'单词时代');}catch(e){}
+    var tv=$('top-ver'); if(tv&&/1\.5\.7\.1/.test(tv.textContent))tv.textContent='1.5.8';
+  }
+  var ANN_ID='ann-158';
+  var POINTS=[
+    '每个小标签一个独立战场（英二单词 / 专业课单词…互不干扰，各自录入、各自四套题库）',
+    '一套题里每个单词最多出现两次，且必须「一客观 + 一主观」',
+    '识别单词按长度用 3×3 / 4×3 / 5×5 / 5×6 矩阵，时长随格数 14–28 秒，同字母任一格都算对',
+    '字母格答案改为方框，点方框即可修改那一格',
+    '题库改为「抽取动画」，点停止后落在未做过的题库',
+    '正确率 =（BOSS 击败比率 + 答对数/参与数）÷ 2'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.5.8「单词时代」</b>'
+      +'<span class="ann-d">背单词模块全面重做 · 多战场独立 · 题库抽取</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v158_mail'])return;
+      state.mailGranted['v158_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v158_mail';})){
+        var body='各位考生：<br><br><b>v1.5.8「单词时代」</b>把背单词模块从「默写台」彻底改成了对战式闯关。以下为完整说明。<br><br>'
+          +'<b>一、每个小标签都是独立战场</b><br>'
+          +'· 今天选中的背单词标签有几个，卡片顶部就有几个战场按钮（如「考研英二单词 · 当前list」「考研专业课单词 · 当前list」）。<br>'
+          +'· 每个战场有自己的词库、四个题库的进度、历史成绩与已通过轮次——<b>互不影响</b>，可以分别录入、分别打。<br><br>'
+          +'<b>二、一套题怎么出</b><br>'
+          +'· 一套 = 词库数量（8–16 题）；同一单词在一套里<b>最多出现两次</b>，且第一次与第二次必须一个是客观题（选择/判断/字母格）、一个是主观题（拼写/写释义），避免同一考点重复刷。<br>'
+          +'· 词不够时题目会变少，但伤害总量固定 21000（BOSS 20000 + 5% 容错），所以 8 个词也能打通，不会出现「打不动」。<br><br>'
+          +'<b>三、识别单词（字母格）重做</b><br>'
+          +'· 矩阵按词长自动选：1–3 个字母 <b>3×3</b>、4 个字母 <b>4×3</b>、5 个字母 <b>5×5</b>、更长按 <b>5×6 / 5×7…</b> 放宽列数（最长 9 个字母）；时长随格数等比放宽（3×3=14s、5×5=20s、5×9=28s）。<br>'
+          +'· 时长统一 <b>20 秒</b>。<br>'
+          +'· 格子里如果有相同的字母（例如 abandon 里的三个 a），<b>点哪一个都算对</b>，只要按顺序拼出的单词正确。<br>'
+          +'· 答案区改成一个个<b>方框</b>：点错了直接点那个方框就能清空重填，不必从头再来；当前要填的方框会高亮，格子里对应的字母也会发光提示。<br><br>'
+          +'<b>四、题库抽取动画</b><br>'
+          +'· 点「抽取题库开战」会弹出抽取界面，四个题库快速轮转；点「停止」后落在其中一套<u>没有做过</u>的题库上。<br>'
+          +'· 通过一轮记 1/4；失败则该题库作废并重新生成一套新题，已通过的轮次不受影响。<br><br>'
+          +'<b>五、正确率新算法</b><br>'
+          +'· 正确率 =［（1 − BOSS 剩余血量 ÷ 20000）+（答对数 ÷ 参与题数）］÷ 2。<br>'
+          +'· 即「打掉多少血」与「答对多少题」各占一半，避免靠连击秒杀而准确率被掩盖。<br>'
+          +'· 用时评分不变：（1 − 实际总用时 ÷ 本套时限合计）× 100。<br>'
+          +'· 通过的轮次会把平均正确率 / 平均用时写回当天「当前list新轮次」任务的对应格子。<br><br>'
+          +'<b>六、其他</b><br>'
+          +'· 答对回血：选择/判断 5%、写释义 10%、拼写/英译汉拼写/识别单词 15%。<br>'
+          +'· 每个字母 +30 伤害；连对 3 起每连 +10%（上限 +50%），每满 5 题暴击 ×1.5。<br>'
+          +'· 旧「默写台」已移除；背单词任务本身的完成 EP 依旧自己填。<br><br>'
+          +'愿你在单词里，也能打出节奏。';
+        state.mailbox.push({id:'v158_mail',title:'v1.5.8「单词时代」完整更新说明',body:body,items:{},claimed:false,read:false,createdAt:Date.now()});
+      }
+      if(typeof saveState==='function')saveState();
+    }catch(e){}
+  }
+  function boot(){ syncVer(); ensureAnn(); ensureMail(); }
+  try{
+    var rh=window.renderHome;
+    if(typeof rh==='function'&&!rh.__v158){
+      window.renderHome=function(){ var r=rh.apply(this,arguments); try{ensureAnn();}catch(e){} return r; };
+      window.renderHome.__v158=1;
+    }
+  }catch(e){}
+  try{
+    var sw=window.switchPage;
+    if(typeof sw==='function'&&!sw.__v158){
+      window.switchPage=function(){ var r=sw.apply(this,arguments); try{setTimeout(boot,0);setTimeout(boot,140);}catch(e){} return r; };
+      window.switchPage.__v158=1;
+    }
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded',boot);
+  if(document.readyState!=='loading')boot();
+  setTimeout(boot,600); setTimeout(boot,1800);
+  (function poll(){
+    var n=0;
+    var t=setInterval(function(){
+      try{ensureAnn();}catch(e){}
+      if(++n>=40||document.getElementById(ANN_ID))clearInterval(t);
+    },300);
+  })();
+  window.__v158Boot=boot;
 })();
 </script>
 </body>
