@@ -2377,8 +2377,9 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
         <span style="font-size:11.5px;color:#8e8e93;align-self:center;">每周最少生成数</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-        <span style="font-size:11.5px;color:#8e8e93;">🎯 全局单日最大生成数（周一 → 周日 · 所有随机任务合计）</span>
+        <span style="font-size:11.5px;color:#8e8e93;">🎯 全局单日最大生成数（周一 → 周日 · 所有随机任务合计，单个任务每天最多 1 次）</span>
         <button id="cr-caps-lock" onclick="rcToggleLock()" style="border:1px solid #1e2f47;background:rgba(124,196,255,.06);color:#a9c1da;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">✏️ 编辑</button>
+        <button onclick="rcResetWeek()" style="border:1px solid #5b4a86;background:rgba(167,139,250,.10);color:#c9a2ff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">🔄 重置本周</button>
       </div>
       <div id="cr-caps" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
       <button class="btn-primary" style="width:100%;" onclick="addRandomCycleTask()">🎲 添加随机周期任务</button>
@@ -4182,10 +4183,196 @@ function rcToggleLock(){
   try{saveState();}catch(e){}
   renderCycleTasks();
 }
+/* 历史重复清理：同一随机任务同一天只留 1 条未完成的（已完成的保留，EP 已计入），并校准 genLog */
+function rcBaseName(ct,nm){
+  var s=String(nm||'');
+  var m=s.match(/^(.*?) \((\d+)\)$/);
+  return (m&&ct&&m[1]===(ct.name||''))?m[1]:s;
+}
+function rcDedupeToday(todayS){
+  var arr=state.todayTasks||[],changed=false;
+  var groups={};
+  arr.forEach(function(t){if(t&&t.fromCycle&&t.cycleDate===todayS){(groups[t.fromCycle]=groups[t.fromCycle]||[]).push(t);}});
+  Object.keys(groups).forEach(function(k){
+    var g=groups[k];
+    if(g.length<2)return;
+    var ct=(state.cycleTasks||[]).find(function(c){return c&&c.id===k;});
+    var keptUn=false;
+    g.sort(function(a,b){return (a.rcSlot||0)-(b.rcSlot||0);});
+    g.forEach(function(t){
+      if(t.completed)return;            /* 已完成的保留，避免丢 EP */
+      if(!keptUn){keptUn=true;return;}
+      var i=arr.indexOf(t);
+      if(i>=0){arr.splice(i,1);changed=true;}
+    });
+    /* 只留 1 条时把历史遗留的「(2)(3)」后缀还原成正式名称 */
+    var surv=g.filter(function(t){return arr.indexOf(t)>=0;});
+    if(surv.length===1&&ct&&/ \(\d+\)$/.test(String(surv[0].name||''))){
+      var bn=rcBaseName(ct,surv[0].name);
+      if(bn!==surv[0].name){surv[0].name=bn;changed=true;}
+    }
+  });
+  if(changed){
+    /* 按今天实际存在的任务重算本周 genLog，避免额度被虚高的计数占满 */
+    var wk=null,t0=parseDateOnly(todayS);
+    if(t0!==null){
+      wk=rcWeekStartKey(t0);
+      (state.cycleTasks||[]).forEach(function(ct){
+        if(!ct||ct.kind!=='random')return;
+        var n=0,dow={};
+        (state.todayTasks||[]).forEach(function(t){
+          if(!t||t.fromCycle!==ct.id||!t.cycleDate)return;
+          var d=parseDateOnly(t.cycleDate);
+          if(d===null||rcWeekStartKey(d)!==wk)return;
+          var dw=((new Date(d).getDay())+6)%7;
+          dow[dw]=(dow[dw]||0)+1;n++;
+        });
+        ct.genLog=ct.genLog||{};
+        ct.genLog[wk]={n:n,dow:dow};
+      });
+    }
+    try{saveState();}catch(e){}
+  }
+  return changed;
+}
+/* 注意：rcWeekStartKey() 返回的是 'YYYY-MM-DD' 字符串，涉及数值比较时一律用 rcWeekMs() 换算 */
+function rcWeekMs(t0){ var k=rcWeekStartKey(t0); var v=parseDateOnly(k); return v===null?null:v; }
+/* 本周实际生成数（以 todayTasks 为准，不信任历史 genLog），wkMs = 本周一 0 点毫秒 */
+function rcWeekGen(ct,wkMs){
+  if(!ct||!wkMs)return 0;
+  var n=0,wkEnd=wkMs+7*86400000;
+  (state.todayTasks||[]).forEach(function(t){
+    if(!t||t.fromCycle!==ct.id||!t.cycleDate)return;
+    var d=parseDateOnly(t.cycleDate);
+    if(d!==null&&d>=wkMs&&d<wkEnd)n++;
+  });
+  return n;
+}
+/* 今天之后、本周之内还有几个可生成日（不含今天） */
+function rcOpenDaysAfter(t0){
+  var caps=rcCaps(),n=0;
+  if(t0===null)return 0;
+  var wkMs=rcWeekMs(t0);
+  if(wkMs===null)return 0;
+  for(var d=t0+86400000;d<wkMs+7*86400000;d+=86400000){
+    var dw=((new Date(d).getDay())+6)%7;
+    if((caps[dw]||0)>0)n++;
+  }
+  return n;
+}
+/* 按实际任务重算本周 genLog 与全局 byDay */
+function rcRecountWeek(todayS){
+  var t0=parseDateOnly(todayS);if(t0===null)return;
+  var wkMs=rcWeekMs(t0);if(wkMs===null)return;
+  var wk=rcWeekStartKey(t0),changed=false;
+  (state.cycleTasks||[]).forEach(function(ct){
+    if(!ct||ct.kind!=='random')return;
+    var n=0,dow={};
+    (state.todayTasks||[]).forEach(function(t){
+      if(!t||t.fromCycle!==ct.id||!t.cycleDate)return;
+      var d=parseDateOnly(t.cycleDate);
+      if(d===null||d<wkMs||d>=wkMs+7*86400000)return;
+      var dw=((new Date(d).getDay())+6)%7;
+      dow[dw]=(dow[dw]||0)+1;n++;
+    });
+    ct.genLog=ct.genLog||{};
+    var old=ct.genLog[wk]||{n:0,dow:{}};
+    if(parseInt(old.n,10)!==n||JSON.stringify(old.dow||{})!==JSON.stringify(dow))changed=true;
+    ct.genLog[wk]={n:n,dow:dow};
+  });
+  var cfg=rcCfgInit();
+  for(var d=wkMs;d<wkMs+7*86400000;d+=86400000){
+    var ds=new Date(d);var key=ds.getFullYear()+'-'+String(ds.getMonth()+1).padStart(2,'0')+'-'+String(ds.getDate()).padStart(2,'0');
+    var cnt=0;
+    (state.todayTasks||[]).forEach(function(t){if(t&&t.fromCycle&&t.cycleDate===key)cnt++;});
+    if((parseInt(cfg.byDay[key],10)||0)!==cnt){cfg.byDay[key]=cnt;changed=true;}
+  }
+  return changed;
+}
+/* 直接补今天的任务（n=最多补几条），优先补本周缺口最大的 */
+function rcFillToday(todayS,n){
+  var t=parseDateOnly(todayS);if(t===null)return 0;
+  var caps=rcCaps(),dow=((new Date(t).getDay())+6)%7,cap=caps[dow]||0;
+  var used=rcTodayUsed(todayS),added=0;
+  var wkMs=rcWeekMs(t),cand=[];
+  if(wkMs===null)return 0;
+  (state.cycleTasks||[]).forEach(function(ct){
+    if(!ct||ct.kind!=='random')return;
+    var s0=parseDateOnly(ct.startDate),e0=parseDateOnly(ct.endDate);
+    if(s0===null||e0===null||t<s0||t>e0)return;
+    if((state.todayTasks||[]).some(function(x){return x&&x.fromCycle===ct.id&&x.cycleDate===todayS;}))return;
+    cand.push({ct:ct,deficit:Math.max(0,(parseInt(ct.minPerWeek,10)||0)-rcWeekGen(ct,wkMs)),r:rcHash('fill#'+todayS+ct.id)});
+  });
+  cand.sort(function(a,b){return (b.deficit-a.deficit)||(a.r-b.r);});
+  for(var i=0;i<cand.length&&added<n;i++){
+    if(used+added>=cap)break;
+    var it=cand[i];
+    state.todayTasks.push({name:it.ct.name,baseEp:'',qualityEp:'',tagId:it.ct.tagId,fromCycle:it.ct.id,cycleDate:todayS,rcSlot:0});
+    added++;
+  }
+  if(added){try{saveState();}catch(e){}}
+  return added;
+}
+/* 对账：重算本周计数；若今天是本周最后一个可生成日且仍有缺口，则强制补齐 */
+function rcSyncWeek(todayS){
+  var changed=false;
+  try{ if(rcRecountWeek(todayS))changed=true; }catch(e){}
+  try{
+    var t=parseDateOnly(todayS);
+    if(t===null)return changed;
+    var caps=rcCaps(),dow=((new Date(t).getDay())+6)%7;
+    if((caps[dow]||0)<=0)return changed;
+    if(rcOpenDaysAfter(t)>0)return changed;
+    var wkMs=rcWeekMs(t),cap=caps[dow]||0,used=rcTodayUsed(todayS),need=0;
+    if(wkMs===null)return changed;
+    (state.cycleTasks||[]).forEach(function(ct){
+      if(!ct||ct.kind!=='random')return;
+      var s0=parseDateOnly(ct.startDate),e0=parseDateOnly(ct.endDate);
+      if(s0===null||e0===null||t<s0||t>e0)return;
+      var def=Math.max(0,(parseInt(ct.minPerWeek,10)||0)-rcWeekGen(ct,wkMs));
+      if(def>0)need+=1;              /* 每任务每天最多 1 条 */
+    });
+    if(need>0&&used<cap){
+      var add=rcFillToday(todayS,Math.min(need,cap-used));
+      if(add){changed=true;try{rcRecountWeek(todayS);}catch(e){}}
+    }
+  }catch(e){}
+  return changed;
+}
+/* 重置本周：清除本周未完成的随机任务后重排今天的配额（已完成的不动） */
+function rcResetWeek(){
+  showModal('🔄 重置本周随机任务',
+    '将清除<b>本周未完成</b>的随机生成任务，并重新生成今天的配额。<br>已完成的随机任务不会被动到（EP 不受影响）。',
+    function(){
+      var todayS=todayStr(),t0=parseDateOnly(todayS);
+      if(t0===null){closeModal();return;}
+      var wkMs=rcWeekMs(t0),arr=state.todayTasks||[],removed=0;
+      if(wkMs===null){closeModal();return;}
+      var wkEnd=wkMs+7*86400000;
+      for(var i=arr.length-1;i>=0;i--){
+        var t=arr[i];
+        if(!t||!t.fromCycle||t.completed)continue;
+        var d=parseDateOnly(t.cycleDate);
+        if(d===null||d<wkMs||d>=wkEnd)continue;
+        arr.splice(i,1);removed++;
+      }
+      rcRecountWeek(todayS);
+      var filled=rcFillToday(todayS,Math.max(removed,0));
+      rcRecountWeek(todayS);
+      try{saveState();}catch(e){}
+      try{renderCycleTasks();}catch(e){}
+      try{if(typeof renderDailyTaskList==='function')renderDailyTaskList();}catch(e){}
+      try{if(typeof renderDaily==='function')renderDaily();}catch(e){}
+      closeModal();
+      if(typeof toast==='function')toast('🔄 已重置：清除 '+removed+' 条未完成任务，重新生成 '+filled+' 条');
+    });
+}
 /* 统一入口：按 hash 顺序处理所有随机任务，共享当日全局额度 */
 function genAllRandom(todayS){
   var changed=false;
   try{
+    try{ if(rcDedupeToday(todayS))changed=true; }catch(e){}
+    try{ if(rcSyncWeek(todayS))changed=true; }catch(e){}
     var list=(state.cycleTasks||[]).filter(function(ct){return ct&&ct.kind==='random';});
     list.sort(function(a,b){return rcHash('ord#'+todayS+a.id)-rcHash('ord#'+todayS+b.id);});
     list.forEach(function(ct){ try{ if(maybeGenRandom(ct,todayS))changed=true; }catch(e){} });
@@ -4209,6 +4396,9 @@ function maybeGenRandom(ct,todayS){
     var log=ct.genLog[wk]||(ct.genLog[wk]={n:0,dow:{}});
     var used=parseInt(log.dow[dow],10)||0;
     if(used>=cap)return false;
+    /* 同一随机任务同一天最多出现 1 次：已经生成过就不再追加 */
+    var alreadyToday=(state.todayTasks||[]).some(function(x){return x&&x.fromCycle===ct.id&&x.cycleDate===todayS;});
+    if(alreadyToday)return false;
     var mon=parseDateOnly(wk),weekEnd=mon+6*86400000;
     var effEnd=Math.min(e,weekEnd);
     var remaining=Math.max(1,Math.floor((effEnd-t)/86400000)+1);
@@ -4224,14 +4414,12 @@ function maybeGenRandom(ct,todayS){
     else if(need>0)gen=r<(need/remaining);
     else gen=r<0.12;
     if(!gen)return false;
-    var count=Math.min(cap-used,need>0?cap:1,cap-_usedG);
-    if(count<1)return false;
+    /* 每次只补 1 条：单日上限（全局）只决定「当天最多出现几个任务」，
+       不再让一个任务把整天的额度一次性吃满（原 bug：周一上限 3 + 每周最少 3 → 同一天 3 条） */
     var added=0;
-    for(var k=0;k<count;k++){
-      if(state.todayTasks.some(function(x){return x.fromCycle===ct.id&&x.cycleDate===todayS&&(x.rcSlot||0)===k;}))continue;
-      state.todayTasks.push({name:ct.name+(count>1?' ('+(k+1)+')':''),baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ct.id,cycleDate:todayS,rcSlot:k});
-      added++;
-    }
+    if(_usedG>=cap)return false;
+    state.todayTasks.push({name:ct.name,baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ct.id,cycleDate:todayS,rcSlot:0});
+    added=1;
     if(!added)return false;
     log.dow[dow]=used+added;log.n=total+added;
     rcBumpUsed(todayS,added);
@@ -4324,6 +4512,15 @@ function renderRandomCycleList(){
     var ct=o.ct,i=o.i,tag=getTag(ct.tagId),tc=tag?getTagColor(tag.maxEp):'#c7c7cc';
     var caps=rcCaps();
     var log=(ct.genLog||{})[wk]||{n:0};
+    var genN=rcWeekGen(ct,rcWeekMs(parseDateOnly(todayStr()))),minN=parseInt(ct.minPerWeek,10)||0,openLeft=rcOpenDaysAfter(parseDateOnly(todayStr()));
+    var reachable=genN+openLeft,short=minN>0&&reachable<minN;
+    var auditTxt=minN>0
+      ? (genN>=minN
+          ? '<span style="color:#7ee2a0;">本周已达标 '+genN+'/'+minN+'</span>'
+          : (short
+              ? '<span style="color:#ff8a80;">本周最多 '+reachable+'/'+minN+'（可生成日不足）</span>'
+              : '<span style="color:#ffd60a;">本周 '+genN+'/'+minN+' · 剩 '+openLeft+' 天可补</span>'))
+      : '<span style="color:#7d92ad;">不限最少</span>';
     var badge=tag?'<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:'+tc+'15;color:'+tc+';">'+tag.path.join(' · ')+' · max '+tag.maxEp+'</span>':'';
     var capTxt=caps.map(function(v,k){return v>0?'<b style="color:#7cc4ff;">'+days[k].slice(1)+'≤'+v+'</b>':'<span style="color:#3d5878;">'+days[k].slice(1)+'×</span>';}).join(' ');
     var capTxtG='<span style="color:#7d92ad;">全局合计 </span>'+capTxt;
@@ -4342,7 +4539,7 @@ function renderRandomCycleList(){
     }else{
       html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">';
       html+='<span style="font-size:13px;font-weight:600;">🔒 '+(ct.name||'随机周期任务')+'</span>';
-      html+='<span style="display:flex;gap:6px;align-items:center;"><span style="font-size:11px;color:#8e8e93;">本周 '+(parseInt(log.n,10)||0)+' / 最少 '+(ct.minPerWeek|0)+'</span><button class="btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="editRandomCycle('+i+')">✏️ 编辑</button></span>';
+      html+='<span style="display:flex;gap:6px;align-items:center;"><span style="font-size:11px;color:#8e8e93;">本周 '+(parseInt(log.n,10)||0)+' / 最少 '+(ct.minPerWeek|0)+' · '+auditTxt+'</span><button class="btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="editRandomCycle('+i+')">✏️ 编辑</button></span>';
       html+='</div>';
       html+='<div style="font-size:11.5px;color:#8ea8c8;margin-bottom:6px;">窗口 '+(ct.startDate||'—')+' → '+(ct.endDate||'—')+' · 单日上限 '+capTxtG+'</div>';
       html+='<div style="display:flex;justify-content:flex-end;">'+badge+'</div>';
