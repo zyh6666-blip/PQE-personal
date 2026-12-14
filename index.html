@@ -32777,6 +32777,13 @@ window.vocabClearedToday=vocabClearedToday;
 #vb-card .vb-set.cur b{color:#e6f0ff}
 #vb-card .vb-set.cur span{color:#7cc4ff}
 #vb-card .vb-set.wait{opacity:.6}
+#vb-card .vb-set.ok{border-color:rgba(126,226,160,.5);background:rgba(126,226,160,.09)}
+#vb-card .vb-set.ok b,#vb-card .vb-set.ok span{color:#7ee2a0}
+#vb-card .vb-set.fail{border-color:rgba(255,90,70,.55);background:linear-gradient(180deg,rgba(255,70,50,.16),rgba(120,16,10,.22));position:relative;overflow:hidden}
+#vb-card .vb-set.fail b,#vb-card .vb-set.fail span,#vb-card .vb-set.fail em{color:#ff8a80}
+#vb-card .vb-set.fail::before{content:'';position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:#ff4433;box-shadow:0 0 0 2px rgba(255,68,51,.22),0 0 10px 2px rgba(255,68,51,.85);animation:vbLamp 1.05s ease-in-out infinite}
+@keyframes vbLamp{0%,100%{opacity:.35;box-shadow:0 0 0 2px rgba(255,68,51,.16),0 0 6px 1px rgba(255,68,51,.5)}50%{opacity:1;box-shadow:0 0 0 2px rgba(255,68,51,.3),0 0 14px 3px rgba(255,68,51,.95)}}
+#vb-card .vb-set .rvc{display:inline-block;margin-left:4px;font-size:9px;color:#a9c8ff;border:1px solid rgba(124,196,255,.3);border-radius:999px;padding:0 5px}
 @media(max-width:620px){#vb-card .vb-sets{grid-template-columns:repeat(2,1fr)}}
 
 </style>
@@ -32919,6 +32926,8 @@ window.vocabClearedToday=vocabClearedToday;
   function save(){try{saveState();}catch(e){}}
 
   var MIN_WORDS=8, MAX_WORDS=16;
+  /* 复习并入的归档词允许把词库撑到 16+8，避免「四套通过后越练越练不了」 */
+  var HARD_MAX=MAX_WORDS+8;
   var SET_COUNTS={en2cn:7,cn2en:7,spell:6,cnSpell:6,meaning:6,judge:6,grid:6}; /* 旧的固定配比，只在需要时参考 */
   var SET_TOTAL=44;              /* 旧版满编题数（已不再强制） */
   var DMG_TARGET=21000;          /* 一套题满伤总量：BOSS 20000 + 5% 容错，刚好需要答完全部题 */
@@ -32942,6 +32951,28 @@ window.vocabClearedToday=vocabClearedToday;
   /* ---------- 解析 / 词库 ---------- */
   function normW(w){return String(w||'').trim().toLowerCase().replace(/\s+/g,' ');}
   function hasCn(s){return /[\u4e00-\u9fa5]/.test(s);}
+  /* 一个单词可以有多个义项：中文按「;；,，、/|· 空格」拆，英文只按标点拆（保留短语空格） */
+  function splitMeanings(str){
+    var raw=String(str||'').replace(/\u3000/g,' ').trim();
+    if(!raw)return [];
+    var hasCn=/[\u4e00-\u9fa5]/.test(raw);
+    var parts=hasCn?raw.split(/[;；,，、\/|·]|\s+/):raw.split(/[;；,，\/|·]/);
+    var out=[],seen={};
+    parts.forEach(function(p){
+      var t=String(p||'').trim().replace(/^[-—–:：.。()（）\[\]【】]+|[-—–:：.。()（）\[\]【】]+$/g,'');
+      if(!t)return; var k=t.toLowerCase(); if(seen[k])return; seen[k]=1; out.push(t);
+    });
+    if(!out.length)out.push(raw);
+    return out;
+  }
+  function wordMs(w){
+    if(!w)return [];
+    if(Object.prototype.toString.call(w.ms)==='[object Array]'&&w.ms.length)return w.ms.slice();
+    if(typeof w.m==='string')return splitMeanings(w.m);
+    return [];
+  }
+  function msJoin(list){return (list||[]).join('；');}
+
   function parseIntake(text){
     var out=[];
     String(text||'').split(/\r?\n/).forEach(function(line){
@@ -32956,8 +32987,9 @@ window.vocabClearedToday=vocabClearedToday;
       w=String(w||'').replace(/[.,;:]+$/,'').trim();
       m=String(m||'').replace(/^[\s\-—–:：,，|]+/,'').trim();
       if(!w||!m)return; if(!/[a-zA-Z]/.test(w))return;
-      if(w.length>28||m.length>60)return;
-      out.push({w:w,m:m});
+      if(w.length>28||m.length>120)return;
+      var ms=splitMeanings(m);
+      out.push({w:w,m:msJoin(ms),ms:ms});
     });
     return out;
   }
@@ -32965,9 +32997,11 @@ window.vocabClearedToday=vocabClearedToday;
     var v=V(),seen={},added=0;
     v.words.forEach(function(it){seen[normW(it.w)]=1;});
     (list||[]).forEach(function(it){
-      var w=String(it.w||'').trim(),m=String(it.m||'').trim();
+      var w=String(it.w||'').trim();
+      var ms=(Object.prototype.toString.call(it.ms)==='[object Array]'&&it.ms.length)?it.ms.slice():splitMeanings(it.m);
+      var m=msJoin(ms);
       if(!w||!m)return; var k=normW(w); if(seen[k])return;
-      seen[k]=1; v.words.push({w:w,m:m,addedAt:Date.now()}); added++;
+      seen[k]=1; v.words.push({w:w,m:m,ms:ms,addedAt:Date.now()}); added++;
     });
     if(added){v.updatedAt=Date.now();save();}
     return added;
@@ -32978,23 +33012,59 @@ window.vocabClearedToday=vocabClearedToday;
     try{return curTag()+':'+((state.vocab&&state.vocab.rounds)||0);}catch(e){return 'general';}
   }
   function newCampaign(){
-    return {key:listKey(),round:0,pool:[0,0,0,0],results:[],passed:false,lastSlot:-1};
+    var sets=[]; for(var i=1;i<=4;i++)sets.push({no:i,status:'todo',acc:0,time:0,attempt:0});
+    return {key:listKey(),round:0,pool:[0,0,0,0],results:[],passed:false,lastSlot:-1,sets:sets,seq:4};
   }
   function campaign(){
     var v=V(),key=listKey(),c=v.campaign;
     if(!c||c.key!==key||!Array.isArray(c.pool)||c.pool.length!==4){ c=v.campaign=newCampaign(); }
     c.results=Array.isArray(c.results)?c.results:[];
+    /* v1.5.8：题库编号制——失败后新建题库继续往后编号，失败的保留红底红灯 */
+    if(!Array.isArray(c.sets)||!c.sets.length){
+      c.sets=[1,2,3,4].map(function(n){return {no:n,status:'todo',acc:0,time:0,attempt:0};});
+      (c.results||[]).forEach(function(r){
+        var st=c.sets[r.slot-1]; if(st){st.status='pass';st.acc=r.acc||0;st.time=r.time||0;}
+      });
+      c.seq=4;
+    }
+    if(typeof c.seq!=='number'){
+      c.seq=c.sets.reduce(function(a,x){return Math.max(a,x.no||0);},4);
+    }
+    c.sets.forEach(function(x){ if(!x||typeof x!=='object')return; if(!x.status)x.status='todo'; if(typeof x.no!=='number')x.no=++c.seq; });
     return c;
   }
   function resetCampaign(){
     var v=V(); v.campaign=newCampaign(); save(); return v.campaign;
   }
+  /* ---------- 归档词库（四套全通过后进入后台，供后续复习与干扰项） ---------- */
+  function archiveOf(v){ v.archive=Array.isArray(v.archive)?v.archive:[]; return v.archive; }
+  function archiveAdd(v,words){
+    var arc=archiveOf(v),have={};
+    arc.forEach(function(x){have[normW(x.w)]=1;});
+    var n=0;
+    (words||[]).forEach(function(x){
+      var k=normW(x&&x.w);
+      if(!k||have[k])return;
+      have[k]=1; arc.push({w:x.w,m:x.m||'',ms:wordMs(x),archivedAt:Date.now()}); n++;
+    });
+    return n;
+  }
+  function reviewPick(v,n,seed){
+    var arc=archiveOf(v);
+    if(!arc.length||!n)return [];
+    var R=rngFrom(seed>>>0||7),idx=[];for(var i=0;i<arc.length;i++)idx.push(i);
+    shuffleWith(idx,R);
+    return idx.slice(0,Math.max(0,Math.min(n,arc.length))).map(function(i){
+      var a=arc[i]; return {w:a.w,m:a.m,ms:(a.ms||wordMs(a)),_rv:1};
+    });
+  }
+  function todoSets(c){ return (c.sets||[]).filter(function(x){return x&&x.status==='todo';}); }
   function drawSlot(c){
-    var done={}; (c.results||[]).forEach(function(r){if(r)done[r.slot]=1;});
-    var fresh=[0,1,2,3].filter(function(i){return !(c.pool[i]>0)&&!done[i+1];});
-    var cand=fresh.length?fresh:[0,1,2,3].filter(function(i){return !done[i+1];});
-    if(!cand.length)cand=[0,1,2,3];
-    return cand[Math.floor(Math.random()*cand.length)];
+    var todo=todoSets(c);
+    if(!todo.length)return 0;
+    if(todo.length===1)return c.sets.indexOf(todo[0]);
+    var pick=todo[Math.floor(Math.random()*todo.length)];
+    return c.sets.indexOf(pick);
   }
 
   /* ---------- 种子随机 ---------- */
@@ -33044,10 +33114,10 @@ window.vocabClearedToday=vocabClearedToday;
     return qs;
   }
   /* 一套题的伤害缩放：满伤总量固定 DMG_TARGET，与题量多少无关 */
-  function setScale(qs){
+  function setScale(qs,list){
     var sum=0;
     for(var i=0;i<qs.length;i++){
-      var wd=V().words[qs[i].i];
+      var wd=(list||V().words)[qs[i].i];
       if(wd)sum+=dmgFor(qs[i].t,wd.w);
     }
     if(!sum)return 1;
@@ -33068,16 +33138,21 @@ window.vocabClearedToday=vocabClearedToday;
     render();
   }
   function setCells(c){
-    var h='';
-    for(var i=0;i<4;i++){
-      var tries=c.pool[i]||0;
-      var wins=(c.results||[]).filter(function(r){return r.slot===i+1;}).length;
-      var st=wins?'done':(i===c.lastSlot?'cur':'wait');
-      h+='<div class="vb-set '+st+'"><b>'+(i+1)+'</b><span>'+(wins?'✓ 已通过':'基础题库')+'</span>'
-        +'<em>'+(tries?'第 '+(tries+1)+' 次':'未抽取')+'</em></div>';
-    }
+    var h='',sets=c.sets||[];
+    var lastNo=c.lastSlot;
+    sets.forEach(function(st){
+      var cls=st.status==='pass'?'ok':(st.status==='fail'?'fail':'wait');
+      if(st.no===lastNo&&st.status==='todo')cls+=' cur';
+      var txt=st.status==='pass'?'✓ 已通过':(st.status==='fail'?'✗ 未通过':'待挑战');
+      var em=st.status==='pass'?('正确 '+st.acc+' · 用时 '+st.time):(st.status==='fail'?'题库作废 · 已重排':'题库 '+(st.no));
+      h+='<div class="vb-set '+cls+'"><b>'+st.no+'</b><span>'+txt+'</span><em>'+em+'</em></div>';
+    });
+    var failN=sets.filter(function(x){return x.status==='fail';}).length;
+    var arc=archiveOf(V()).length;
     return '<div class="vb-sets">'+h+'</div>'
-      +'<div class="vb-hint" style="margin-top:8px">已通过 <b style="color:#7ee2a0">'+(c.round||0)+' / 4</b> 轮 · 开战从 4 个基础题库里随机抽一套；失败则该题库重新生成。</div>';
+      +'<div class="vb-hint" style="margin-top:8px">已通过 <b style="color:#7ee2a0">'+(c.round||0)+' / 4</b> 轮 · 共 '+sets.length+' 套题库'
+      +(failN?'（<b style="color:#ff8a80">'+failN+' 套失败</b>，已自动追加新题库）':'')
+      +(arc?' · 归档复习词 <b style="color:#a9c8ff">'+arc+'</b>':'')+'</div>';
   }
   function render(){
     var card=$('vb-card'); if(!card)return;
@@ -33103,7 +33178,7 @@ window.vocabClearedToday=vocabClearedToday;
     }
 
     if(g==='intake'||g==='both'){
-      html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；建议 <b>8–16 个</b>（四套题要覆盖所有单词与所有题型）。</div>'
+      html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；一个单词有多个义项时用 <b>；、，/ 或空格</b> 分开（如 <b>lake 湖泊 湖水 湖畔</b>），作答写满 <b>50% 义项</b>即算对；建议 <b>8–16 个</b>。</div>'
         +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
         +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
         +'<button class="vb-btn" onclick="__vb.parsePaste()">✂️ 解析上方文本</button>'
@@ -33112,8 +33187,8 @@ window.vocabClearedToday=vocabClearedToday;
         +'<input class="vb-in" id="vb-m" placeholder="释义"><button class="vb-btn" onclick="__vb.addOne()">➕ 添加</button></div>';
     }
 
-    var okRange=n>=MIN_WORDS&&n<=MAX_WORDS;
-    html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>MAX_WORDS?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–16</b></div>'
+    var okRange=n>=MIN_WORDS&&n<=HARD_MAX;
+    html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>HARD_MAX?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–16'+(n>MAX_WORDS?'（含复习）':'')+'</b></div>'
       +'<div>历史对战<b>'+(v.records||[]).length+'</b></div>'
       +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>';
 
@@ -33132,7 +33207,8 @@ window.vocabClearedToday=vocabClearedToday;
       }else{
         html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" onclick="__vb.draw()">'
           +(c.passed?'🔁 重新挑战四轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 4）')+'</button>'
-          +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量（'+MIN_WORDS+'–'+MAX_WORDS+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span></div>';
+          +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量（'+MIN_WORDS+'–'+MAX_WORDS+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span>'
+          +'<span style="font-size:11.5px;color:#5d7590;display:block;margin-top:4px">四套全通过 → 本轮词库归档后台：以后每轮抽 30% 复习，答错自动并入当前词库；某套失败 → 该题库作废并追加新题库（编号继续往后），失败的题库保留红底红灯。</span></div>';
       }
       if(v.records&&v.records.length){
         var r=v.records[0];
@@ -33170,8 +33246,16 @@ window.vocabClearedToday=vocabClearedToday;
     st:function(){return B;},records:function(){return V().records;},words:function(){return V().words;},
     campaign:campaign,resetCampaign:resetCampaign,setPlan:function(s,a){return buildSet(s,a,V().words);},
     testStrict:function(v,m){return strictCn(v,m);},
+    testMeaning:function(v,list){return coverScore(v,list||[],false).ok;},
+    testStrictMs:function(v,list){return coverScore(v,list||[],true).ok;},
+    cover:function(v,list,strict){return coverScore(v,list||[],!!strict);},
+    split:function(t){return splitMeanings(t);},
     gridFor:function(w){return buildGrid(w);},
     mkFor:function(w,t){return mkFrom(w,t,V().words);},
+    simCount:function(){return SIMG.length;},
+    simLook:function(w){return (SIMLEV[String(w||'').toLowerCase()]||[]).slice(0,6);},
+    optsFor:function(w,t,ws){var o=(typeof w==='string')?{w:w,m:SIMW[normW(w)]||w}:w;return buildOpts(o,t||'en2cn',ws||[o]);},
+    simw:function(w){return simWords(w,[{w:w,m:''}]);},
     testGrid:function(){var ws=V().words;for(var i=0;i<60;i++){var w=pick(ws);if(!w)return null;var g=buildGrid(w.w);if(g)return g;}return null;}
   };
 
@@ -33181,56 +33265,577 @@ window.vocabClearedToday=vocabClearedToday;
   var BOSS_HP=20000, MY_HP=1000, BOSS_TICK=25, BOSS_TICK_MS=20000;
   var LIMIT={en2cn:5,cn2en:5,judge:5,spell:15,cnSpell:15,meaning:15,grid:10};
   var DMG={en2cn:280,cn2en:320,judge:240,spell:520,cnSpell:540,meaning:560,grid:460};
-  var HEAL={en2cn:0.05,cn2en:0.05,judge:0.05,spell:0.15,cnSpell:0.15,grid:0.15,meaning:0.10};
+  var HEAL={en2cn:0.03,cn2en:0.03,judge:0.03,spell:0.08,cnSpell:0.08,grid:0.08,meaning:0.05};
   var TYPENAME={en2cn:'英译汉 · 选择',cn2en:'汉译英 · 选择',judge:'判断正误',spell:'汉译英拼写',cnSpell:'英译汉拼写',meaning:'写出释义',grid:'字母格识别'};
   var B=null,timer=null,bossTimer=null;
 
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function pick(a){return a[Math.floor(Math.random()*a.length)];}
-  function cnTokens(m){return String(m||'').split(/[;；,，、/|\s]+/).map(function(s){return s.trim();}).filter(function(s){return s.length>=1;});}
-  function cnMatch(input,meaning){
-    var a=String(input||'').replace(/\s+/g,'').toLowerCase(); if(!a)return false;
-    if(a===String(meaning||'').replace(/\s+/g,'').toLowerCase())return true;
-    var toks=cnTokens(meaning);
-    for(var i=0;i<toks.length;i++){
-      var t=toks[i].replace(/\s+/g,'').toLowerCase();
-      if(t.length>=2&&(a.indexOf(t)>=0||(t.indexOf(a)>=0&&a.length>=2)))return true;
-      if(t.length===1&&a===t)return true;
-    }
-    return false;
+  /* 把作答也按同样规则拆成若干条，逐条与标准义项比对；命中 ≥50% 义项即算对 */
+  function coverScore(input,list,strict){
+    var items=splitMeanings(input), total=(list||[]).length, hit=0;
+    var wholeIn=String(input||'').replace(/[\s;；,，、\/|·]/g,'').toLowerCase();
+    (list||[]).forEach(function(t){
+      var tt=String(t||'').replace(/\s+/g,'').toLowerCase(); if(!tt)return;
+      /* 同一义项被拆成几段写（如「湖 泊」）也算写对 */
+      if(total===1&&strict&&wholeIn===tt){hit++;return;}
+      if(total===1&&!strict&&wholeIn===tt){hit++;return;}
+      for(var i=0;i<items.length;i++){
+        var u=String(items[i]||'').replace(/\s+/g,'').toLowerCase(); if(!u)continue;
+        if(u===tt){hit++;return;}
+        if(strict)continue;
+        if(tt.length>=2&&u.indexOf(tt)>=0){hit++;return;}
+        if(u.length>=2&&tt.indexOf(u)>=0){hit++;return;}
+        if(tt.length===1&&u.length<=4&&u.indexOf(tt)>=0){hit++;return;}
+      }
+    });
+    return {hit:hit,total:total,ok:(total>0&&hit>0&&(hit/total)>=0.5)};
   }
-  function strictCn(input,meaning){
-    var a=String(input||'').replace(/\s+/g,'').toLowerCase();
-    if(!a)return false;
-    return a===String(meaning||'').replace(/\s+/g,'').toLowerCase();
-  }
+  function cnMatch(input,list){return coverScore(input,list,false).ok;}
+  function strictCn(input,m){return coverScore(input,(Object.prototype.toString.call(m)==='[object Array]')?m:splitMeanings(m),true).ok;}
   function dmgFor(type,word){
     var len=String(word||'').replace(/[^a-zA-Z]/g,'').length;
     return (DMG[type]||300)+len*30;      /* 每个字母 +30 伤害 */
   }
 
+
+  /* ===== 内置「近形词库」：长得像、意思完全不同的词（离线，不联网） ===== */
+  var SIMG=[
+    ['abnormal:异常的','aboriginal:土著的'],
+    ['adapt:适应','adopt:采用','adept:熟练的'],
+    ['affect:影响(动词)','effect:效果(名词)'],
+    ['angel:天使','angle:角度'],
+    ['complement:补充','compliment:称赞'],
+    ['principal:主要的；校长','principle:原则'],
+    ['stationary:静止的','stationery:文具'],
+    ['desert:沙漠；抛弃','dessert:甜点'],
+    ['quite:相当','quiet:安静的'],
+    ['sensible:明智的','sensitive:敏感的'],
+    ['economic:经济的','economical:节约的'],
+    ['historic:有历史意义的','historical:历史的'],
+    ['imaginary:虚构的','imaginative:富有想象力的'],
+    ['respectful:恭敬的','respectable:体面的','respective:各自的'],
+    ['expand:扩张','expend:花费'],
+    ['assure:向…保证','ensure:确保','insure:投保'],
+    ['beside:在…旁边','besides:此外'],
+    ['cite:引用','site:地点','sight:视力'],
+    ['conscience:良心','conscious:有意识的'],
+    ['contact:接触','contract:合同','contrast:对比'],
+    ['council:委员会','counsel:建议'],
+    ['dairy:乳制品','diary:日记'],
+    ['device:装置','devise:设计'],
+    ['eligible:有资格的','illegible:难以辨认的'],
+    ['emigrate:移居国外','immigrate:移居入境'],
+    ['explicit:明确的','implicit:含蓄的'],
+    ['farther:更远的','further:进一步的'],
+    ['heal:治愈','heel:脚后跟'],
+    ['human:人类的','humane:人道的'],
+    ['industrial:工业的','industrious:勤奋的'],
+    ['later:后来','latter:后者','latest:最新的'],
+    ['literal:字面的','literary:文学的','literate:有读写能力的'],
+    ['lose:丢失','loose:松的'],
+    ['moral:道德的','morale:士气'],
+    ['personal:个人的','personnel:员工'],
+    ['precede:领先于','proceed:继续进行'],
+    ['price:价格','prize:奖品'],
+    ['regret:后悔','regard:认为'],
+    ['statue:雕像','status:地位','statute:法规'],
+    ['storey:楼层','story:故事'],
+    ['suspend:悬挂；暂停','sustain:维持'],
+    ['thorough:彻底的','through:穿过','though:尽管'],
+    ['vacation:假期','vocation:职业'],
+    ['wander:漫游','wonder:想知道'],
+    ['weather:天气','whether:是否'],
+    ['access:进入','excess:过量','assess:评估'],
+    ['altar:祭坛','alter:改变'],
+    ['bare:赤裸的','bear:熊；忍受'],
+    ['breath:呼吸(名词)','breathe:呼吸(动词)'],
+    ['capital:首都；资本','capitol:国会大厦'],
+    ['cease:停止','seize:抓住'],
+    ['chose:选择(过去式)','choose:选择(原形)'],
+    ['cloth:布料','clothes:衣服','clothing:服装'],
+    ['costume:服装','custom:习俗'],
+    ['decent:体面的','descent:下降','dissent:异议'],
+    ['dying:垂死的','dyeing:染色'],
+    ['envelope:信封','envelop:包围'],
+    ['fair:公平的；集市','fare:车费'],
+    ['floor:地板','flour:面粉'],
+    ['forth:向前','fourth:第四'],
+    ['grown:长大的','groan:呻吟'],
+    ['hair:头发','hare:野兔'],
+    ['idle:空闲的','idol:偶像'],
+    ['intense:强烈的','intensive:密集的'],
+    ['lay:放置','lie:躺；说谎'],
+    ['lesson:课程','lessen:减少'],
+    ['marry:结婚','merry:快乐的'],
+    ['medal:奖章','meddle:干涉','metal:金属'],
+    ['minor:次要的','miner:矿工'],
+    ['morning:早晨','mourning:哀悼'],
+    ['naval:海军的','navel:肚脐'],
+    ['passed:通过(过去式)','past:过去'],
+    ['peace:和平','piece:碎片'],
+    ['plain:平原；朴素的','plane:飞机'],
+    ['pole:杆','poll:民意调查'],
+    ['pray:祈祷','prey:猎物'],
+    ['profit:利润','prophet:先知'],
+    ['rain:雨','reign:统治','rein:缰绳'],
+    ['role:角色','roll:滚动'],
+    ['root:根','route:路线'],
+    ['sale:销售','sail:航行'],
+    ['scene:场景','seen:看见(过去分词)'],
+    ['sew:缝纫','sow:播种'],
+    ['sole:唯一的；鞋底','soul:灵魂'],
+    ['some:一些','sum:总和'],
+    ['son:儿子','sun:太阳'],
+    ['stair:楼梯','stare:凝视'],
+    ['steal:偷','steel:钢'],
+    ['straight:直的','strait:海峡'],
+    ['tail:尾巴','tale:故事'],
+    ['their:他们的','there:那里'],
+    ['threw:扔(过去式)','thrown:被扔出的','throw:扔'],
+    ['vain:徒劳的','vein:血管'],
+    ['waist:腰','waste:浪费'],
+    ['wait:等待','weight:重量'],
+    ['weak:弱的','week:星期'],
+    ['wear:穿','where:哪里'],
+    ['which:哪个','witch:女巫'],
+    ['whole:整个的','hole:洞'],
+    ['wood:木头','would:将会'],
+    ['worth:值得','worthy:值得的','worthwhile:值得做的'],
+    ['abuse:滥用；辱骂','accuse:控告','amuse:逗乐'],
+    ['assert:断言；主张','asset:资产'],
+    ['attain:达到','obtain:获得','abstain:戒除'],
+    ['attribute:归因于；属性','contribute:贡献','distribute:分配'],
+    ['conceive:构想','deceive:欺骗','perceive:察觉'],
+    ['accident:事故','incident:事件'],
+    ['acquire:获得','inquire:询问','require:需要'],
+    ['adverse:不利的','averse:厌恶的'],
+    ['aggravate:使恶化','aggregate:总计'],
+    ['allege:指称','oblige:迫使'],
+    ['allocate:分配','locate:定位'],
+    ['ambiguous:模糊的','ambitious:有雄心的'],
+    ['amend:修订','amends:赔偿'],
+    ['analogy:类比','apology:道歉'],
+    ['anticipate:预期','participate:参与'],
+    ['apparent:明显的','transparent:透明的'],
+    ['appreciate:欣赏；感激','depreciate:贬值'],
+    ['approach:接近','reproach:责备'],
+    ['appropriate:恰当的','approximate:大约的'],
+    ['assemble:集合','resemble:相似'],
+    ['assign:分配','resign:辞职'],
+    ['assume:假定','consume:消费','resume:恢复','presume:假定'],
+    ['attach:附上','detach:分离'],
+    ['attitude:态度','altitude:海拔','aptitude:天资'],
+    ['attract:吸引','distract:分心','extract:提取'],
+    ['available:可用的','avoidable:可避免的'],
+    ['brief:简要的','grief:悲伤','relief:缓解'],
+    ['calculate:计算','circulate:循环'],
+    ['campaign:运动','champion:冠军'],
+    ['capable:有能力的','capacity:容量'],
+    ['casual:随意的','causal:因果的'],
+    ['census:人口普查','consensus:共识'],
+    ['certain:确定的','curtain:窗帘'],
+    ['civil:民用的','civilian:平民'],
+    ['classic:经典的','classical:古典的'],
+    ['collapse:倒塌','elapse:流逝'],
+    ['commence:开始','comment:评论','command:命令'],
+    ['commit:犯；承诺','submit:提交','admit:承认','permit:允许'],
+    ['compare:比较','comprise:包含'],
+    ['compel:强迫','expel:驱逐','repel:击退'],
+    ['compete:竞争','complete:完成'],
+    ['complex:复杂的','perplex:使困惑'],
+    ['component:组成部分','opponent:对手'],
+    ['conceal:隐藏','reveal:揭示'],
+    ['concern:关心','concert:音乐会'],
+    ['condemn:谴责','condone:宽恕'],
+    ['confer:授予；商议','defer:推迟','refer:提及','infer:推断'],
+    ['confine:限制','confirm:确认','conform:遵从'],
+    ['conflict:冲突','afflict:折磨','inflict:施加'],
+    ['confuse:使困惑','refuse:拒绝','diffuse:扩散'],
+    ['congratulate:祝贺','gratitude:感激'],
+    ['conserve:保护','preserve:保存','reserve:预订','observe:观察'],
+    ['consistent:一致的','constant:不变的'],
+    ['consult:咨询','insult:侮辱'],
+    ['contain:包含','maintain:维持','detain:拘留'],
+    ['contemporary:当代的','temporary:临时的'],
+    ['contend:竞争','content:内容；满足','contempt:蔑视'],
+    ['contest:竞赛','context:语境'],
+    ['convert:转换','convey:传达','convict:定罪'],
+    ['correspond:通信；符合','respond:回应'],
+    ['corrupt:腐败的','abrupt:突然的','erupt:爆发'],
+    ['credible:可信的','credulous:轻信的','credit:信用'],
+    ['cultivate:培养','culture:文化'],
+    ['current:当前的','currant:葡萄干'],
+    ['deduce:推断','reduce:减少','induce:引起','produce:生产'],
+    ['dedicate:奉献','delicate:精致的','delegate:代表'],
+    ['defend:防守','depend:依赖'],
+    ['definite:明确的','definitive:最终的'],
+    ['deliberate:故意的；深思的','elaborate:详尽的'],
+    ['deny:否认','defy:违抗'],
+    ['deprive:剥夺','derive:源于','despise:鄙视'],
+    ['detect:察觉','detest:厌恶'],
+    ['dictate:口述；命令','predict:预测'],
+    ['discreet:谨慎的','discrete:离散的'],
+    ['distinct:明显的','instinct:本能','extinct:灭绝的'],
+    ['diverse:多样的','diversion:转移；消遣'],
+    ['domestic:国内的','dominate:支配'],
+    ['draft:草稿','drought:干旱'],
+    ['efficient:高效的','sufficient:充足的'],
+    ['elevate:提升','evaluate:评估'],
+    ['eliminate:消除','illuminate:照亮'],
+    ['embrace:拥抱','embarrass:使尴尬'],
+    ['emerge:出现','merge:合并','submerge:淹没'],
+    ['emit:发出','omit:省略'],
+    ['endure:忍受','endow:赋予'],
+    ['enormous:巨大的','anonymous:匿名的','unanimous:一致的'],
+    ['entitle:使有权','title:头衔'],
+    ['erect:竖立','elect:选举'],
+    ['essential:必要的','influential:有影响力的'],
+    ['estimate:估计','esteem:尊重'],
+    ['exceed:超过','accede:同意'],
+    ['except:除…之外','expect:期望','excerpt:摘录'],
+    ['exclude:排除','include:包括','conclude:总结'],
+    ['exhaust:耗尽','exhibit:展出','inhibit:抑制'],
+    ['expense:费用','expanse:广阔'],
+    ['expire:到期','inspire:激励','aspire:渴望'],
+    ['exploit:利用；开发','explore:探索'],
+    ['expose:暴露','impose:强加','propose:提议'],
+    ['extend:延伸','extent:程度'],
+    ['external:外部的','internal:内部的','eternal:永恒的'],
+    ['abstract:抽象的','subtract:减去'],
+    ['facility:设施','faculty:能力；院系'],
+    ['familiar:熟悉的','similar:相似的'],
+    ['fatal:致命的','vital:至关重要的'],
+    ['feasible:可行的','flexible:灵活的'],
+    ['fertile:肥沃的','futile:徒劳的'],
+    ['formal:正式的','former:前者的'],
+    ['fragment:碎片','fragrant:芳香的'],
+    ['friction:摩擦','fiction:小说'],
+    ['frontier:边境','fountain:喷泉'],
+    ['foundation:基础','fund:资金'],
+    ['generate:产生','degenerate:退化'],
+    ['genuine:真正的','genius:天才'],
+    ['glance:一瞥','glimpse:瞥见'],
+    ['graceful:优雅的','gracious:亲切的','grateful:感激的'],
+    ['grasp:抓住','gasp:喘气'],
+    ['guarantee:保证','warrant:令；保证'],
+    ['habitat:栖息地','habit:习惯'],
+    ['harsh:严厉的','hash:剁碎'],
+    ['hesitate:犹豫','heritage:遗产'],
+    ['hollow:中空的','swallow:吞咽'],
+    ['horizon:地平线','horizontal:水平的'],
+    ['hospitality:好客','hostility:敌意'],
+    ['humble:谦逊的','humid:潮湿的','humorous:幽默的'],
+    ['hypothesis:假设','hypocrisy:虚伪'],
+    ['identical:相同的','identity:身份'],
+    ['ignore:忽视','ignorant:无知的'],
+    ['illustrate:说明','illusion:错觉'],
+    ['immune:免疫的','immense:巨大的'],
+    ['imitate:模仿','intimate:亲密的','intimidate:恐吓'],
+    ['immediate:立即的','mediate:调解'],
+    ['impart:传授','import:进口','export:出口'],
+    ['impress:使印象深刻','express:表达','compress:压缩','depress:使沮丧'],
+    ['improve:改善','approve:批准'],
+    ['incline:倾向','decline:下降'],
+    ['indicate:表明','vindicate:辩护'],
+    ['inevitable:不可避免的','inedible:不可食用的'],
+    ['infect:感染','inject:注射','reject:拒绝'],
+    ['inform:通知','reform:改革','perform:表演'],
+    ['inherit:继承','inherent:固有的'],
+    ['initial:最初的','initiative:主动性'],
+    ['innovate:创新','renovate:翻新'],
+    ['insist:坚持','consist:组成','persist:坚持','resist:抵抗'],
+    ['instance:实例','distance:距离','substance:物质'],
+    ['integrate:整合','disintegrate:瓦解'],
+    ['intelligent:聪明的','intelligible:可理解的'],
+    ['intend:打算','pretend:假装'],
+    ['interfere:干涉','intervene:干预'],
+    ['intrigue:激起兴趣','intrude:侵入'],
+    ['invade:侵略','evade:逃避','pervade:弥漫'],
+    ['invest:投资','invent:发明','prevent:防止'],
+    ['invite:邀请','invoke:援引'],
+    ['involve:涉及','evolve:进化','revolve:旋转'],
+    ['issue:问题；发行','tissue:组织'],
+    ['jealous:嫉妒的','zealous:热心的'],
+    ['journey:旅程','journal:期刊'],
+    ['label:标签','libel:诽谤'],
+    ['lane:车道','line:线'],
+    ['lapse:失误','lease:租约'],
+    ['launch:发射','lunch:午餐','lounge:休息室'],
+    ['legal:合法的','legend:传说','legible:易读的'],
+    ['linger:徘徊','trigger:触发'],
+    ['liquor:烈酒','liquid:液体'],
+    ['load:装载','loan:贷款','loaf:一条面包'],
+    ['local:当地的','loyal:忠诚的'],
+    ['luxury:奢侈','luxurious:豪华的'],
+    ['magic:魔法','magical:神奇的'],
+    ['major:主要的','mayor:市长'],
+    ['manner:方式','matter:事情'],
+    ['manual:手工的；手册','annual:年度的'],
+    ['march:行军','match:比赛'],
+    ['margin:边缘；利润','marine:海洋的'],
+    ['mass:大量','massive:巨大的'],
+    ['mature:成熟的','immature:不成熟的'],
+    ['measure:测量','treasure:宝藏'],
+    ['medical:医学的','medicinal:药用的'],
+    ['medium:媒介','median:中位数'],
+    ['merit:优点','mercy:仁慈'],
+    ['message:消息','massage:按摩'],
+    ['mild:温和的','wild:野生的'],
+    ['minimize:最小化','maximize:最大化'],
+    ['minister:部长','ministry:部门','administer:管理'],
+    ['mobile:可移动的','motive:动机'],
+    ['modest:谦虚的','modify:修改'],
+    ['monitor:监视','mentor:导师'],
+    ['monument:纪念碑','document:文件'],
+    ['motion:运动','emotion:情感','promotion:晋升'],
+    ['mutual:相互的','neutral:中立的'],
+    ['native:本地的','naive:天真的'],
+    ['negative:消极的','neglect:忽视'],
+    ['nominal:名义上的','normal:正常的'],
+    ['object:物体；反对','subject:主题'],
+    ['obscure:晦涩的','secure:安全的'],
+    ['obstacle:障碍','obstinate:固执的'],
+    ['occupy:占据','occupation:职业'],
+    ['occur:发生','recur:再发生','incur:招致'],
+    ['official:官方的','artificial:人造的'],
+    ['optimistic:乐观的','pessimistic:悲观的'],
+    ['oral:口头的','aural:听觉的'],
+    ['ordinary:普通的','extraordinary:非凡的'],
+    ['organize:组织','originate:起源'],
+    ['original:原始的','origin:起源'],
+    ['panic:恐慌','picnic:野餐'],
+    ['parallel:平行的','paralyze:使瘫痪'],
+    ['particular:特定的','particle:粒子','practical:实际的'],
+    ['passive:被动的','positive:积极的'],
+    ['patent:专利','patient:病人；耐心的'],
+    ['patience:耐心','patients:病人们'],
+    ['patrol:巡逻','petrol:汽油','patron:赞助人'],
+    ['permanent:永久的','prominent:显著的'],
+    ['persuade:说服','pursue:追求'],
+    ['phenomenon:现象','phenomenal:非凡的'],
+    ['physical:身体的','physician:内科医生','physicist:物理学家'],
+    ['pity:同情','piety:虔诚'],
+    ['plausible:貌似合理的','possible:可能的'],
+    ['pleasure:愉快','pressure:压力'],
+    ['pledge:誓言','plunge:跳入'],
+    ['policy:政策','politics:政治','police:警察'],
+    ['portion:部分','proportion:比例'],
+    ['possess:拥有','process:过程','profess:声称'],
+    ['potential:潜在的','potency:效力'],
+    ['praise:赞美','precious:珍贵的'],
+    ['precise:精确的','concise:简洁的'],
+    ['prescribe:开处方','describe:描述','subscribe:订阅'],
+    ['present:礼物；呈现','represent:代表'],
+    ['probable:可能的','provable:可证明的'],
+    ['profession:职业','procession:队伍'],
+    ['project:项目；投射','protect:保护'],
+    ['promote:促进','remote:遥远的'],
+    ['proper:适当的','prosper:繁荣'],
+    ['prospect:前景','respect:尊重','suspect:怀疑'],
+    ['province:省份','convince:说服'],
+    ['publish:出版','punish:惩罚'],
+    ['purpose:目的','suppose:假设'],
+    ['qualify:合格','quantify:量化'],
+    ['quote:引用','quota:配额'],
+    ['raise:举起','rise:上升','arise:出现','arouse:唤起'],
+    ['rational:理性的','rationalize:合理化'],
+    ['react:反应','reflect:反映'],
+    ['recall:回忆','repeal:废除'],
+    ['recover:恢复','uncover:揭露'],
+    ['regular:规则的','regulate:调节'],
+    ['relate:关联','relative:相对的；亲戚'],
+    ['release:释放','relieve:缓解'],
+    ['rely:依赖','relay:转播'],
+    ['remark:评论','remarkable:显著的'],
+    ['remind:提醒','remember:记得'],
+    ['render:呈现','tender:温柔的'],
+    ['repeat:重复','repent:后悔'],
+    ['replace:替换','displace:取代'],
+    ['restore:恢复','store:储存'],
+    ['restrain:抑制','restrict:限制'],
+    ['retire:退休','tire:疲劳'],
+    ['review:回顾','revise:修订'],
+    ['reward:奖励','award:授予'],
+    ['rigid:僵硬的','fragile:脆弱的'],
+    ['rural:乡村的','urban:城市的'],
+    ['sacrifice:牺牲','suffice:足够'],
+    ['satisfy:满足','saturate:饱和'],
+    ['scarce:稀缺的','scare:惊吓'],
+    ['scatter:分散','shatter:粉碎'],
+    ['scheme:方案','schedule:日程'],
+    ['scope:范围','slope:斜坡'],
+    ['seek:寻找','peek:偷看'],
+    ['select:选择','collect:收集'],
+    ['senior:年长的','junior:年少的','superior:优越的'],
+    ['sentence:句子；判决','sentiment:情绪'],
+    ['sequence:顺序','consequence:后果'],
+    ['serious:严肃的','series:系列'],
+    ['serve:服务','severe:严重的'],
+    ['session:会议','section:部分'],
+    ['settle:解决；定居','subtle:微妙的'],
+    ['shelter:庇护所','shield:盾牌'],
+    ['shift:转移','shrink:收缩'],
+    ['signal:信号','signature:签名'],
+    ['sincere:真诚的','single:单一的'],
+    ['skim:略读','trim:修剪'],
+    ['slight:轻微的','bright:明亮的'],
+    ['source:来源','resource:资源'],
+    ['special:特殊的','spatial:空间的'],
+    ['specific:具体的','specify:具体说明'],
+    ['spirit:精神','spite:恶意'],
+    ['split:分裂','spit:吐'],
+    ['sponsor:赞助','spouse:配偶'],
+    ['stable:稳定的','staple:主要产品；订书钉'],
+    ['startle:惊吓','start:开始'],
+    ['stick:粘贴','strict:严格的'],
+    ['stimulate:刺激','simulate:模拟','stipulate:规定'],
+    ['stock:库存；股票','stack:堆叠'],
+    ['strain:拉紧；压力','stain:污点'],
+    ['strategy:策略','tragedy:悲剧'],
+    ['stress:压力','distress:痛苦'],
+    ['strike:打击','stroke:中风；笔画'],
+    ['structure:结构','instruct:指导'],
+    ['substitute:替代','institute:研究所','constitute:构成'],
+    ['suggest:建议','digest:消化'],
+    ['summary:摘要','summit:峰会'],
+    ['supply:供应','apply:申请','imply:暗示'],
+    ['survive:幸存','revive:复苏'],
+    ['symbol:象征','symptom:症状'],
+    ['sympathy:同情','symphony:交响乐'],
+    ['talent:天赋','latent:潜在的'],
+    ['target:目标','budget:预算'],
+    ['teach:教','tease:取笑'],
+    ['temper:脾气','temperature:温度'],
+    ['tempt:诱惑','attempt:尝试'],
+    ['tend:倾向于','trend:趋势'],
+    ['tense:紧张的','dense:密集的'],
+    ['term:术语；学期','terminal:终端'],
+    ['territory:领土','terror:恐怖'],
+    ['theory:理论','theology:神学'],
+    ['threat:威胁','treat:治疗','treaty:条约'],
+    ['tolerate:容忍','tolerance:宽容'],
+    ['tradition:传统','transition:过渡'],
+    ['transfer:转移','transform:转变','transport:运输'],
+    ['translate:翻译','transmit:传送'],
+    ['tunnel:隧道','channel:通道'],
+    ['uniform:制服；统一的','unify:统一'],
+    ['universe:宇宙','universal:普遍的'],
+    ['urgent:紧急的','agent:代理人'],
+    ['vague:模糊的','value:价值'],
+    ['valid:有效的','valve:阀门'],
+    ['vary:变化','very:非常'],
+    ['vehicle:车辆','version:版本'],
+    ['venture:冒险','adventure:冒险'],
+    ['victim:受害者','verdict:裁决'],
+    ['violate:违反','violent:暴力的'],
+    ['virtue:美德','virtual:虚拟的'],
+    ['visible:可见的','visual:视觉的'],
+    ['withdraw:撤回','withhold:扣留','withstand:承受'],
+    ['witness:目击者','wisdom:智慧'],
+    ['worship:崇拜','workshop:车间'],
+    ['yield:产出','field:田野'],
+    ['zone:区域','zoom:急速移动']
+  ];
+  var SIMW={},SIMLEV={};
+  SIMG.forEach(function(g){
+    var ws=[];
+    g.forEach(function(it){
+      var i=it.indexOf(':'); if(i<1)return;
+      var w=it.slice(0,i).trim(),m=it.slice(i+1).trim();
+      var k=normW(w); SIMW[k]=m; ws.push(w);
+    });
+    ws.forEach(function(w){ var k=normW(w); SIMLEV[k]=(SIMLEV[k]||[]).concat(ws.filter(function(x){return normW(x)!==k;})); });
+  });
+  function editDist(a,b){
+    a=String(a||'');b=String(b||'');
+    if(a===b)return 0;
+    if(Math.abs(a.length-b.length)>3)return 99;
+    var prev=[],i,j;
+    for(j=0;j<=b.length;j++)prev[j]=j;
+    for(i=1;i<=a.length;i++){
+      var cur=[i];
+      for(j=1;j<=b.length;j++){
+        cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      }
+      prev=cur;
+    }
+    return prev[b.length];
+  }
+  /* 找「长得像」的其他词：内置近形组 → 词库里拼写相近的 → 改动一个字母能命中的词 */
+  function simWords(word,ws){
+    var base=normW(word),out=[],seen={};
+    function add(w,m){
+      w=String(w||'').trim(); var k=normW(w);
+      if(!k||k===base||seen[k]||!w)return;
+      seen[k]=1; out.push({w:w,m:String(m||'').trim()});
+    }
+    (SIMLEV[base]||[]).forEach(function(x){ add(x,SIMW[normW(x)]); });
+    (ws||[]).forEach(function(x){ if(normW(x.w)!==base&&editDist(normW(x.w),base)<=2) add(x.w,msJoin(wordMs(x))); });
+    var L='abcdefghijklmnopqrstuvwxyz';
+    for(var i=0;i<base.length&&out.length<8;i++){
+      for(var c=0;c<L.length;c++){
+        var t=base.slice(0,i)+L[c]+base.slice(i+1);
+        if(t!==base&&SIMW[t])add(t,SIMW[t]);
+      }
+    }
+    return out;
+  }
+  function normTxt(t){return String(t||'').replace(/[\s;；,，、\/|·]/g,'').toLowerCase();}
+  /* 选择题选项：正确答案 + 近形词释义/单词 + 词库其他词兜底 */
+  function buildOpts(word,type,ws){
+    var base=normW(word.w);
+    var ans=(type==='en2cn')?msJoin(wordMs(word)):String(word.w);
+    var opts=[{t:ans,ok:true}],seen={}; seen[normTxt(ans)]=1;
+    function push(t){
+      t=String(t||'').trim(); var k=normTxt(t);
+      if(!t||seen[k])return false; seen[k]=1; opts.push({t:t,ok:false}); return true;
+    }
+    var sims=simWords(word.w,ws);
+    sims.forEach(function(x){ if(opts.length<4&&x.m)push(x.m); });
+    if(type==='cn2en'){
+      /* 汉译英的干扰项要是「拼写长得像」的英文词，优先近形词本身 */
+      opts=[{t:ans,ok:true}];seen={};seen[normTxt(ans)]=1;
+      sims.forEach(function(x){ if(opts.length<4)push(x.w); });
+    }
+    shuffle(ws.filter(function(x){return normW(x.w)!==base;})).forEach(function(x){
+      if(opts.length<4)push(type==='en2cn'?msJoin(wordMs(x)):x.w);
+    });
+    if(opts.length<4){
+      shuffle(Object.keys(SIMW)).forEach(function(k){ if(opts.length<4)push(type==='en2cn'?SIMW[k]:k); });
+    }
+    if(opts.length<4)return null;
+    return shuffle(opts);
+  }
+
   /* 由 (词, 题型) 生成题目 */
   function mkFrom(word,type,ws){
     if(!word)return null;
-    var q={type:type,word:word.w,meaning:word.m,limit:LIMIT[type],dmg:dmgFor(type,word.w)};
+    var q={type:type,word:word.w,meaning:word.m,limit:LIMIT[type],dmg:dmgFor(type,word.w),rv:!!word._rv};
     if(type==='en2cn'||type==='cn2en'){
-      var others=shuffle(ws.filter(function(x){return normW(x.w)!==normW(word.w);})).slice(0,3);
-      if(others.length<3){ return mkFrom(word,'spell',ws); }
-      var opts=shuffle([{t:type==='en2cn'?word.m:word.w,ok:true}].concat(others.map(function(x){return {t:type==='en2cn'?x.m:x.w,ok:false};})));
-      q.stem=type==='en2cn'?word.w:word.m; q.cn=(type==='cn2en');
+      var opts=buildOpts(word,type,ws);
+      if(!opts||opts.length<4){ return mkFrom(word,'spell',ws); }
+      q.stem=type==='en2cn'?word.w:msJoin(wordMs(word)); q.cn=(type==='cn2en');
       q.options=opts.map(function(o){return o.t;}); q.answer=opts.findIndex(function(o){return o.ok;});
     }else if(type==='judge'){
       var right=Math.random()<0.5,shown=word.m;
-      if(!right){var oth=shuffle(ws.filter(function(x){return normW(x.w)!==normW(word.w);}))[0];if(oth)shown=oth.m;else right=true;}
+      if(!right){
+        var sim=simWords(word.w,ws).filter(function(x){return x.m;});
+        var oth=(Math.random()<0.78&&sim.length)?{m:sim[0].m}:shuffle(ws.filter(function(x){return normW(x.w)!==normW(word.w);}))[0];
+        if(oth)shown=oth.m;else right=true;
+      }
       q.stem=word.w;q.sub=shown;q.options=['✅ 匹配','❌ 不匹配'];q.answer=right?0:1;
     }else if(type==='spell'){
       q.stem=word.m;q.cn=true;q.input='word';
       q.sub='提示：'+word.w.replace(/[^a-zA-Z]/g,'').length+' 个字母'+(word.w.length>3?'，首字母 '+String(word.w[0]||'').toUpperCase():'');
     }else if(type==='cnSpell'){
       q.stem=word.w;q.input='cn';q.strict=true;
-      q.sub='按原释义拼写中文（需完全一致）';
+      q.ms=wordMs(word);q.meaning=msJoin(q.ms);
+      q.sub='按原义项拼写中文 · 写满 50% 义项即可';
     }else if(type==='meaning'){
       q.stem=word.w;q.input='cn';
+      q.ms=wordMs(word);q.meaning=msJoin(q.ms);
+      q.sub='写出释义 · 写满 50% 义项即可';
     }else if(type==='grid'){
       q.grid=buildGrid(word.w,ws);
       if(!q.grid)return mkFrom(word,'meaning',ws);
@@ -33251,6 +33856,14 @@ window.vocabClearedToday=vocabClearedToday;
     var dirs=w.length>5?[[1,0]]:[[1,0],[0,1],[1,1],[-1,1]];
     var d=pick(dirs), cells=[], placed=false, tries=0;
     for(var r=0;r<rows;r++)cells.push(new Array(cols).fill(''));
+    /* 70% 概率把字母打散到随机格子（不成直线），只有 30% 保留整行/整列/斜线 */
+    if(Math.random()<0.7){
+      var pos=[],total=rows*cols;
+      for(var pi=0;pi<total;pi++)pos.push(pi);
+      for(var pj=pos.length-1;pj>0;pj--){var pk=Math.floor(Math.random()*(pj+1));var pt=pos[pj];pos[pj]=pos[pk];pos[pk]=pt;}
+      for(var pn=0;pn<w.length;pn++){var pp=pos[pn],pr=Math.floor(pp/cols),pc=pp%cols;cells[pr][pc]=w[pn];}
+      placed=true;
+    }
     while(!placed&&tries<60){
       tries++;
       var c0=Math.floor(Math.random()*cols),r0=Math.floor(Math.random()*rows);
@@ -33272,24 +33885,30 @@ window.vocabClearedToday=vocabClearedToday;
   function startBattle(pickSlot){
     var v=V();
     if(v.words.length<MIN_WORDS){if(typeof toast==='function')toast('至少录入 '+MIN_WORDS+' 个单词');return;}
-    if(v.words.length>MAX_WORDS){if(typeof toast==='function')toast('最多 '+MAX_WORDS+' 个单词');return;}
+    if(v.words.length>HARD_MAX){if(typeof toast==='function')toast('最多 '+HARD_MAX+' 个单词（含复习并入）');return;}
     var c=campaign();
     if(c.passed)c=resetCampaign();
-    var slot=(typeof pickSlot==='number'&&pickSlot>=0&&pickSlot<=3)?pickSlot:drawSlot(c);
-    c.lastSlot=slot;
-    var plan=buildSet(slot,c.pool[slot]||0,v.words);
-    var scale=setScale(plan);
+    var slot=(typeof pickSlot==='number'&&pickSlot>=0&&pickSlot<c.sets.length)?pickSlot:drawSlot(c);
+    var setObj=c.sets[slot]||{no:slot+1,attempt:0};
+    c.lastSlot=setObj.no;
+    /* 复习词：从归档词库随机抽 ~30%（四套通过后的词库回流） */
+    var rvN=Math.max(1,Math.round(v.words.length*0.3));
+    var rv=reviewPick(v,rvN,hashStr('rv#'+listKey()+'#'+setObj.no+'#'+(setObj.attempt||0)));
+    var wlist=v.words.concat(rv);
+    var plan=buildSet(setObj.no,setObj.attempt||0,wlist);
+    var scale=setScale(plan,wlist);
     B={boss:BOSS_HP,bossMax:BOSS_HP,hp:MY_HP,hpMax:MY_HP,streak:0,maxStreak:0,correct:0,wrong:0,
        used:0,maxUsed:0,asked:0,q:null,over:false,startedAt:Date.now(),
-       plan:plan,pos:0,slot:slot,attempt:c.pool[slot]||0,setTotal:plan.length,round:c.round,scale:scale,
+       plan:plan,pos:0,slot:slot,setNo:setObj.no,attempt:setObj.attempt||0,setTotal:plan.length,round:c.round,scale:scale,list:wlist,review:rv,
+       dpool:wlist.concat(archiveOf(v)),
        slots:[],path:[],fillIdx:0,
-       recoil:Math.round(MY_HP*0.9/Math.max(3,Math.ceil(plan.length*0.4)))};
+       recoil:Math.round(MY_HP*1.15/Math.max(2.5,plan.length/4))};
     var war=$('vb-war');
     if(!war){war=document.createElement('div');war.id='vb-war';document.body.appendChild(war);}
     war.classList.add('on');
     war.innerHTML='<div class="vbw-box" id="vbw-box"></div>';
     $('vbw-box').innerHTML=
-       '<div class="vbw-top"><span class="vbw-k">题库 '+(slot+1)+' · 第 '+(c.round+1)+' / 4 轮</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+       '<div class="vbw-top"><span class="vbw-k">题库 '+setObj.no+' · 第 '+(c.round+1)+' / 4 轮'+(rv.length?' · 复习 '+rv.length+' 词':'')+'</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
       +'<div class="vbw-bars">'
       +'<div class="vbw-bar vbw-boss"><div class="t"><span>👹 词海巨兽</span><b id="vbw-bossnum">20000 / 20000</b></div><div class="vbw-tr"><i id="vbw-bossbar" style="width:100%"></i></div></div>'
       +'<div class="vbw-bar vbw-me"><div class="t"><span>🧑‍🎓 你</span><b id="vbw-menun">1000 / 1000</b></div><div class="vbw-tr"><i id="vbw-mebar" style="width:100%"></i></div></div>'
@@ -33309,18 +33928,18 @@ window.vocabClearedToday=vocabClearedToday;
   function openDraw(){
     var v=V();
     if(v.words.length<MIN_WORDS){if(typeof toast==='function')toast('至少录入 '+MIN_WORDS+' 个单词');return;}
-    if(v.words.length>MAX_WORDS){if(typeof toast==='function')toast('最多 '+MAX_WORDS+' 个单词');return;}
+    if(v.words.length>HARD_MAX){if(typeof toast==='function')toast('最多 '+HARD_MAX+' 个单词（含复习并入）');return;}
     var c=campaign();
     if(c.passed)c=resetCampaign();
     var war=$('vb-draw');
     if(!war){war=document.createElement('div');war.id='vb-draw';document.body.appendChild(war);}
     war.classList.add('on');
     war.innerHTML='<div class="vbd-box"><div class="vbd-t">抽取题库 · SET DRAW</div>'
-      +'<div class="vbd-sub">四套题库里随机抽一套 · 已通过的不会再抽到</div>'
+      +'<div class="vbd-sub">在尚未通过的题库里随机抽一套 · 已通过的不会再抽到</div>'
       +'<div class="vbd-row" id="vbd-row">'
-      +[0,1,2,3].map(function(i){
-          var done=(c.results||[]).some(function(r){return r&&r.slot===i+1;});
-          return '<div class="vbd-c'+(done?' done':'')+'" data-i="'+i+'"><b>'+(i+1)+'</b><em>'+(done?'已通过':'基础题库')+'</em></div>';
+      +todoSets(c).map(function(st,i){
+          var idx=c.sets.indexOf(st);
+          return '<div class="vbd-c" data-i="'+idx+'"><b>'+st.no+'</b><em>待挑战</em></div>';
         }).join('')
       +'</div>'
       +'<div class="vbd-hint" id="vbd-hint">正在抽取… 点「停止」锁定题库</div>'
@@ -33330,15 +33949,20 @@ window.vocabClearedToday=vocabClearedToday;
     var cur=0, stopped=false, spin=null;
     function mark(i){
       for(var k=0;k<cells.length;k++)cells[k].classList.remove('on');
-      if(cells[i]&&!cells[i].classList.contains('done'))cells[i].classList.add('on');
+      for(var k2=0;k2<cells.length;k2++){ if(Number(cells[k2].getAttribute('data-i'))===Number(i))cells[k2].classList.add('on'); }
     }
-    mark(0);
-    spin=setInterval(function(){ cur=(cur+1)%4; mark(cur); },95);
+    if(cells.length){ mark(Number(cells[0].getAttribute('data-i'))); }
+    spin=setInterval(function(){
+      if(!cells.length)return;
+      cur=(cur+1)%cells.length;
+      mark(Number(cells[cur].getAttribute('data-i')));
+    },95);
     function stop(){
       if(stopped)return; stopped=true;
       clearInterval(spin);
       var target=drawSlot(c);
-      $('vbd-hint').textContent='抽中：题库 '+(target+1)+' · 正在载入…';
+      var stt=(c.sets||[])[target]||{no:target+1};
+      $('vbd-hint').textContent='抽中：题库 '+stt.no+' · 正在载入…';
       mark(target);
       setTimeout(function(){war.classList.remove('on');war.innerHTML='';startBattle(target);},760);
     }
@@ -33440,7 +34064,8 @@ window.vocabClearedToday=vocabClearedToday;
     if(B.hp<=0)return finish(false);
     if(B.pos>=B.plan.length)return finish(B.boss<=0);
     var slot=B.plan[B.pos++];
-    var q=mkFrom(V().words[slot.i],slot.t,V().words);
+    var wl=B.list||V().words;
+    var q=mkFrom(wl[slot.i],slot.t,B.dpool||wl);
     if(!q)return nextQ();
     if(B.scale&&isFinite(B.scale))q.dmg=Math.max(60,Math.round(q.dmg*B.scale));
     B.q=q;B.deadline=Date.now()+q.limit*1000;B.qStart=Date.now();
@@ -33539,12 +34164,12 @@ window.vocabClearedToday=vocabClearedToday;
     var q=B.q;B.q=null;clearInterval(timer);
     var usedSec=Math.min(q.limit,Math.max(0.4,(Date.now()-(B.qStart||Date.now()))/1000));
     B.used+=usedSec;B.maxUsed+=q.limit;
-    var ok=false,expected='';
+    var ok=false,expected='',part='';
     if(!timeout){
       if(q.type==='en2cn'||q.type==='cn2en'||q.type==='judge'){ok=(Number(val)===q.answer);expected=q.options[q.answer];}
       else if(q.type==='spell'){ok=(normW(val)===normW(q.word));expected=q.word;}
-      else if(q.type==='meaning'){ok=cnMatch(val,q.meaning);expected=q.meaning;}
-      else if(q.type==='cnSpell'){ok=strictCn(val,q.meaning);expected=q.meaning;}
+      else if(q.type==='meaning'){var cv=coverScore(val,q.ms||wordMs(q),false);ok=cv.ok;expected=q.meaning;part='（命中 '+cv.hit+'/'+cv.total+' 义项）';}
+      else if(q.type==='cnSpell'){var cs=coverScore(val,q.ms||wordMs(q),true);ok=cs.ok;expected=q.meaning;part='（命中 '+cs.hit+'/'+cs.total+' 义项）';}
       else if(q.type==='grid'){ok=(String(val||'').toUpperCase().replace(/[^A-Z]/g,'')===q.grid.word);expected=q.grid.word;}
     }else{expected=(q.type==='grid'?q.grid.word:(q.options?q.options[q.answer]:(q.type==='spell'?q.word:q.meaning)));}
     var deal=q.dmg,mult=1,crit=false;
@@ -33559,12 +34184,19 @@ window.vocabClearedToday=vocabClearedToday;
       if(healed>0&&B.hp<B.hpMax){B.hp=Math.min(B.hpMax,B.hp+healed);floatDmg('me',-healed);setTimeout(function(){impact('heal');},90);}
       else healed=0;
       paintBars();
-      fb(true,'✅ 命中 BOSS -'+d+(crit?' <span class="cri">暴击！</span>':(mult>1?' <span class="cri">×'+mult.toFixed(2)+'</span>':''))+(healed?' · <span style="color:#7ee2a0">💚 回复 +'+healed+'</span>':''));
+      fb(true,'✅ 命中 BOSS -'+d+(crit?' <span class="cri">暴击！</span>':(mult>1?' <span class="cri">×'+mult.toFixed(2)+'</span>':''))+(healed?' · <span style="color:#7ee2a0">💚 回复 +'+healed+'</span>':'')+(part?' · <span style="opacity:.75">'+part+'</span>':''));
     }else{
+      /* 复习词做错 → 并入当前轮次词库，继续练 */
+      try{
+        if(q.rv&&q.word){
+          var added=addWords([{w:q.word,m:q.meaning||''}]);
+          if(added&&typeof toast==='function')toast('📥 复习词「'+q.word+'」未答对，已并入当前轮次词库');
+        }
+      }catch(e){}
       B.streak=0;B.wrong++;var recoil=B.recoil||deal;B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');
       var mq=$('vbw-mebar'); if(mq){mq.classList.add('hit');setTimeout(function(){try{mq.classList.remove('hit');}catch(e){}},300);}
       paintBars();
-      fb(false,(timeout?'⏱ 超时':'❌ 答错')+' · 反噬 -'+(B.recoil||deal)+(expected?' · 正解：'+expected:''));
+      fb(false,(timeout?'⏱ 超时':'❌ 答错')+' · 反噬 -'+(B.recoil||deal)+part+(expected?' · 正解：'+expected:''));
     }
     if(B.boss<=0){
       impact('crit');critBanner('BOSS 击破！');
@@ -33586,19 +34218,28 @@ window.vocabClearedToday=vocabClearedToday;
     var answered=B2.correct+B2.wrong;
     var corrRatio=answered?B2.correct/answered:0;
     var acc=Math.round((bossRatio+corrRatio)/2*100);
-    var rec={date:new Date().toLocaleDateString('zh-CN'),set:B2.slot+1,slot:B2.slot+1,round:B2.round+1,acc:acc,timeScore:timeScore,win:!!win,
+    var rec={date:new Date().toLocaleDateString('zh-CN'),set:(B2.setNo||B2.slot+1),slot:(B2.setNo||B2.slot+1),round:B2.round+1,acc:acc,timeScore:timeScore,win:!!win,
       correct:B2.correct,wrong:B2.wrong,total:B2.correct+B2.wrong,bossLeft:Math.max(0,B2.boss),hpLeft:Math.max(0,B2.hp),bossRatio:Math.round(bossRatio*100),corrRatio:Math.round(corrRatio*100),
       used:Math.round(B2.used),maxUsed:B2.maxUsed,maxStreak:B2.maxStreak,ts:Date.now()};
     var v=V();v.records.unshift(rec);v.records=v.records.slice(0,20);
     var c=campaign();
     var passedNow=false;
+    var setObj=c.sets[B2.slot]||null;
     if(win){
       c.round++;
-      c.results.push({round:c.round,slot:B2.slot+1,acc:acc,time:timeScore});
-      c.pool[B2.slot]=(c.pool[B2.slot]||0)+1;   /* 该题库用过即换一套新题，池里始终 4 套 */
-      if(c.round>=4){c.passed=true;passedNow=true;c.passedAt=Date.now();}
+      c.results.push({round:c.round,slot:(setObj?setObj.no:B2.slot+1),acc:acc,time:timeScore});
+      if(setObj){setObj.status='pass';setObj.acc=acc;setObj.time=timeScore;}
+      if(c.round>=4){
+        c.passed=true;passedNow=true;c.passedAt=Date.now();
+        /* 四套全通过：本轮词库归档，后续轮次回流复习 + 兼作干扰项 */
+        var nArc=archiveAdd(v,V().words);
+        if(nArc){try{toast('🗂 本轮词库已归档 '+nArc+' 词 · 后续轮次会抽 '+Math.max(1,Math.round(V().words.length*0.3))+' 个复习');}catch(e){}}
+      }
     }else{
-      c.pool[B2.slot]=(c.pool[B2.slot]||0)+1;   /* 本套作废：同题库位置重新生成 */
+      if(setObj){setObj.status='fail';setObj.acc=acc;setObj.time=timeScore;}
+      c.seq=(c.seq||0)+1;
+      c.sets.push({no:c.seq,status:'todo',acc:0,time:0,attempt:0});   /* 失败：新题库继续往后编号 */
+      if(setObj)setObj.attempt=(setObj.attempt||0)+1;
     }
     save();
     vbWriteTask(c);
@@ -33635,7 +34276,7 @@ window.vocabClearedToday=vocabClearedToday;
       next='<button class="vbw-send" style="flex:1;background:linear-gradient(135deg,#ffb45c,#c2401f);color:#1a0700" onclick="__vb.start()">🎲 该题库作废 · 重新抽一套再战</button>';
     }
     box.innerHTML=
-       '<div class="vbw-top"><span class="vbw-k">题库 '+(B2.slot+1)+' · 第 '+(B2.round+1)+' / 4 轮 · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+       '<div class="vbw-top"><span class="vbw-k">题库 '+(B2.setNo||B2.slot+1)+' · 第 '+(B2.round+1)+' / 4 轮 · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
       +'<div class="vbw-res">'
       +'<h3 style="color:'+(win?'#7ee2a0':'#ff8a80')+'">'+(passedNow?'🏁 本 LIST 已通过':(win?'👑 击败 BOSS':'💀 本套作废'))+'</h3>'
       +'<div class="big" style="color:'+(win?'#7ee2a0':'#ff8a80')+'">伤害完成 '+rec.acc+'%</div>'
@@ -33651,7 +34292,7 @@ window.vocabClearedToday=vocabClearedToday;
       +'<div class="rule">'
       +(passedNow?'🏁 四套题库全部通过 —— 今日结算会自动记 <b>W4 通关 ×1</b>（并入任务池，+200 EP）。<br>':'')
       +(win?'✅ 本轮通过，成绩已计入「当前list新轮次」的正确率 / 用时（已通过的轮次取平均）。<br>':'⚠️ 本套失败并作废，该题库会重新生成一套新题（已通过的轮次不受影响）。<br>')
-      +'· 用时评分 =（1 − 实际总用时 ÷ 本套题时限合计）× 100<br>· 正确率 = ［（1 − BOSS 剩余血量 ÷ 20000）+（答对数 ÷ 参与题数）］÷ 2<br>· 连对 3 起每连 +10%（上限 +50%），每满 5 题暴击 ×1.5<br>· 答对回血：选择题 / 判断题 5% · 手写释义 10% · 拼写 / 识别单词 / 英译汉拼写 15%<br>· 答错/超时：自己按题量折算受到反噬（约 4–7 次答错即失败）</div>'
+      +'· 用时评分 =（1 − 实际总用时 ÷ 本套题时限合计）× 100<br>· 正确率 = ［（1 − BOSS 剩余血量 ÷ 20000）+（答对数 ÷ 参与题数）］÷ 2<br>· 连对 3 起每连 +10%（上限 +50%），每满 5 题暴击 ×1.5<br>· 答对回血：选择题 / 判断题 3% · 写释义 5% · 拼写 / 识别单词 / 英译汉拼写 8%<br>· 答错/超时：自己按题量折算受到反噬（8 题约 2–3 次、16 题约 4 次答错即失败）</div>'
       +'</div><div style="display:flex;gap:8px;margin-top:14px">'+next
       +'<button class="vbw-send" style="flex:0 0 120px;background:rgba(124,196,255,.1);color:#dbe7f6;border-color:rgba(140,180,240,.3)" onclick="__vb.quit()">返回</button></div>';
   }
@@ -33736,7 +34377,8 @@ window.vocabClearedToday=vocabClearedToday;
           +'· 用时评分不变：（1 − 实际总用时 ÷ 本套时限合计）× 100。<br>'
           +'· 通过的轮次会把平均正确率 / 平均用时写回当天「当前list新轮次」任务的对应格子。<br><br>'
           +'<b>六、其他</b><br>'
-          +'· 答对回血：选择/判断 5%、写释义 10%、拼写/英译汉拼写/识别单词 15%。<br>'
+          +'· 答对回血：选择/判断 3%、写释义 5%、拼写/英译汉拼写/识别单词 8%；答错反噬已加强（8 题约 2–3 次、16 题约 4 次即失败）。<br>'
+          +'· 一个单词可有多个义项：录入时用「；、，/ 或空格」分隔即可；作答写满 <b>50% 义项</b>即算正确（反馈会显示命中几项）。<br>'
           +'· 每个字母 +30 伤害；连对 3 起每连 +10%（上限 +50%），每满 5 题暴击 ×1.5。<br>'
           +'· 旧「默写台」已移除；背单词任务本身的完成 EP 依旧自己填。<br><br>'
           +'愿你在单词里，也能打出节奏。';
