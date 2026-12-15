@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.2</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -1694,6 +1694,14 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 </div>
 <div style="max-width:900px;margin:0 auto;padding:12px 16px 0;">
   <div class="navdeck">
+    <div class="nd-item nd-words">
+      <button class="nd-btn" data-nd="单词" onclick="ndToggle(event,this)">⚔ 单词战区 <i>▾</i></button>
+      <div class="nd-menu">
+      <div class="nd-opt" onclick="__vb.goTab('intake')"><span>✍️</span>单词录入</div>
+      <div class="nd-opt" onclick="__vb.goTab('battle')"><span>⚔️</span>单词对战</div>
+      <div class="nd-opt" onclick="__vb.goTab('prac')"><span>🎯</span>练习战</div>
+      </div>
+    </div>
     <div class="nd-item">
       <button class="nd-btn" data-nd="日常" onclick="ndToggle(event,this)">🛰 轨道日常 <i>▾</i></button>
       <div class="nd-menu">
@@ -1701,7 +1709,6 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
       <div class="nd-opt" onclick="switchPage('shop')"><span>🛒</span>商店</div>
       <div class="nd-opt" onclick="switchPage('warehouse')"><span>🎒</span>仓库</div>
       <div class="nd-opt" onclick="switchPage('calendar')"><span>📅</span>日历</div>
-      <div class="nd-opt" onclick="switchPage('vocab')"><span>📝</span>背单词默写</div>
       </div>
     </div>
     <div class="nd-item">
@@ -1808,7 +1815,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
     <div class="hx-card-h"><span class="hx-lb">快捷入口</span><span class="hx-en">ALL MODULES · 18</span></div>
     <div class="hx-qg">
       <div class="hx-qg-lb">每日</div>
-      <div class="hx-tiles"><div class="hx-tile" onclick="switchPage('daily')"><span class="ic">📋</span><span class="lb">登记</span></div><div class="hx-tile" onclick="switchPage('calendar')"><span class="ic">📅</span><span class="lb">日历</span></div><div class="hx-tile" onclick="switchPage('vocab')"><span class="ic">📝</span><span class="lb">默写</span></div><div class="hx-tile" onclick="switchPage('cycle')"><span class="ic">🔄</span><span class="lb">周期</span></div><div class="hx-tile" onclick="switchPage('long')"><span class="ic">🗓️</span><span class="lb">长期</span></div></div>
+      <div class="hx-tiles"><div class="hx-tile" onclick="switchPage('daily')"><span class="ic">📋</span><span class="lb">登记</span></div><div class="hx-tile" onclick="switchPage('calendar')"><span class="ic">📅</span><span class="lb">日历</span></div><div class="hx-tile" onclick="switchPage('vocab')"><span class="ic">⚔️</span><span class="lb">单词</span></div><div class="hx-tile" onclick="switchPage('cycle')"><span class="ic">🔄</span><span class="lb">周期</span></div><div class="hx-tile" onclick="switchPage('long')"><span class="ic">🗓️</span><span class="lb">长期</span></div></div>
     </div>
     <div class="hx-qg">
       <div class="hx-qg-lb">成长</div>
@@ -4356,8 +4363,16 @@ function rcResetWeek(){
         if(d===null||d<wkMs||d>=wkEnd)continue;
         arr.splice(i,1);removed++;
       }
+      /* v1.5.8.2：每次都完全重置——清空本周生成计数后重排今天的完整配额 */
+      (state.cycleTasks||[]).forEach(function(ct){
+        if(!ct||ct.kind!=='random')return;
+        ct.genLog={};
+      });
+      var rcfg=rcCfgInit();
+      if(rcfg){rcfg.byDay=rcfg.byDay||{};for(var bk in rcfg.byDay){var bd=parseDateOnly(bk);if(bd!==null&&bd>=wkMs&&bd<wkEnd)delete rcfg.byDay[bk];}}
       rcRecountWeek(todayS);
-      var filled=rcFillToday(todayS,Math.max(removed,0));
+      var caps=rcCaps(),dow0=((new Date(t0).getDay())+6)%7,cap0=caps[dow0]||0;
+      var filled=rcFillToday(todayS,Math.max(cap0,removed));
       rcRecountWeek(todayS);
       try{saveState();}catch(e){}
       try{renderCycleTasks();}catch(e){}
@@ -4371,6 +4386,7 @@ function rcResetWeek(){
 function genAllRandom(todayS){
   var changed=false;
   try{
+    try{ if(typeof rcGenCarry==='function'&&rcGenCarry(todayS))changed=true; }catch(e){}
     try{ if(rcDedupeToday(todayS))changed=true; }catch(e){}
     try{ if(rcSyncWeek(todayS))changed=true; }catch(e){}
     var list=(state.cycleTasks||[]).filter(function(ct){return ct&&ct.kind==='random';});
@@ -4456,7 +4472,12 @@ function addRandomCycleTask(){
   var tag=getTag(tagId);
   var days=['周一','周二','周三','周四','周五','周六','周日'];
   var capTxt=caps.map(function(v,i){return v>0?days[i]+'≤'+v:days[i]+'×';}).join(' · ');
-  showModal('确认添加随机周期任务','任务：<b>'+name+'</b><br>标签：'+(tag?tag.path.join(' · '):'未分类')+'<br>窗口：'+s0+' → '+e0+'<br>每周最少：'+minN+' 次<br>全局单日上限：'+capTxt,function(){
+  var _sumMin=0,_dowCap=0;
+  (state.cycleTasks||[]).forEach(function(c){if(c&&c.kind==='random')_sumMin+=Math.max(0,parseInt(c.minPerWeek,10)||0);});
+  caps.forEach(function(v){_dowCap+=v;});
+  _sumMin+=minN;
+  var _warnTxt=(_sumMin>_dowCap)?('<br><span style="color:#ff8a80">⚠️ 每周最少合计将达 '+_sumMin+' 次 > 周上限合计 '+_dowCap+' 次，部分任务可能无法生成</span>'):'';
+  showModal('确认添加随机周期任务','任务：<b>'+name+'</b><br>标签：'+(tag?tag.path.join(' · '):'未分类')+'<br>窗口：'+s0+' → '+e0+'<br>每周最少：'+minN+' 次<br>全局单日上限：'+capTxt+_warnTxt,function(){
     state.cycleTasks.push({id:'cr'+Date.now()+Math.floor(Math.random()*1000),kind:'random',name:name,tagId:tagId,startDate:s0,endDate:e0,minPerWeek:Math.max(0,Math.min(7,minN)),caps:caps,locked:true,genLog:{}});
     try{renderCycleTasks();}catch(e){window.__cycErr='add:'+e;}
     try{saveState();}catch(e){window.__cycSaveErr=String(e).slice(0,200);}
@@ -4505,6 +4526,11 @@ function renderRandomCycleList(){
   }
   var list=(state.cycleTasks||[]).map(function(ct,i){return {ct:ct,i:i};}).filter(function(o){return o.ct.kind==='random';});
   if(!list.length){box.innerHTML='<div style="text-align:center;color:#7d92ad;padding:16px;">暂无随机周期任务</div>';return;}
+  /* v1.5.8.2：每周最少合计 > 全局单日上限周合计 时提醒 */
+  var sumMin=0,dowW=0;
+  list.forEach(function(o){sumMin+=Math.max(0,parseInt(o.ct.minPerWeek,10)||0);});
+  (cfg.caps||[]).forEach(function(v){dowW+=v;});
+  var loadWarn=(sumMin>dowW)?('<div style="border:1px solid rgba(255,138,128,.45);background:rgba(255,59,48,.08);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.6;color:#ffb3aa;">⚠️ 每周最少合计 <b>'+sumMin+'</b> 次，已超过全局单日上限的周合计 <b>'+dowW+'</b> 次：本周可能无法全部生成。<br>请减少某些任务的「每周最少」或提高单日上限（每天最多 3）；未完成的会进入「未完成任务再生成」池继续补。</div>'):'';
   var days=['周一','周二','周三','周四','周五','周六','周日'];
   var wk=rcWeekStartKey(parseDateOnly(todayStr())||Date.now());
   var html='';
@@ -4546,7 +4572,7 @@ function renderRandomCycleList(){
     }
     html+='</div>';
   });
-  box.innerHTML=html;
+  box.innerHTML=loadWarn+html;
 }
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function parseDateOnly(s){if(!s)return null;const p=s.split('-').map(Number);if(p.length<3||p.some(isNaN))return null;return new Date(p[0],p[1]-1,p[2]).getTime();}
@@ -5236,7 +5262,7 @@ function mailItemsHtml(m){
 }
 function renderMailPage(){
   const box=document.getElementById('mail-page-list');if(!box)return;
-  ensureV143Mail();ensureV150Mail();ensureV1502Mail();ensureUltUndoMail();ensureMatMail();ensureV1523FinalMail();ensureV1523Mail();ensureV1522Mail();ensureV1521Mail();ensureV152Mail();ensureTalentNerfMail();
+  ensureV143Mail();ensureV150Mail();ensureV1502Mail();ensureUltUndoMail();ensureMatMail();ensureV1523FinalMail();ensureV1523Mail();ensureV1522Mail();ensureV1521Mail();ensureV152Mail();ensureTalentNerfMail();if(typeof ensureV1581Mail==='function')ensureV1581Mail();
   if(!state.mailbox.length){box.innerHTML='<div style="text-align:center;color:#8e8e93;padding:20px;">邮箱空空如也</div>';updateMailBadge();return;}
   box.innerHTML=state.mailbox.map(function(m){
     const open=state._mailOpen===m.id;
@@ -6840,6 +6866,16 @@ const detailAmount=v=>v>0?'+'+v:String(v);
     try{if(window.__v2Dbg&&typeof window.__v2Dbg.v2Backfill1119==='function')window.__v2Dbg.v2Backfill1119();}catch(e){}
     try{if(window.__v2Dbg&&typeof window.__v2Dbg.v2autoPlace==='function')window.__v2Dbg.v2autoPlace();}catch(e){}
     state.todayTasks.forEach(t=>{if(t.fromLong&&!t.completed){const lt=state.longTasks.find(x=>x.id===t.fromLong);if(lt)lt.migrated=false;}});
+    /* v1.5.8.2：未完成的随机周期任务 → 放回「未生成」池，后续可无视每日上限再生成 */
+    try{
+      state.rcCarry=Array.isArray(state.rcCarry)?state.rcCarry:[];
+      state.todayTasks.forEach(function(t){
+        if(!t.fromCycle||t.completed||t.fromCarry)return;
+        if(state.rcCarry.some(function(c){return c&&c.id===t.fromCycle&&c.pending;}))return;
+        state.rcCarry.push({id:t.fromCycle,name:String(t.name||'').replace(/\s*·\s*未完成任务再生成$/,''),tagId:t.tagId||'',pending:1,date:today,addedAt:Date.now()});
+      });
+      if(state.rcCarry.length>12)state.rcCarry=state.rcCarry.slice(-12);
+    }catch(e){}
     state.todayTasks=[];state.tasksMarkInit=false;state.taskReedit=false;
     if(state.deletedToday)state.deletedToday.items=[];
     if(state.talentFlame){state.talentFlame.finalPenaltyEp=0;state.talentFlame.deductedEp=0;}
@@ -10407,30 +10443,45 @@ confirmLongComplete=function(idx){
 checkCycleMigration=function(){
   if(!state.cycleTasks)return;
   let changed=false;
-  const t0=new Date();t0.setHours(0,0,0,0);
-  const now=t0.getTime();
   const today=todayStr();
+  const todayTs=parseDateOnly(today);
   const before=state.todayTasks.length;
+  /* v1.5.8.2：副本只活在生成当天；已完成未结算的保留（EP 未入账） */
   state.todayTasks=state.todayTasks.filter(function(x){
-    if(!x.fromCycle)return true;      /* 非周期副本不动 */
-    if(x.completed)return true;       /* 已完成未结算的副本保留（EP未入账） */
-    return x.pushDate===today;        /* 只保留今天生成的未完成副本 */
+    if(!x.fromCycle)return true;
+    if(x.completed)return true;
+    const ct0=(state.cycleTasks||[]).find(function(c){return c.id===x.fromCycle;});
+    if(!ct0)return false;
+    return x.cycleDate===today||x.pushDate===today;
   });
   if(state.todayTasks.length!==before)changed=true;
+  try{ if(typeof genAllRandom==='function'&&genAllRandom(today))changed=true; }catch(e){}
   state.cycleTasks.forEach(function(ct){
+    if(!ct.kind)ct.kind='fixed';
+    if(ct.kind==='random')return;            /* 随机周期任务由 genAllRandom 统一生成 */
     if(!ct.name||!ct.tagId)return;
+    if(!ct.startDate)ct.startDate=ct.lastDone||today;
     const d=getDaysToDeadline(ct.deadline);
     if(d!==null&&d<0)return;
-    if(state.todayTasks.some(function(x){return x.fromCycle===ct.id;}))return;
-    const base=ct.lastPush?parseDateOnly(ct.lastPush):(ct.lastDone?parseDateOnly(ct.lastDone):0);
-    let shouldPush=false;
-    if(!base&&!ct.lastDone)shouldPush=true;
-    else if(now>=base+ct.cycleDays*86400000)shouldPush=true;
-    if(shouldPush){
-      ct.lastPush=today;
-      state.todayTasks.push({name:ct.name,baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ct.id,pushDate:today});
-      changed=true;
+    if(state.todayTasks.some(function(x){return x.fromCycle===ct.id&&(x.cycleDate===today||x.pushDate===today);}))return;
+    const startTs=parseDateOnly(ct.startDate);
+    if(startTs===null)return;
+    const daysSince=Math.round((todayTs-startTs)/86400000);
+    if(daysSince<0)return;
+    let due=(daysSince%ct.cycleDays===0);
+    /* 兼容老数据：以 lastPush 为锚，到期即生成（避免起始日锚不齐导致永不触发） */
+    if(!due&&ct.lastPush){
+      const lp=parseDateOnly(ct.lastPush);
+      if(lp!==null&&todayTs>=lp+ct.cycleDays*86400000)due=true;
     }
+    if(!due)return;
+    const copy={name:ct.name,baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ct.id,cycleDate:today,pushDate:today};
+    const entitled=getLuckyCount(state.todayTasks.length+1);
+    const current=state.todayTasks.filter(function(x){return x.lucky;}).length;
+    if(entitled>current)copy.lucky=true;
+    ct.lastPush=today;
+    state.todayTasks.push(copy);
+    changed=true;
   });
   if(changed)saveState();
 };
@@ -32849,7 +32900,7 @@ window.vocabClearedToday=vocabClearedToday;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.2';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -33064,6 +33115,77 @@ window.vocabClearedToday=vocabClearedToday;
 #vb-draw .vbd-btn:hover{filter:brightness(1.07)}
 #vb-draw .vbd-btn.ghost{background:rgba(124,196,255,.06);color:#a9c1da;border-color:rgba(140,180,240,.24);letter-spacing:0}
 @media (max-width:560px){#vb-draw .vbd-row{grid-template-columns:repeat(2,1fr)}#vb-war .vbw-bx{width:38px;height:44px;font-size:18px;line-height:44px}}
+/* v1.5.8.2：三页签 + 练习滑块 + 题目倒计时条 */
+#vb-card .vb-tabs{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
+#vb-card .vb-tab{flex:1 1 130px;min-width:110px;padding:11px 12px 9px;border-radius:12px;cursor:pointer;text-align:center;
+  border:1px solid rgba(140,180,240,.2);background:rgba(124,196,255,.045);color:#a9c1da;
+  font:700 13.5px/1.2 inherit;letter-spacing:.04em;transition:border-color .18s,background .18s,color .18s,box-shadow .18s,transform .18s}
+#vb-card .vb-tab em{display:block;margin-top:5px;font-style:normal;font-size:10.5px;font-weight:400;color:#7d92ad;letter-spacing:0}
+#vb-card .vb-tab:hover{border-color:rgba(124,196,255,.42);color:#eaf4ff;transform:translateY(-1px)}
+#vb-card .vb-tab.on{border-color:rgba(124,196,255,.62);color:#eaf4ff;
+  background:linear-gradient(160deg,rgba(124,196,255,.2),rgba(63,127,196,.1));box-shadow:0 0 20px -8px rgba(124,196,255,.9)}
+#vb-card .vb-tab.on em{color:#a9c8ff}
+#vb-card .vb-tab.lock{opacity:.55}
+#vb-card .vb-sl{display:grid;grid-template-columns:130px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:5px 0}
+#vb-card .vb-sl>i{font-style:normal;font-size:12px;color:#a9c1da;letter-spacing:.02em}
+#vb-card .vb-sl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;outline:none;
+  background:linear-gradient(90deg,rgba(124,196,255,.5),rgba(63,127,196,.22));border:1px solid rgba(140,180,240,.18)}
+#vb-card .vb-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 35% 32%,#eaf6ff,#8fc6f8 55%,#3f7fc4);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 0 12px -2px rgba(124,196,255,.95)}
+#vb-card .vb-sl input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;cursor:pointer;
+  background:#8fc6f8;border:1px solid rgba(255,255,255,.55);box-shadow:0 0 12px -2px rgba(124,196,255,.95)}
+#vb-card .vb-sl>b{text-align:right;font:700 12px/1 ui-monospace,Menlo,Consolas,monospace;color:#cfe3f8}
+#vb-war .vbw-meta{flex-wrap:wrap}
+#vb-war .vbw-tbar{display:block;width:100%;height:6px;border-radius:6px;overflow:hidden;margin:2px 0 10px;
+  background:rgba(9,16,27,.9);border:1px solid rgba(140,180,240,.16)}
+#vb-war .vbw-tbar i{display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(1);
+  background:linear-gradient(90deg,#4f9be0,#8fe0ff);box-shadow:0 0 10px -2px rgba(124,196,255,.85);
+  transition:transform .1s linear}
+#vb-war .vbw-tbar{transition:border-color .35s ease,box-shadow .35s ease}
+#vb-war .vbw-tbar i{transition:transform .1s linear,background .45s ease}
+#vb-war .vbw-tbar.t-green i{background:linear-gradient(90deg,#2fd27a,#7ee2a0);box-shadow:0 0 10px -3px rgba(126,226,160,.65)}
+#vb-war .vbw-tbar.t-yellow i{background:linear-gradient(90deg,#ffd60a,#ffb340);box-shadow:0 0 10px -3px rgba(255,214,10,.65)}
+#vb-war .vbw-tbar.t-red i{background:linear-gradient(90deg,#ff3b30,#ff8a80);box-shadow:0 0 10px -3px rgba(255,59,48,.65)}
+#vb-war .vbw-tbar.danger{border-color:rgba(255,59,48,var(--bd,.4));animation:vbwTbPulse 1.4s ease-in-out infinite}
+#vb-war .vbw-tbar.danger i{box-shadow:0 0 calc(10px*var(--gl,1)) calc(-2px*var(--gl,1)) rgba(255,59,48,.85)}
+@keyframes vbwTbPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0);inset 0 0 0 rgba(255,59,48,0)}
+  50%{box-shadow:0 0 calc(14px*var(--gl,1)) calc(-2px*var(--gl,1)) rgba(255,59,48,.8),inset 0 0 calc(10px*var(--gl,1)) rgba(255,59,48,.3)}
+}
+#vb-war .vbw-tbar.crit{position:relative}
+#vb-war .vbw-tbar.crit::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.30) 0 7px,transparent 7px 17px);
+  background-size:200% 100%;animation:vbwStripe .55s linear infinite;mix-blend-mode:screen}
+#vb-war .vbw-tbar.crit i{animation:vbwCritFlash .32s ease-in-out infinite}
+@keyframes vbwStripe{from{background-position:0 0}to{background-position:-46px 0}}
+@keyframes vbwCritFlash{0%,100%{filter:brightness(1.05)}50%{filter:brightness(1.85) saturate(1.35)}}
+#vb-war .vbw-time.t-green{color:#7ee2a0}
+#vb-war .vbw-time.t-yellow{color:#ffd60a}
+#vb-war .vbw-time.t-red{color:#ff8a80}
+#vb-war .vbw-time.danger{text-shadow:0 0 10px rgba(255,59,48,calc(.6*var(--bd,.5)))}
+#vb-war .vbw-time.crit{animation:vbwCritFlash .32s ease-in-out infinite;font-weight:800;text-shadow:0 0 14px rgba(255,59,48,.9)}
+#vb-war.t-danger .vbw-box{border-color:rgba(255,59,48,.42);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 30px -10px rgba(255,59,48,.55),inset 0 1px 0 rgba(200,225,255,.06)}
+#vb-war.t-crit .vbw-box{border-color:rgba(255,59,48,.85);animation:vbwCritShake .16s linear infinite;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 52px -6px rgba(255,59,48,.75),inset 0 0 40px rgba(255,59,48,.10)}
+@keyframes vbwCritShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,-1px)}}
+
+/* v1.5.8.2 练习战 */
+#vb-card .vb-prac{margin-top:12px;padding:12px 14px;border:1px solid rgba(124,196,255,.24);border-radius:14px;
+  background:linear-gradient(165deg,rgba(20,33,52,.86),rgba(10,17,28,.96))}
+#vb-card .vb-prac-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#vb-card .vb-prac-h b{font-size:14.5px;color:#eaf4ff;letter-spacing:.04em}
+#vb-card .vb-prac-h span{font-size:11px;color:#8ea8c8}
+#vb-card .vb-prac-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#vb-card .vb-prac-row label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#a9c1da}
+#vb-card .vb-prac-row label i{font-style:normal;color:#7d92ad}
+#vb-card .vb-prac-row input{width:56px;padding:6px 8px;border:1px solid #1e2f47;border-radius:8px;background:#0d1826;
+  color:#e6f0ff;font:700 12px/1.2 inherit;text-align:center;box-sizing:border-box}
+#vb-card .vb-prac-row input:focus{outline:none;border-color:#6f9fd0;box-shadow:0 0 0 2px rgba(140,180,240,.2)}
+#vb-card .vb-prac .vb-btn{height:38px}
+#vb-card .vb-prac-log{margin-top:8px;font-size:11px;color:#7d92ad;line-height:1.7}
+#vb-card .vb-prac-log b{color:#7ee2a0}
+@media (max-width:560px){#vb-card .vb-prac-row input{width:48px}}
 </style>
 <script id="v244-vbattle">
 /* ============================================================
@@ -33078,21 +33200,39 @@ window.vocabClearedToday=vocabClearedToday;
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   /* 每个小标签一个独立战场：state.vb.pools[tagKey]={words,records,campaign} */
-  function baseTag(id){return String(id||'').replace(/_(new|old)$/,'');}
-  function isVocabTag(id){try{var t=getTag(id);return (t.path||[]).join(' ').indexOf('背单词')>=0;}catch(e){return false;}}
+  /* v1.5.8.2：按标签名识别（新list / 当前list新轮次），并以「父标签」为词库单位防串库 */
+  function famKey(path){
+    var p=(path||[]).slice(0,Math.max(1,(path||[]).length-1));
+    return 'fam:'+p.join('/');
+  }
+  function vocabInfo(id){
+    try{
+      var t=getTag(id); if(!t)return null;
+      var nm=(t.path||[]).join('·');
+      if(nm.indexOf('背单词')<0)return null;
+      var phase=null;
+      if(/新\s*list/i.test(nm))phase='new';
+      else if(/当前\s*list/i.test(nm))phase='old';
+      if(!phase)return null;
+      var p=t.path||[];
+      return {id:id,key:famKey(p),phase:phase,nm:nm,
+        name:p.slice(0,Math.max(1,p.length-1)).slice(-2).join(' · ')};
+    }catch(e){return null;}
+  }
+  function isVocabTag(id){return !!vocabInfo(id);}
+  /* 今日任务里出现的单词标签 → 每个父标签一个战场 */
   function battleTags(){
-    var ts=[],out=[],seen={};
-    try{ts=state.todayTasks||[];}catch(e){}
-    ts.forEach(function(t){
-      var id=t.tagId||'';
-      if(!/_(new|old)$/.test(id))return;
-      if(!isVocabTag(id))return;
-      var b=baseTag(id); if(seen[b])return; seen[b]=1;
-      var nm=id; try{nm=(getTag(id).path||[]).slice(-2).join(' · ');}catch(e){}
-      var phase=/_old$/.test(id)?'old':'new';
-      out.push({key:b,id:id,name:nm,phase:phase});
-    });
+    var out=[],seen={};
+    try{
+      (state.todayTasks||[]).forEach(function(t){
+        var inf=vocabInfo(t.tagId||''); if(!inf||seen[inf.key])return;
+        seen[inf.key]=1; out.push(inf);
+      });
+    }catch(e){}
     return out;
+  }
+  function poolWords(k){
+    try{ var p=(state.vb&&state.vb.pools&&state.vb.pools[k])||null; return p&&Array.isArray(p.words)?p.words:[]; }catch(e){return [];}
   }
   function curTag(){
     var st=null; try{st=state.vb||null;}catch(e){}
@@ -33112,6 +33252,27 @@ window.vocabClearedToday=vocabClearedToday;
           s.pools[k0]={words:s.words,records:s.records||[],campaign:s.campaign,updatedAt:s.updatedAt||0};
         }
       }
+      /* v1.5.8.2 迁移：旧键（wd_ky 等）→ 父标签键 fam:…，避免换键后词库「消失」 */
+      try{
+        var legacy=Object.keys(s.pools).filter(function(k){return k&&k.indexOf('fam:')!==0&&k!=='general';});
+        if(legacy.length){
+          var allTags=(typeof TASK_TAGS!=='undefined'?TASK_TAGS:[]).concat(typeof LEGACY_TAGS!=='undefined'?LEGACY_TAGS:[]);
+          legacy.forEach(function(k){
+            var hit=allTags.filter(function(t){return t&&String(t.id||'').indexOf(k)===0;})[0];
+            var inf=hit?vocabInfo(hit.id):null;
+            var nk=inf?inf.key:k;
+            if(nk===k)return;
+            var src=s.pools[k]||{},dst=s.pools[nk];
+            if(!dst){s.pools[nk]=src;}
+            else{
+              dst.words=(dst.words||[]).concat(src.words||[]);
+              dst.records=(dst.records||[]).concat(src.records||[]);
+              if(!dst.campaign&&src.campaign)dst.campaign=src.campaign;
+            }
+            delete s.pools[k];
+          });
+        }
+      }catch(e){}
       tag=tag||curTag();
       var p=s.pools[tag];
       if(!p||typeof p!=='object')p=s.pools[tag]={words:[],records:[],updatedAt:0};
@@ -33122,7 +33283,7 @@ window.vocabClearedToday=vocabClearedToday;
   }
   function save(){try{saveState();}catch(e){}}
 
-  var MIN_WORDS=8, MAX_WORDS=16;
+  var MIN_WORDS=8, MAX_WORDS=60;
   /* 复习并入的归档词允许把词库撑到 16+8，避免「四套通过后越练越练不了」 */
   var HARD_MAX=MAX_WORDS+8;
   var SET_COUNTS={en2cn:7,cn2en:7,spell:6,cnSpell:6,meaning:6,judge:6,grid:6}; /* 旧的固定配比，只在需要时参考 */
@@ -33132,18 +33293,28 @@ window.vocabClearedToday=vocabClearedToday;
   /* ---------- 今日任务 ---------- */
   function tids(){try{return (state.todayTasks||[]).map(function(t){return t.tagId||'';});}catch(e){return [];}}
   function gate(){
-    var ids=tids(),n=0,o=0;
-    ids.forEach(function(id){if(/_new$/.test(id))n++;if(/_old$/.test(id))o++;});
-    if(o&&!n)return 'battle';
-    if(n&&!o)return 'intake';
-    if(n&&o)return 'both';
+    var lt=battleTags();
+    var hasNew=lt.some(function(x){return x.phase==='new';});
+    var hasOld=lt.some(function(x){return x.phase==='old';});
+    if(hasNew&&hasOld)return 'both';
+    if(hasNew)return 'intake';
+    if(hasOld)return (poolWords(curTag()).length>0)?'battle':'needIntake';
     return 'idle';
   }
   function oldTask(){
-    try{var ts=state.todayTasks||[];for(var i=0;i<ts.length;i++){if(/_old$/.test(ts[i].tagId||''))return {i:i,t:ts[i]};}}catch(e){}
+    try{
+      var ts=state.todayTasks||[];
+      for(var i=0;i<ts.length;i++){
+        var inf=vocabInfo(ts[i].tagId||'');
+        if(inf&&inf.phase==='old')return {i:i,t:ts[i],inf:inf};
+      }
+    }catch(e){}
     return null;
   }
-  function modeLabel(g){return g==='battle'?'⚔ 闯关开放':(g==='intake'?'✍ 录入开放':(g==='both'?'⚔ 闯关 + ✍ 录入':'等待今日任务'));}
+  function modeLabel(g){
+    return g==='battle'?'⚔ 闯关开放':(g==='intake'?'✍ 录入开放':
+      (g==='both'?'⚔ 闯关 + ✍ 录入':(g==='needIntake'?'✍ 需先录入':'等待今日任务')));
+  }
 
   /* ---------- 解析 / 词库 ---------- */
   function normW(w){return String(w||'').trim().toLowerCase().replace(/\s+/g,' ');}
@@ -33290,7 +33461,7 @@ window.vocabClearedToday=vocabClearedToday;
       if(t==='grid'&&!(L>=1&&L<=9))t='meaning';
       qs.push({i:wi,t:t}); cnt[wi]=1; kind[wi]=catOf(t);
     }
-    var target=Math.min(2*N,24);
+    var target=2*N;   /* v1.5.8.2：题目数量随词库扩展，每个词一客观+一主观 = 2N 题 */
     var guard=0;
     while(qs.length<target&&guard++<300){
       shuffleWith(order,R);
@@ -33355,8 +33526,10 @@ window.vocabClearedToday=vocabClearedToday;
     var card=$('vb-card'); if(!card)return;
     var v=V(),g=gate(),n=v.words.length;
     var lt=battleTags(),ct=curTag();
-    var html='<div class="vb-head"><div><div class="vb-kick">VOCAB BATTLE · 单词对战</div>'
-      +'<div class="vb-title">⚔️ 背单词对战</div></div>'
+    var tabE=curTab(g);
+    var tabT=(tabE==='intake')?['VOCAB INTAKE · 单词录入','✍️ 单词录入']:(tabE==='prac'?['VOCAB PRACTICE · 练习战','🎯 练习战']:['VOCAB BATTLE · 单词对战','⚔️ 背单词对战']);
+    var html='<div class="vb-head"><div><div class="vb-kick">'+tabT[0]+'</div>'
+      +'<div class="vb-title">'+tabT[1]+'</div></div>'
       +'<span class="vb-badge '+(g==='battle'||g==='both'?'war':(g==='idle'?'':'on'))+'">'+modeLabel(g)+'</span></div>';
 
     if(lt.length>1){
@@ -33366,79 +33539,314 @@ window.vocabClearedToday=vocabClearedToday;
       }).join('')+'</div><div class="vb-hint" style="margin-top:6px">每个小标签是一个独立战场：词库、题库进度、成绩互不影响。</div>';
     }
 
-    if(g==='idle'){
-      html+='<div class="vb-hint">今日任务还没有选中背单词标签。<br>'
-        +'· 选中 <b>背单词 · 新list</b> → 这里开放<b>单词录入</b><br>'
-        +'· 选中 <b>背单词 · 当前list新轮次</b> → 这里变成<b>四套题闯关</b><br>'
-        +'任务本身的完成 EP 仍然照常自己填。</div>';
-      card.innerHTML=html; return;
-    }
+    var tab=tabE;
 
-    if(g==='intake'||g==='both'){
-      html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；一个单词有多个义项时用 <b>；、，/ 或空格</b> 分开（如 <b>lake 湖泊 湖水 湖畔</b>），作答写满 <b>50% 义项</b>即算对；建议 <b>8–16 个</b>。</div>'
-        +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
-        +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
-        +'<button class="vb-btn" onclick="__vb.parsePaste()">✂️ 解析上方文本</button>'
-        +'<button class="vb-btn" onclick="__vb.clearWords()">🗑 清空词库</button></div>'
-        +'<div class="vb-row"><input class="vb-in" id="vb-w" placeholder="单词" style="flex:0 0 160px">'
-        +'<input class="vb-in" id="vb-m" placeholder="释义"><button class="vb-btn" onclick="__vb.addOne()">➕ 添加</button></div>';
-    }
-
-    var okRange=n>=MIN_WORDS&&n<=HARD_MAX;
-    html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>HARD_MAX?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–16'+(n>MAX_WORDS?'（含复习）':'')+'</b></div>'
-      +'<div>历史对战<b>'+(v.records||[]).length+'</b></div>'
-      +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>';
-
-    if(g==='battle'||g==='both'){
-      var c=campaign();
-      if(c.passed){
-        html+='<div class="vb-hint" style="color:#7ee2a0;margin-top:10px">🏁 本 list 已通过（四套题全部击败 BOSS）。成绩已写入「当前list新轮次」任务的正确率 / 用时。</div>';
-      }
-      html+=setCells(c);
-      if(!okRange){
-        html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" disabled>⚔️ 进入对战</button>'
-          +'<span style="font-size:11.5px;color:#ffd60a">'
-          +(n<MIN_WORDS?'单词太少：四套题无法覆盖全部单词与题型，请至少录到 '+MIN_WORDS+' 个（当前 '+n+'）'
-                      :'单词太多：为保证四套题覆盖全部题型，请控制在 '+MAX_WORDS+' 个以内（当前 '+n+'）')
-          +'</span></div>';
+    if(tab==='intake'){
+      if(g==='idle'){
+        html+='<div class="vb-hint">今日任务还没有选中背单词标签：<br>'
+          +'· 选中 <b>背单词 · 新list</b> → 这里开放<b>单词录入</b><br>'
+          +'· 选中 <b>背单词 · 当前list新轮次</b> → 这里变成<b>四套题闯关</b><br>'
+          +'任务本身的完成 EP 仍然照常自己填。</div>';
+      }else if(g==='battle'){
+        html+='<div class="vb-hint">今日任务里没有「背单词 · 新list」标签，录入未开放：<br>请在今日任务中添加该标签后回来录入。</div>';
       }else{
-        html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" onclick="__vb.draw()">'
-          +(c.passed?'🔁 重新挑战四轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 4）')+'</button>'
-          +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量（'+MIN_WORDS+'–'+MAX_WORDS+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span>'
-          +'<span style="font-size:11.5px;color:#5d7590;display:block;margin-top:4px">四套全通过 → 本轮词库归档后台：以后每轮抽 30% 复习，答错自动并入当前词库；某套失败 → 该题库作废并追加新题库（编号继续往后），失败的题库保留红底红灯。</span></div>';
-      }
-      if(v.records&&v.records.length){
-        var r=v.records[0];
-        html+='<div class="vb-hint" style="margin-top:8px">上一场：第 '+(r.round||'?')+' 轮（题库 '+(r.slot||r.set||'?')+'）· 伤害 '+r.acc+'% · 用时评分 '+r.timeScore+' · '+(r.win?'<span style="color:#7ee2a0">击败</span>':'<span style="color:#ff8a80">失败（该题库作废并重生成）</span>')+'</div>';
+        if(g==='needIntake')html+='<div class="vb-hint" style="color:#ffd60a">「'+esc(ct.replace('fam:','').split('/').slice(-1)[0])+'」还没有词库：先在下面录入单词，确认后自动生成四套题库并开放对战。</div>';
+        html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；一个单词有多个义项时用 <b>；、，/ 或空格</b> 分开（如 <b>lake 湖泊 湖水 湖畔</b>），作答写满 <b>50% 义项</b>即算对；建议 <b>8–60 个</b>（题目数 = 词库数量 ×2）。</div>'
+          +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
+          +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
+          +'<button class="vb-btn" onclick="__vb.parsePaste()">✂️ 解析上方文本</button>'
+          +'<button class="vb-btn" onclick="__vb.clearWords()">🗑 清空词库</button></div>'
+          +'<div class="vb-row"><input class="vb-in" id="vb-w" placeholder="单词" style="flex:0 0 160px">'
+          +'<input class="vb-in" id="vb-m" placeholder="释义"><button class="vb-btn" onclick="__vb.addOne()">➕ 添加</button></div>';
       }
     }
 
-    if(n){
-      html+='<div class="vb-list">'+v.words.slice(0,300).map(function(it,i){
-        return '<div class="vb-item"><b>'+esc(it.w)+'</b><span>'+esc(it.m)+'</span><i onclick="__vb.del('+i+')" title="删除">✕</i></div>';
-      }).join('')+'</div>';
+    if(tab==='battle'){
+      var okRange=n>=MIN_WORDS&&n<=HARD_MAX;
+      if(g==='idle'||g==='intake'||g==='needIntake'){
+        html+='<div class="vb-hint">对战未开放：今日任务里需要有「背单词 · 当前list新轮次」标签'
+          +(g==='needIntake'?'，并且该父标签已有词库（切到「✍ 单词录入」先录入）':'')+' 。</div>';
+      }else{
+        var c=campaign();
+        if(c.passed)html+='<div class="vb-hint" style="color:#7ee2a0;margin-top:10px">🏁 本 list 已通过（四套题全部击败 BOSS）。成绩已写入「当前list新轮次」任务的正确率 / 用时。</div>';
+        html+=setCells(c);
+        if(!okRange){
+          html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" disabled>⚔️ 进入对战</button>'
+            +'<span style="font-size:11.5px;color:#ffd60a">'
+            +(n<MIN_WORDS?'单词太少：四套题无法覆盖全部单词与题型，请至少录到 '+MIN_WORDS+' 个（当前 '+n+'）'
+                        :'单词太多：为保证四套题覆盖全部题型，请控制在 '+MAX_WORDS+' 个以内（当前 '+n+'）')
+            +'</span></div>';
+        }else{
+          html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" onclick="__vb.draw()">'
+            +(c.passed?'🔁 重新挑战四轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 4）')+'</button>'
+            +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量 ×2 题（'+MIN_WORDS+'–'+MAX_WORDS+' 词 → 最多 '+(MAX_WORDS*2)+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span>'
+            +'<span style="font-size:11.5px;color:#5d7590;display:block;margin-top:4px">四套全通过 → 本轮词库归档后台：以后每轮抽 30% 复习，答错自动并入当前词库；某套失败 → 该题库作废并追加新题库（编号继续往后），失败的题库保留红底红灯。</span></div>';
+        }
+        if(v.records&&v.records.length){
+          var r=v.records[0];
+          html+='<div class="vb-hint" style="margin-top:8px">上一场：第 '+(r.round||'?')+' 轮（题库 '+(r.slot||r.set||'?')+'）· 伤害 '+r.acc+'% · 用时评分 '+r.timeScore+' · '+(r.win?'<span style="color:#7ee2a0">击败</span>':'<span style="color:#ff8a80">失败（该题库作废并重生成）</span>')+'</div>';
+        }
+      }
+      if(n){
+        html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>HARD_MAX?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–60'+(n>MAX_WORDS?'（含复习）':'')+'</b></div>'
+          +'<div>历史对战<b>'+(v.records||[]).length+'</b></div>'
+          +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>';
+      }
     }
+
+    if(tab==='prac'){
+      html+=pracHtml();
+    }
+
+    if(tab==='intake'&&n){
+      html+='<div class="vb-stat"><div>词库<b style="color:#cfe3f8">'+n+' 词</b></div><div>历史对战<b>'+(v.records||[]).length+'</b></div><div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>'
+        +'<div class="vb-list">'+v.words.slice(0,300).map(function(it,i){
+          return '<div class="vb-item"><b>'+esc(it.w)+'</b><span>'+esc(it.m)+'</span><i onclick="__vb.del('+i+')" title="删除">✕</i></div>';
+        }).join('')+'</div>';
+    }
+
     card.innerHTML=html;
     var f=$('vb-file');
     if(f)f.onchange=function(){
       var file=f.files&&f.files[0]; if(!file)return;
       var fr=new FileReader();
-      fr.onload=function(){var a=addWords(parseIntake(fr.result));render();if(typeof toast==='function')toast('已导入 '+a+' 个单词');};
+      fr.onload=function(){
+        var a=addWords(parseIntake(fr.result)),extra='';
+        if(a&&V().words.length>=MIN_WORDS){try{var _c=campaign();extra=' · 已生成 '+((_c.sets||[]).length)+' 套题库';}catch(e){}}
+        render();
+        if(typeof toast==='function')toast('已导入 '+a+' 个单词'+extra);
+      };
       fr.readAsText(file,'utf-8');
     };
   }
   function bestText(v){var b=0;(v.records||[]).forEach(function(r){if(r.acc>b)b=r.acc;});return b?b+'%':'—';}
 
+  /* ---------- 三页签（录入 / 对战 / 练习战） ---------- */
+  function curTab(g){
+    try{var t=state.vb&&state.vb.tab;if(t==='intake'||t==='battle'||t==='prac')return t;}catch(e){}
+    if(g==='idle')return 'prac';
+    return (g==='battle'||g==='both')?'battle':'intake';
+  }
+  function tabBtn(k,title,sub,allowed,cur){
+    return '<button class="vb-tab'+(cur===k?' on':'')+(allowed?'':' lock')+'" onclick="__vb.tab(\''+k+'\')">'+title+'<em>'+sub+'</em></button>';
+  }
+
+  /* ---------- v1.5.8.2 练习战 ---------- */
+  function pracDefaults(){return {n:12,w:{en2cn:2,cn2en:2,spell:2,cnSpell:2,meaning:2,judge:1,grid:1}};}
+  function pracCfg(){
+    try{
+      state.vb=state.vb||{};
+      var c=state.vb.prac;
+      if(!c||typeof c!=='object')c=state.vb.prac=pracDefaults();
+      var d=pracDefaults();
+      c.n=Math.max(4,Math.min(40,parseInt(c.n,10)||12));
+      c.w=c.w&&typeof c.w==='object'?c.w:{};
+      TYPES.forEach(function(t){var v=parseInt(c.w[t],10);c.w[t]=(isFinite(v)&&v>=0)?Math.min(9,v):(d.w[t]||0);});
+      return c;
+    }catch(e){return pracDefaults();}
+  }
+  function pracWords(){
+    var w=poolWords(curTag());
+    if(w.length)return w.slice();
+    var all=[];
+    try{Object.keys((state.vb&&state.vb.pools)||{}).forEach(function(k){all=all.concat(poolWords(k)||[]);});}catch(e){}
+    var seen={},out=[];
+    all.forEach(function(x){var k=normW(x&&x.w);if(!k||seen[k])return;seen[k]=1;out.push(x);});
+    return out.slice(0,40);
+  }
+  function buildPracticePlan(words,cfg){
+    var n=Math.max(4,Math.min(40,cfg.n|0));
+    var list=TYPES.filter(function(t){return (cfg.w[t]||0)>0;});
+    if(!list.length)list=['en2cn'];
+    var tw=0;list.forEach(function(t){tw+=(cfg.w[t]||0);});
+    var counts={},used=0;
+    list.forEach(function(t){
+      var c=Math.max(1,Math.floor(n*(cfg.w[t]||0)/tw));
+      counts[t]=c;used+=c;
+    });
+    var guard=0;
+    while(used>n&&guard++<200){
+      var cand=list.filter(function(t){return counts[t]>1;}).sort(function(a,b){return counts[b]-counts[a];})[0];
+      if(!cand)break;counts[cand]--;used--;
+    }
+    var i2=0;
+    while(used<n&&guard++<400){counts[list[i2++%list.length]]++;used++;}
+    var idx=[],pool=[];
+    for(var i=0;i<words.length;i++){idx.push(i);pool.push(words[i]);}
+    var R=rngFrom(hashStr('prac#'+Date.now()+'#'+n));
+    shuffleWith(idx,R);
+    var qs=[],qi=0;
+    list.forEach(function(t){
+      var c=counts[t]||0;
+      for(var k=0;k<c;k++){
+        var tries=0,pick2=-1;
+        while(tries++<idx.length){
+          var cand2=idx[(qi++)%idx.length];
+          if(t==='grid'){var L=wlen(words[cand2]&&words[cand2].w);if(!(L>=1&&L<=9))continue;}
+          pick2=cand2;break;
+        }
+        if(pick2<0)pick2=idx[(qi++)%idx.length];
+        qs.push({i:pick2,t:t});
+      }
+    });
+    shuffleWith(qs,R);
+    return qs;
+  }
+  function finishPrac(win){
+    if(!B)return;
+    B.over=true;clearInterval(timer);clearInterval(bossTimer);
+    var B2=B;B=null;
+    var answered=B2.correct+B2.wrong;
+    var ratio=answered?B2.correct/answered:0;
+    var quality=Math.round(100*ratio);
+    var rawEp=10+quality;
+    /* v1.5.8.2：练习不限次数，但每天最多获得 200 EP（按实际入账记录） */
+    var dkey='';try{dkey=todayStr();}catch(e){dkey=new Date().toDateString();}
+    var pd=(state.practiceDay&&state.practiceDay.date===dkey)?state.practiceDay:{date:dkey,ep:0};
+    var leftEp=Math.max(0,200-(pd.ep||0));
+    var ep=Math.min(rawEp,leftEp);
+    pd.ep=(pd.ep||0)+ep;
+    state.practiceDay=pd;
+    try{
+      state.totalEP=(state.totalEP||0)+ep;
+      state.practice=Array.isArray(state.practice)?state.practice:[];
+      state.practice.unshift({ts:Date.now(),n:B2.setTotal,answered:answered,correct:B2.correct,wrong:B2.wrong,ratio:Math.round(ratio*100),ep:ep,rawEp:rawEp,capped:ep<rawEp});
+      state.practice=state.practice.slice(0,30);
+      save();
+      if(typeof updateTopBar==='function')updateTopBar();
+    }catch(e){}
+    render();
+    var box=$('vbw-box');
+    if(box){
+      box.innerHTML='<div class="vbw-top"><span class="vbw-k">练习战 · PRACTICE · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+        +'<div class="vbw-res"><h3 style="color:#7ee2a0">🎯 练习完成</h3>'
+        +'<div class="big" style="color:#7ee2a0">+'+ep+' EP</div>'
+        +'<div class="grid2">'
+        +'<div class="cell"><small>作答 / 正确 / 错误</small><b>'+answered+' / '+B2.correct+' / '+B2.wrong+'</b></div>'
+        +'<div class="cell"><small>正确率</small><b>'+Math.round(ratio*100)+'%</b></div>'
+        +'<div class="cell"><small>基础 EP</small><b>10</b></div>'
+        +'<div class="cell"><small>质量 EP（≤100）</small><b>'+quality+'</b></div>'
+        +'<div class="cell"><small>最高连击</small><b>'+B2.maxStreak+'</b></div>'
+        +'<div class="cell"><small>题数</small><b>'+B2.setTotal+'</b></div>'
+        +'<div class="cell"><small>今日练习 EP</small><b>'+(pd.ep||0)+' / 200</b></div>'
+        +'</div>'
+        +'<div class="rule">练习战不占用任务标签、不写任务成绩，EP 直接计入总 EP（绕过结算）。<br>质量 EP = 正确率 × 100；每局固定 10 EP 基础。<br>'
+        +'练习不限次数，但<b>每天最多获得 200 EP</b>：本局理论 +'+rawEp+' EP，实际入账 <b>+'+ep+' EP</b>'
+        +(ep<rawEp?'（已达当日上限，超出部分不计）':'')+'。</div></div>'
+        +'<div style="display:flex;gap:8px;margin-top:14px">'
+        +'<button class="vbw-send" style="flex:1" onclick="__vb.pracStart()">🔁 再来一局</button>'
+        +'<button class="vbw-send" style="flex:0 0 120px;background:rgba(124,196,255,.1);color:#dbe7f6;border-color:rgba(140,180,240,.3)" onclick="__vb.quit()">返回</button></div>';
+    }
+    try{toast('🎯 练习战完成 · +'+ep+' EP（质量 '+quality+'）');}catch(e){}
+  }
+  function startPractice(){
+    var words=pracWords();
+    if(!words.length){try{toast('词库里还没有单词：先在「新list」标签下录入');}catch(e){}return;}
+    var cfg=pracCfg();
+    var plan=buildPracticePlan(words,cfg);
+    if(!plan.length){try{toast('按当前题型设置生成不出题目');}catch(e){}return;}
+    /* 练习战同样按题目总伤害缩放，保证全答对时靶子血量正好被打空 */
+    var sumD=0;
+    plan.forEach(function(q){var wd=words[q.i];if(wd)sumD+=dmgFor(q.t,wd.w);});
+    var pscale=sumD?BOSS_HP/sumD:1;
+    /* 用「逐题四舍五入后的实际伤害」之和作为靶子血量，避免总伤害差几点导致血条不清零 */
+    var sumScaled=0;
+    plan.forEach(function(q){var wd=words[q.i];if(wd)sumScaled+=Math.max(60,Math.round(dmgFor(q.t,wd.w)*pscale));});
+    if(!sumScaled)sumScaled=BOSS_HP;
+    B={prac:1,boss:sumScaled,bossMax:sumScaled,hp:1000,hpMax:1000,streak:0,maxStreak:0,correct:0,wrong:0,
+       used:0,maxUsed:0,asked:0,q:null,over:false,startedAt:Date.now(),
+       plan:plan,pos:0,slot:0,setNo:0,attempt:0,setTotal:plan.length,round:0,scale:pscale,
+       list:words,review:[],dpool:words.concat(),slots:[],path:[],fillIdx:0,
+       recoil:Math.max(30,Math.round(1000*1.15/Math.max(2.5,plan.length/4)))};
+    var war=$('vb-war');
+    if(!war){war=document.createElement('div');war.id='vb-war';document.body.appendChild(war);}
+    war.classList.add('on');
+    war.innerHTML='<div class="vbw-box" id="vbw-box"></div>';
+    $('vbw-box').innerHTML=
+       '<div class="vbw-top"><span class="vbw-k">练习战 · PRACTICE · 共 '+plan.length+' 题</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+      +'<div class="vbw-bars">'
+      +'<div class="vbw-bar vbw-boss"><div class="t"><span>👹 练习靶</span><b id="vbw-bossnum">'+B.boss+' / '+B.bossMax+'</b></div><div class="vbw-tr"><i id="vbw-bossbar" style="width:100%"></i></div></div>'
+      +'<div class="vbw-bar vbw-me"><div class="t"><span>🧑‍🎓 你</span><b id="vbw-menun">1000 / 1000</b></div><div class="vbw-tr"><i id="vbw-mebar" style="width:100%"></i></div></div>'
+      +'</div>'
+      +'<div class="vbw-meta"><span class="vbw-chip" id="vbw-streak">连对 0</span>'
+      +'<span class="vbw-chip" id="vbw-no">第 1 / '+plan.length+' 题</span>'
+      +'<span class="vbw-chip" id="vbw-type">—</span><span class="vbw-time" id="vbw-time">—</span></div>'
+      +'<span class="vbw-tbar" id="vbw-tbar"><i id="vbw-tfill"></i></span>'
+      +'<div class="vbw-q" id="vbw-q"></div><div class="vbw-fb" id="vbw-fb"></div>';
+    clearInterval(bossTimer);
+    nextQ();
+  }
+  function pracDayEp(){
+    try{
+      var dk='';try{dk=todayStr();}catch(e){dk=new Date().toDateString();}
+      var pd=state.practiceDay;
+      return (pd&&pd.date===dk)?(pd.ep||0):0;
+    }catch(e){return 0;}
+  }
+  function pracTotW(c){var t=0;TYPES.forEach(function(x){t+=(c.w[x]||0);});return t;}
+  function pracHtml(){
+    var c=pracCfg(),n=pracWords().length,tot=pracTotW(c);
+    var rows=TYPES.map(function(t){
+      var wv=c.w[t]||0,pct=tot?Math.round(100*wv/tot):0;
+      return '<div class="vb-sl"><i>'+TYPENAME[t]+'</i>'
+        +'<input type="range" min="0" max="9" step="1" data-pt="'+t+'" value="'+wv+'" oninput="__vb.pracSet(\''+t+'\',this.value)">'
+        +'<b data-pct="'+t+'">'+pct+'%</b></div>';
+    }).join('');
+    var log='';
+    try{
+      var rec=(state.practice||[]).slice(0,1)[0];
+      if(rec)log='<div class="vb-prac-log">上一局：'+rec.n+' 题 · 正确率 <b>'+rec.ratio+'%</b> · +'+rec.ep+' EP</div>';
+    }catch(e){}
+    return '<div class="vb-prac"><div class="vb-prac-h"><b>🎯 练习战 · PRACTICE</b>'
+      +'<span>不占任务标签 · 每局 +10 EP，另按正确率给 ≤100 质量 EP（直接计入总 EP）</span></div>'
+      +'<div class="vb-prac-row"><label><i>总题数</i><input type="number" min="4" max="40" id="prac-n" value="'+c.n+'"></label>'
+      +'<button class="vb-btn war" onclick="__vb.pracStart()">开始练习战</button>'
+      +'<span class="vb-hint" style="margin:0">可用词库 '+n+' 词 · 拖动滑块调整题型占比</span></div>'
+      +'<div class="vb-prac-day">今日练习 EP：<b>'+(pracDayEp())+' / 200</b>（不限次数，每日上限 200）</div>'
+      +'<div class="vb-sl-wrap">'+rows+'</div>'+log+'</div>';
+  }
+  function pracSet(t,v){
+    try{
+      var c=pracCfg();v=Math.max(0,Math.min(9,parseInt(v,10)||0));c.w[t]=v;save();
+      var card=$('vb-card');if(!card)return;
+      var tot=pracTotW(c);
+      TYPES.forEach(function(x){
+        var el=card.querySelector('[data-pct="'+x+'"]');
+        if(el)el.textContent=(tot?Math.round(100*(c.w[x]||0)/tot):0)+'%';
+      });
+    }catch(e){}
+  }
+  function pracStartFromUI(){
+    try{
+      var nEl=$('prac-n'),c=pracCfg();
+      if(nEl)c.n=Math.max(4,Math.min(40,parseInt(nEl.value,10)||c.n));
+      document.querySelectorAll('#vb-card input[data-pt]').forEach(function(inp){
+        var t=inp.getAttribute('data-pt');c.w[t]=Math.max(0,Math.min(9,parseInt(inp.value,10)||0));
+      });
+      save();
+    }catch(e){}
+    startPractice();
+  }
+
   /* ---------- 对外 ---------- */
   window.__vb={
     mount:mount,render:render,gate:gate,parse:parseIntake,
-    parsePaste:function(){var t=$('vb-paste');if(!t)return;var a=addWords(parseIntake(t.value));render();if(typeof toast==='function')toast(a?('已录入 '+a+' 个单词'):'没有解析到单词');},
+    parsePaste:function(){
+      var t=$('vb-paste');if(!t)return;
+      var a=addWords(parseIntake(t.value));
+      var key='';
+      if(a&&V().words.length>=MIN_WORDS){try{var c=campaign();key=' · 已生成 '+((c.sets||[]).length)+' 套题库';}catch(e){}}
+      render();
+      if(typeof toast==='function')toast(a?('已录入 '+a+' 个单词'+key):'没有解析到单词');
+    },
     addOne:function(){var w=$('vb-w'),m=$('vb-m');if(!w||!m)return;var a=addWords([{w:w.value,m:m.value}]);if(a){w.value='';m.value='';}render();},
     del:function(i){var v=V();v.words.splice(i,1);save();render();},
     clearWords:function(){var v=V();v.words=[];save();render();},
     start:openDraw,startSlot:startBattle,draw:openDraw,answer:function(x){submit(x);},quit:quit,
     gridSubmit:function(){submit(gridStr());},step:function(){if(!B||B.over)return;nextQ();},
     tags:battleTags,setTag:function(k){try{state.vb=state.vb||{};state.vb.sel=k;save();}catch(e){}render();},
+    tab:function(k){try{state.vb=state.vb||{};state.vb.tab=(k==='battle'||k==='prac')?k:'intake';save();}catch(e){}render();},
+    goTab:function(k){try{state.vb=state.vb||{};state.vb.tab=(k==='battle'||k==='prac')?k:'intake';save();switchPage('vocab');render();}catch(e){}}, 
     tagKey:curTag,
     st:function(){return B;},records:function(){return V().records;},words:function(){return V().words;},
     campaign:campaign,resetCampaign:resetCampaign,setPlan:function(s,a){return buildSet(s,a,V().words);},
@@ -33453,6 +33861,8 @@ window.vocabClearedToday=vocabClearedToday;
     simLook:function(w){return (SIMLEV[String(w||'').toLowerCase()]||[]).slice(0,6);},
     optsFor:function(w,t,ws){var o=(typeof w==='string')?{w:w,m:SIMW[normW(w)]||w}:w;return buildOpts(o,t||'en2cn',ws||[o]);},
     simw:function(w){return simWords(w,[{w:w,m:''}]);},
+    pracStart:pracStartFromUI,pracCfg:function(){return pracCfg();},
+    pracSet:pracSet,
     testGrid:function(){var ws=V().words;for(var i=0;i<60;i++){var w=pick(ws);if(!w)return null;var g=buildGrid(w.w);if(g)return g;}return null;}
   };
 
@@ -34113,6 +34523,7 @@ window.vocabClearedToday=vocabClearedToday;
       +'<div class="vbw-meta"><span class="vbw-chip" id="vbw-streak">连对 0</span>'
       +'<span class="vbw-chip" id="vbw-no">第 1 / '+plan.length+' 题</span>'
       +'<span class="vbw-chip" id="vbw-type">—</span><span class="vbw-time" id="vbw-time">—</span></div>'
+      +'<span class="vbw-tbar" id="vbw-tbar"><i id="vbw-tfill"></i></span>'
       +'<div class="vbw-q" id="vbw-q"></div><div class="vbw-fb" id="vbw-fb"></div>';
     clearInterval(bossTimer);
     bossTimer=setInterval(function(){
@@ -34169,6 +34580,8 @@ window.vocabClearedToday=vocabClearedToday;
     };
   }
   function quit(){
+    /* 练习战中途退出：按已作答结算（+10 基础 EP 与质量 EP），保留结算面板 */
+    if(B&&B.prac&&!B.over){try{finishPrac(false);return;}catch(e){}}
     B=null;clearInterval(timer);clearInterval(bossTimer);
     var dw=$('vb-draw'); if(dw){dw.classList.remove('on');dw.innerHTML='';}
     var w=$('vb-war');if(w){w.classList.remove('on');w.innerHTML='';}
@@ -34266,7 +34679,12 @@ window.vocabClearedToday=vocabClearedToday;
     if(!q)return nextQ();
     if(B.scale&&isFinite(B.scale))q.dmg=Math.max(60,Math.round(q.dmg*B.scale));
     B.q=q;B.deadline=Date.now()+q.limit*1000;B.qStart=Date.now();
-    renderQ();startTimer();
+    renderQ();
+    var tf=$('vbw-tfill');if(tf)tf.style.transform='scaleX(1)';
+    var tb=$('vbw-tbar');
+    if(tb){tb.className='vbw-tbar t-green';tb.style.removeProperty('--bd');tb.style.removeProperty('--gl');tb.style.animationDuration='';}
+    var wr=$('vb-war');if(wr){wr.classList.remove('t-danger');wr.classList.remove('t-crit');}
+    startTimer();
   }
   function startTimer(){
     clearInterval(timer);
@@ -34274,7 +34692,26 @@ window.vocabClearedToday=vocabClearedToday;
       if(!B||B.over||!B.q)return;
       var left=Math.max(0,B.deadline-Date.now());
       var el=$('vbw-time');
-      if(el){el.textContent=(left/1000).toFixed(1)+'s';el.className='vbw-time'+(left<=2000?' warn':'');}
+      var lim=((B.q&&B.q.limit)||10)*1000;
+      var frac=Math.max(0,Math.min(1,left/lim));
+      var tier=frac>=0.5?'green':(frac>=0.2?'yellow':'red');
+      var danger=frac<=0.10, crit=frac<=0.03;
+      var k=Math.max(0,Math.min(1,(0.10-frac)/0.10));
+      if(el){el.textContent=(left/1000).toFixed(1)+'s';el.className='vbw-time t-'+tier+(crit?' crit':danger?' danger':'');if(danger)el.style.setProperty('--bd',(0.35+0.65*k).toFixed(2));}
+      var fill=$('vbw-tfill');
+      if(fill)fill.style.transform='scaleX('+frac.toFixed(4)+')';
+      var tbar=$('vbw-tbar');
+      if(tbar){
+        var cls='vbw-tbar t-'+tier+(danger?' danger':'')+(crit?' crit':'');
+        if(tbar.className!==cls)tbar.className=cls;
+        if(danger){
+          tbar.style.setProperty('--bd',(0.35+0.65*k).toFixed(2));
+          tbar.style.setProperty('--gl',(0.35+0.65*k).toFixed(2));
+          tbar.style.animationDuration=(1.6-0.85*k).toFixed(2)+'s';
+        }
+      }
+      var wr=$('vb-war');
+      if(wr){wr.classList.toggle('t-danger',danger);wr.classList.toggle('t-crit',crit);}
       if(left<=0){clearInterval(timer);submit(null,true);}
     },100);
   }
@@ -34408,6 +34845,7 @@ window.vocabClearedToday=vocabClearedToday;
 
   function finish(win){
     if(!B||B.over)return;
+    if(B.prac)return finishPrac(win);
     B.over=true;clearInterval(timer);clearInterval(bossTimer);
     var B2=B;B=null;
     var timeScore=Math.max(0,Math.min(100,Math.round((1-(B2.maxUsed?B2.used/B2.maxUsed:0))*100)));
@@ -34520,8 +34958,8 @@ window.vocabClearedToday=vocabClearedToday;
   if(window.__v158)return; window.__v158=1;
   function $(id){return document.getElementById(id);}
   function syncVer(){
-    try{document.title=document.title.replace(/1\.5\.7\.1/g,'1.5.8').replace(/优化换新/g,'单词时代');}catch(e){}
-    var tv=$('top-ver'); if(tv&&/1\.5\.7\.1/.test(tv.textContent))tv.textContent='1.5.8';
+    try{document.title=document.title.replace(/1\.5\.7\.1/g,'1.5.8.2').replace(/优化换新/g,'单词时代');}catch(e){}
+    var tv=$('top-ver'); if(tv&&/1\.5\.7\.1/.test(tv.textContent))tv.textContent='1.5.8.2';
   }
   var ANN_ID='ann-158';
   var POINTS=[
@@ -34558,7 +34996,7 @@ window.vocabClearedToday=vocabClearedToday;
           +'· 今天选中的背单词标签有几个，卡片顶部就有几个战场按钮（如「考研英二单词 · 当前list」「考研专业课单词 · 当前list」）。<br>'
           +'· 每个战场有自己的词库、四个题库的进度、历史成绩与已通过轮次——<b>互不影响</b>，可以分别录入、分别打。<br><br>'
           +'<b>二、一套题怎么出</b><br>'
-          +'· 一套 = 词库数量（8–16 题）；同一单词在一套里<b>最多出现两次</b>，且第一次与第二次必须一个是客观题（选择/判断/字母格）、一个是主观题（拼写/写释义），避免同一考点重复刷。<br>'
+          +'· 一套 = 词库数量 ×2 题（8–60 词 → 16–120 题）；同一单词在一套里<b>最多出现两次</b>，且第一次与第二次必须一个是客观题（选择/判断/字母格）、一个是主观题（拼写/写释义），避免同一考点重复刷。<br>'
           +'· 词不够时题目会变少，但伤害总量固定 21000（BOSS 20000 + 5% 容错），所以 8 个词也能打通，不会出现「打不动」。<br><br>'
           +'<b>三、识别单词（字母格）重做</b><br>'
           +'· 矩阵按词长自动选：1–3 个字母 <b>3×3</b>、4 个字母 <b>4×3</b>、5 个字母 <b>5×5</b>、更长按 <b>5×6 / 5×7…</b> 放宽列数（最长 9 个字母）；时长随格数等比放宽（3×3=14s、5×5=20s、5×9=28s）。<br>'
@@ -34610,6 +35048,88 @@ window.vocabClearedToday=vocabClearedToday;
     },300);
   })();
   window.__v158Boot=boot;
+})();
+</script>
+<style id="v250-words1581-css">
+/* 单词战区：导航置顶高亮 */
+.navdeck .nd-words .nd-btn{background:linear-gradient(135deg,rgba(124,196,255,.2),rgba(63,127,196,.12))!important;
+  border-color:rgba(124,196,255,.45)!important;color:#eaf4ff!important}
+.navdeck .nd-words .nd-btn i{color:#8fc6f8}
+</style>
+<script id="v250-words1581">
+/* ============================================================
+   v1.5.8.2
+   · 背单词：按标签名识别（新list 录入 / 当前list新轮次 对战），父标签为词库单位
+   · 练习战：不占任务标签，+10EP 基础 + ≤100 质量EP，直接计入总EP
+   · 随机周期任务：未完成 → 回收进「未生成」池，后续无视每日上限再生成
+   ============================================================ */
+(function(){
+  if(window.__v1581)return; window.__v1581=1;
+
+  /* ---------- 随机周期任务：未完成回收再生成 ---------- */
+  function rcGenCarry(todayS){
+    try{
+      var arr=Array.isArray(state.rcCarry)?state.rcCarry:[];
+      if(!arr.length){return false;}
+      var keep=[],made=0;
+      arr.forEach(function(c){
+        if(!c||!c.pending)return;
+        if(String(c.date||'')>=String(todayS)){keep.push(c);return;}
+        var ct=(state.cycleTasks||[]).filter(function(x){return x&&x.id===c.id;})[0];
+        if(!ct)return;                                  /* 配置已删：丢弃 */
+        var exists=(state.todayTasks||[]).some(function(t){return t&&t.fromCycle===c.id&&t.cycleDate===todayS;});
+        if(exists){keep.push(c);return;}                 /* 同一配置每天最多 1 条 */
+        state.todayTasks=state.todayTasks||[];
+        state.todayTasks.push({
+          id:'rc'+Date.now()+Math.floor(Math.random()*1000),
+          name:String(c.name||'随机任务')+' · 未完成任务再生成',
+          tagId:c.tagId||'',fromCycle:c.id,fromCarry:1,cycleDate:todayS,
+          baseEp:'',qualityEp:'',completed:false,carryDate:c.date
+        });
+        made++;
+      });
+      state.rcCarry=keep;
+      if(made){try{saveState();}catch(e){}}
+      return made>0;
+    }catch(e){return false;}
+  }
+  window.rcGenCarry=rcGenCarry;
+  window.__rcCarry={
+    list:function(){return (state.rcCarry||[]).slice();},
+    gen:function(d){return rcGenCarry(d||todayStr());},
+    clear:function(){state.rcCarry=[];saveState();}
+  };
+
+  /* ---------- v1.5.8.2 更新邮件 ---------- */
+  function ensureV1581Mail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v1581_update'])return;
+      state.mailGranted['v1581_update']=true;
+      if(state.mailbox.some(function(m){return m.id==='v1581_update';}))return;
+      state.mailbox.push({id:'v1581_update',title:'v1.5.8.2「单词时代」背单词系统全面升级',body:
+        '<b>一、标签驱动开锁</b><br>'
+        +'· 今日任务里出现<b>「新list」</b>标签 → 该父标签的<b>单词录入</b>开放；录入确认后自动生成 4 套题库。<br>'
+        +'· 出现<b>「当前list新轮次」</b>标签 → 若该父标签已有词库则<b>对战开放</b>；没有词库会提示先录入。<br>'
+        +'· 词库以<b>父标签</b>为单位（如「背单词·考研英二单词」「背单词·考研专业课单词」各自独立），互不串库。<br><br>'
+        +'<b>二、独立板块</b><br>背单词从每日登记中单开一列，导航置顶「⚔ 单词战区」，页面内包含：录入 / 四套题闯关 / 练习战。<br><br>'
+        +'<b>三、练习战</b><br>· 不点题库也能打，自定义<b>题目数量</b>与<b>题型权重</b>（英译汉/汉译英/拼写/释义拼写/写释义/判断/字母格）。<br>'
+        +'· 不占用任务标签、不写任务成绩。<br>'
+        +'· 每局固定 <b>+10 EP</b>，另按正确率给<b>不超过 100 的质量 EP</b>；这部分 EP <b>直接计入总 EP</b>，绕过结算程序。<br><br>'
+        +'<b>四、随机周期任务</b><br>当天安排到但未完成的随机任务，会在结算后回收进「未生成」池，后续优先再生成，<b>无视每日上限</b>，任务名会标注「未完成任务再生成」。<br><br>'
+        +'愿并肩之处，便有光。',items:{},claimed:false,read:false,createdAt:Date.now()});
+      saveState();
+    }catch(e){}
+  }
+  window.ensureV1581Mail=ensureV1581Mail;
+
+  function boot(){
+    try{ensureV1581Mail();}catch(e){}
+    setTimeout(function(){try{ensureV1581Mail();}catch(e){}} ,1200);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
 })();
 </script>
 </body>
