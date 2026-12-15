@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.2</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.3</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -2584,6 +2584,125 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
   </div>
 </div>
 <script>
+<script>
+/* ============================================================
+ * 热修复 v1.5.8.3 · 初始化时序兜底桩
+ * ------------------------------------------------------------
+ * 问题：主 script 块的初始化渲染（结算预览 updatePointsPreview、
+ * 成就解锁检查 isAchieveUnlocked 等）顺序执行时，页面后部的
+ * v236-ded-script（window.DED）与 v243-vocab-stat
+ * （vocabClearedCount/vocabClearedToday）尚未执行，
+ * 直接引用会抛 "Can't find variable: DED / vocabClearedCount"。
+ * 处理：此处先提供与正式版完全一致的实现供初始化阶段使用；
+ * 后续块加载后会自动覆盖为正式版。
+ * 注意：不得设置 window.__ded236 —— 正式 DED 块靠该守卫防重复，
+ * 若桩抢占守卫，正式版将永远加载不上。
+ * ============================================================ */
+window.DED=(function(){
+  function S(){try{return (typeof state!=='undefined')?state:(window.state||{});}catch(e){return {};}}
+  function inWin(t,a,b,now){var dt=(t&&t.doneAt)||0;return !!(a&&b&&dt>=a&&dt<=b);}
+  function mulOf(t,opt){
+    opt=opt||{};
+    var mods=opt.mods||{},evo=opt.evo||{},st=S(),now=Date.now();
+    var m=1,zero=false,capRate=null,lab=[],survive=false;
+    function add(id,label,k){if(!k||Math.abs(k-1)<1e-9)return;m*=k;lab.push({id:id,label:label,k:k});}
+    var br=1;try{br=brwAmp();}catch(e){}
+    var ps=1;try{ps=pasAmp();}catch(e){}
+    // ---- 乱斗 ----
+    if(mods.hasSteelClaw)add('brawl13','乱斗·钢铁利爪（罚率+20%）',1+0.2*br);
+    if(mods.hasMutate)add('brawl17','乱斗·基因突变（罚率-20%）',1-0.2*br);
+    if(mods.hasHarden)add('brawl16','乱斗·硬化（罚率-45%）',1-0.45*br);
+    if(mods.hasStealth&&inWin(t,(st.brawlSkills||{}).stealthPressAt,(st.brawlSkills||{}).stealthUntil,now))add('brawl24','乱斗·人类隐身（-60%）',0.4);
+    try{
+      var mk=((st.exState&&st.exState.marksPrev)||{})[t&&t.tagId];
+      if(opt.hasEx16&&mk&&mk.type==='down')add('ex16','专属·前几账（-10%）',0.9);
+    }catch(e){}
+    // ---- 潜能 ----
+    try{
+      if(opt.hasPotential3&&t.potentialMark3)add('pot3','潜能·背诵沉浸（-40%）',0.6);
+      if(opt.hasPotential9&&t.wanted)add('pot9','潜能·悬赏通缉（-15%）',0.85);
+    }catch(e){}
+    // ---- 功能属性 ----
+    if(t.pinned&&opt.hasPassive13)add('pas13','功能·置顶强化（罚率+20%）',1+0.2*ps);
+    // ---- 进化 ----
+    if(evo.on){
+      if(evo.taskpen||t.evoPenCut)add('evo.taskpen','进化·防御任务减免',1-Math.min(0.9,(evo.taskpen||0)+(t.evoPenCut||0)));
+      if(t.evoTradePen)add('evo.trade','进化·交易（-30%）',1-Math.min(0.9,t.evoTradePen));
+      if(evo.chances&&evo.chances.length){
+        evo.chances.forEach(function(cb){
+          if(!cb.pen)return;
+          if(opt.preview){m*=(1-cb.c*cb.v);lab.push({id:'evo.chance',label:'进化·概率减免(期望)',k:1-cb.c*cb.v});}
+          else if(Math.random()<cb.c){m*=(1-cb.v);lab.push({id:'evo.chance',label:'进化·概率减免',k:1-cb.v});}
+        });
+      }
+      if(evo.insure){
+        if(opt.preview){m*=0.7;lab.push({id:'evo.insure',label:'进化·保险(30%免扣·期望)',k:0.7});}
+        else if(Math.random()<0.3){zero=true;lab.push({id:'evo.insure',label:'进化·保险（触发）',k:0});}
+      }
+      if(evo.stealthActive)add('evo.stealth','进化·隐身（-60%）',0.4);
+      if(evo.boilActive)add('evo.boil','进化·沸血（-80%）',0.2);
+      if(evo.alert){try{
+        var ti=st.todayTasks.indexOf(t),nb=[st.todayTasks[ti-1],st.todayTasks[ti+1]];
+        for(var q=0;q<2;q++){var nx=nb[q];if(nx&&nx.completed){var ng=getTag(nx.tagId,nx);
+          if(ng&&((parseInt(nx.baseEp)||0)+(parseInt(nx.qualityEp)||0))<=ng.maxEp*0.6){add('evo.alert','进化·警觉（-7%）',0.93);break;}}}
+      }catch(e){}}
+      if(evo.survive&&opt.soleUnfinished){survive=true;add('evo.survive','进化·幸存者（-60%）',0.4);}
+      if(evo.over&&opt.maxEp>0&&opt.gross>0)capRate=opt.maxEp*0.25/opt.gross;
+    }
+    // ---- 缓刑顺延 ----
+    if(t.penBoost)add('defer','缓刑顺延（罚率×'+t.penBoost+'）',t.penBoost);
+    var mm=zero?0:m;
+    if(!isFinite(mm))mm=1;
+    if(capRate!=null&&!isFinite(capRate))capRate=null;
+    return {m:mm,zero:zero,capRate:capRate,labels:lab,survive:survive};
+  }
+  function baseOf(t,firstDone,mods){
+    try{
+      if(mods&&mods.hasClone&&firstDone){var ft=getTag(firstDone.tagId);return getTagRate(ft);}
+      var tg=getTag(t.tagId,t);return getTagRate(tg);
+    }catch(e){return 0.30;}
+  }
+  function gapOf(t,own){
+    try{
+      var tg=getTag(t.tagId,t);if(!tg)return 0;
+      return Math.max(0,(tg.maxEp||0)-(own||0));
+    }catch(e){return 0;}
+  }
+  function globalMul(){
+    var st=S(),m=1,lab=[];
+    try{if(typeof getPassPenReduce==='function'){var pr=getPassPenReduce();if(pr>0){m*=(1-pr);lab.push({id:'pass',label:'通行证·赛季减免',k:1-pr});}}}catch(e){}
+    try{if(typeof hasEx==='function'&&hasEx(21)&&((st.exState&&st.exState.demonUntil)||0)>Date.now()){m*=0.9;lab.push({id:'ex21',label:'专属·善恶之交（恶魔）',k:0.9});}}catch(e){}
+    return {m:m,labels:lab};
+  }
+  return {mulOf:mulOf,baseOf:baseOf,gapOf:gapOf,globalMul:globalMul};
+})();
+function vocabClearedCount(){
+  try{
+    var o=0,lists=(state&&state.vocab&&state.vocab.lists)||{};
+    Object.keys(lists).forEach(function(k){ if(lists[k]&&lists[k].cleared)o++; });
+    return o;
+  }catch(e){ return 0; }
+}
+window.vocabClearedCount=vocabClearedCount;
+function vocabClearedToday(){
+  try{
+    var t=todayStr(),n=0,pools=(state&&state.vb&&state.vb.pools)||{};
+    Object.keys(pools).forEach(function(k){
+      var c=pools[k]&&pools[k].campaign;
+      if(!c||!c.passed)return;
+      if(c.passedKey===t)return n++;
+      if(c.passedAt){
+        var d=new Date(c.passedAt);
+        var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(key===t)return n++;
+      }
+    });
+    return n;
+  }catch(e){ return 0; }
+}
+window.vocabClearedToday=vocabClearedToday;
+/* ================= 热修复兜底桩 END ================= */
+
 window.addEventListener('unhandledrejection',function(e){
  try{
   var box=document.getElementById('notif-container');if(!box)return;
@@ -4363,7 +4482,7 @@ function rcResetWeek(){
         if(d===null||d<wkMs||d>=wkEnd)continue;
         arr.splice(i,1);removed++;
       }
-      /* v1.5.8.2：每次都完全重置——清空本周生成计数后重排今天的完整配额 */
+      /* v1.5.8.3：每次都完全重置——清空本周生成计数后重排今天的完整配额 */
       (state.cycleTasks||[]).forEach(function(ct){
         if(!ct||ct.kind!=='random')return;
         ct.genLog={};
@@ -4526,7 +4645,7 @@ function renderRandomCycleList(){
   }
   var list=(state.cycleTasks||[]).map(function(ct,i){return {ct:ct,i:i};}).filter(function(o){return o.ct.kind==='random';});
   if(!list.length){box.innerHTML='<div style="text-align:center;color:#7d92ad;padding:16px;">暂无随机周期任务</div>';return;}
-  /* v1.5.8.2：每周最少合计 > 全局单日上限周合计 时提醒 */
+  /* v1.5.8.3：每周最少合计 > 全局单日上限周合计 时提醒 */
   var sumMin=0,dowW=0;
   list.forEach(function(o){sumMin+=Math.max(0,parseInt(o.ct.minPerWeek,10)||0);});
   (cfg.caps||[]).forEach(function(v){dowW+=v;});
@@ -6866,7 +6985,7 @@ const detailAmount=v=>v>0?'+'+v:String(v);
     try{if(window.__v2Dbg&&typeof window.__v2Dbg.v2Backfill1119==='function')window.__v2Dbg.v2Backfill1119();}catch(e){}
     try{if(window.__v2Dbg&&typeof window.__v2Dbg.v2autoPlace==='function')window.__v2Dbg.v2autoPlace();}catch(e){}
     state.todayTasks.forEach(t=>{if(t.fromLong&&!t.completed){const lt=state.longTasks.find(x=>x.id===t.fromLong);if(lt)lt.migrated=false;}});
-    /* v1.5.8.2：未完成的随机周期任务 → 放回「未生成」池，后续可无视每日上限再生成 */
+    /* v1.5.8.3：未完成的随机周期任务 → 放回「未生成」池，后续可无视每日上限再生成 */
     try{
       state.rcCarry=Array.isArray(state.rcCarry)?state.rcCarry:[];
       state.todayTasks.forEach(function(t){
@@ -10446,7 +10565,7 @@ checkCycleMigration=function(){
   const today=todayStr();
   const todayTs=parseDateOnly(today);
   const before=state.todayTasks.length;
-  /* v1.5.8.2：副本只活在生成当天；已完成未结算的保留（EP 未入账） */
+  /* v1.5.8.3：副本只活在生成当天；已完成未结算的保留（EP 未入账） */
   state.todayTasks=state.todayTasks.filter(function(x){
     if(!x.fromCycle)return true;
     if(x.completed)return true;
@@ -32900,7 +33019,7 @@ window.vocabClearedToday=vocabClearedToday;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.2';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.3';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -33115,7 +33234,7 @@ window.vocabClearedToday=vocabClearedToday;
 #vb-draw .vbd-btn:hover{filter:brightness(1.07)}
 #vb-draw .vbd-btn.ghost{background:rgba(124,196,255,.06);color:#a9c1da;border-color:rgba(140,180,240,.24);letter-spacing:0}
 @media (max-width:560px){#vb-draw .vbd-row{grid-template-columns:repeat(2,1fr)}#vb-war .vbw-bx{width:38px;height:44px;font-size:18px;line-height:44px}}
-/* v1.5.8.2：三页签 + 练习滑块 + 题目倒计时条 */
+/* v1.5.8.3：三页签 + 练习滑块 + 题目倒计时条 */
 #vb-card .vb-tabs{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
 #vb-card .vb-tab{flex:1 1 130px;min-width:110px;padding:11px 12px 9px;border-radius:12px;cursor:pointer;text-align:center;
   border:1px solid rgba(140,180,240,.2);background:rgba(124,196,255,.045);color:#a9c1da;
@@ -33170,7 +33289,7 @@ window.vocabClearedToday=vocabClearedToday;
   box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 52px -6px rgba(255,59,48,.75),inset 0 0 40px rgba(255,59,48,.10)}
 @keyframes vbwCritShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,-1px)}}
 
-/* v1.5.8.2 练习战 */
+/* v1.5.8.3 练习战 */
 #vb-card .vb-prac{margin-top:12px;padding:12px 14px;border:1px solid rgba(124,196,255,.24);border-radius:14px;
   background:linear-gradient(165deg,rgba(20,33,52,.86),rgba(10,17,28,.96))}
 #vb-card .vb-prac-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -33186,6 +33305,22 @@ window.vocabClearedToday=vocabClearedToday;
 #vb-card .vb-prac-log{margin-top:8px;font-size:11px;color:#7d92ad;line-height:1.7}
 #vb-card .vb-prac-log b{color:#7ee2a0}
 @media (max-width:560px){#vb-card .vb-prac-row input{width:48px}}
+
+.vb-uncls{margin:0 0 12px;border:1px solid rgba(124,196,255,.4);border-radius:12px;padding:12px;background:rgba(124,196,255,.06)}
+.vb-uncls-h{font-size:13px;font-weight:800;color:#7cc4ff;margin-bottom:8px}
+.vb-uncls-item{border:1px dashed rgba(140,180,240,.3);border-radius:10px;padding:10px;margin-bottom:8px;background:rgba(11,20,34,.5)}
+.vb-uncls-t{font-size:12px;color:#c3d6ee;margin-bottom:6px}
+.vb-uncls-t b{color:#7cc4ff;font-family:var(--mono)}
+.vb-uncls-d{margin:6px 0}
+.vb-uncls-d summary{cursor:pointer;font-size:11px;color:#8ea8c8;list-style:none}
+.vb-uncls-d summary::-webkit-details-marker{display:none}
+.vb-uncls-ws{max-height:180px;overflow-y:auto;margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.vb-uw{display:flex;gap:8px;font-size:11px;padding:3px 6px;border-radius:6px;background:rgba(12,22,38,.6);border:1px solid rgba(140,180,240,.12)}
+.vb-uw b{color:#e9f5ff;font-family:var(--mono);flex:0 0 auto;min-width:90px}
+.vb-uw span{color:#93b0d4;overflow-wrap:anywhere}
+.vb-uncls-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.vb-uncls-row select{flex:1}
+.vb-uncls-row .vb-btn{flex:0 0 auto}
 </style>
 <script id="v244-vbattle">
 /* ============================================================
@@ -33200,7 +33335,7 @@ window.vocabClearedToday=vocabClearedToday;
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   /* 每个小标签一个独立战场：state.vb.pools[tagKey]={words,records,campaign} */
-  /* v1.5.8.2：按标签名识别（新list / 当前list新轮次），并以「父标签」为词库单位防串库 */
+  /* v1.5.8.3：按标签名识别（新list / 当前list新轮次），并以「父标签」为词库单位防串库 */
   function famKey(path){
     var p=(path||[]).slice(0,Math.max(1,(path||[]).length-1));
     return 'fam:'+p.join('/');
@@ -33241,7 +33376,75 @@ window.vocabClearedToday=vocabClearedToday;
     if(lt.length)return lt[0].key;
     return (st&&st.sel)||'general';
   }
-  function V(tag){
+  /* ---------- 未分类词库：识别 / 可视化 / 归属设置（v1.5.8.3+） ---------- */
+function vocabParents(){
+  var out=[],seen={};
+  try{
+    TASK_TAGS.forEach(function(t){
+      var p=t.path||[];
+      if(p[0]!=='背单词'||p.length!==2)return;
+      if(seen[p[1]])return; seen[p[1]]=1;
+      out.push({id:t.id,nm:p[1]});
+    });
+  }catch(e){}
+  return out;
+}
+function unclassifiedPools(){
+  var out=[];
+  try{
+    var pools=(state.vb&&state.vb.pools)||{};
+    Object.keys(pools).forEach(function(k){
+      if(k.indexOf('fam:')===0)return;
+      var w=(pools[k]&&pools[k].words)||[];
+      if(w.length)out.push({key:k,n:w.length});
+    });
+  }catch(e){}
+  return out;
+}
+function assignPool(key,tagId){
+  try{
+    var pools=(state.vb=state.vb||{}).pools=(state.vb.pools||{});
+    var src=pools[key]; if(!src)return 0;
+    var t=getTag(tagId); if(!t)return 0;
+    var fk=famKey(t.path); if(!fk||fk===key)return 0;
+    var dst=pools[fk]=pools[fk]||{words:[],records:[],updatedAt:0};
+    dst.words=dst.words||[]; dst.records=dst.records||[];
+    var seen={},n=0;
+    dst.words.forEach(function(x){try{seen[normW(x.w)]=1;}catch(e){}});
+    (src.words||[]).forEach(function(x){
+      var k2=''; try{k2=normW(x&&x.w);}catch(e){}
+      if(!k2||seen[k2])return; seen[k2]=1;
+      dst.words.push({w:x.w,m:x.m||'',ms:(x.ms||[]).slice(),addedAt:x.addedAt||Date.now()}); n++;
+    });
+    (src.records||[]).forEach(function(r){dst.records.push(r);});
+    dst.updatedAt=Date.now();
+    delete pools[key];
+    save();
+    if(typeof toast==='function')toast('已归入「'+((t.path||[]).slice(-1)[0]||'')+'」：新合并 '+n+' 个词');
+    render();
+    return n;
+  }catch(e){return 0;}
+}
+function unclsHtml(unc){
+  try{
+    var ps=vocabParents(); if(!ps.length)return '';
+    var opts=ps.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nm)+'</option>';}).join('');
+    return '<div class="vb-uncls"><div class="vb-uncls-h">📦 检测到未分类词库</div>'
+      +unc.map(function(u){
+        var sid='vb-uncls-sel-'+u.key.replace(/[^A-Za-z0-9_]/g,'');
+        var pool=((state.vb||{}).pools||{})[u.key]||{};
+        var rows=(pool.words||[]).map(function(x){
+          return '<div class="vb-uw"><b>'+esc(x.w)+'</b><span>'+esc(x.m||'')+'</span></div>';
+        }).join('');
+        return '<div class="vb-uncls-item"><div class="vb-uncls-t">「'+esc(u.key)+'」 <b>'+u.n+'</b> 词 · 未绑定标签</div>'
+          +'<details class="vb-uncls-d"><summary>👁 可视化全部 '+u.n+' 个词（词 + 释义）</summary><div class="vb-uncls-ws">'+rows+'</div></details>'
+          +'<div class="vb-uncls-row"><select class="vb-in" id="'+sid+'">'+opts+'</select>'
+          +'<button class="vb-btn war" onclick="__vb.assignPool(\''+u.key+'\',document.getElementById(\''+sid+'\').value)">📥 归入所选标签</button></div></div>';
+      }).join('')+'</div>';
+  }catch(e){return '';}
+}
+/* ---------- 未分类词库 END ---------- */
+function V(tag){
     try{
       state.vb=state.vb||{};
       var s=state.vb;
@@ -33252,7 +33455,7 @@ window.vocabClearedToday=vocabClearedToday;
           s.pools[k0]={words:s.words,records:s.records||[],campaign:s.campaign,updatedAt:s.updatedAt||0};
         }
       }
-      /* v1.5.8.2 迁移：旧键（wd_ky 等）→ 父标签键 fam:…，避免换键后词库「消失」 */
+      /* v1.5.8.3 迁移：旧键（wd_ky 等）→ 父标签键 fam:…，避免换键后词库「消失」 */
       try{
         var legacy=Object.keys(s.pools).filter(function(k){return k&&k.indexOf('fam:')!==0&&k!=='general';});
         if(legacy.length){
@@ -33461,7 +33664,7 @@ window.vocabClearedToday=vocabClearedToday;
       if(t==='grid'&&!(L>=1&&L<=9))t='meaning';
       qs.push({i:wi,t:t}); cnt[wi]=1; kind[wi]=catOf(t);
     }
-    var target=2*N;   /* v1.5.8.2：题目数量随词库扩展，每个词一客观+一主观 = 2N 题 */
+    var target=2*N;   /* v1.5.8.3：题目数量随词库扩展，每个词一客观+一主观 = 2N 题 */
     var guard=0;
     while(qs.length<target&&guard++<300){
       shuffleWith(order,R);
@@ -33550,7 +33753,11 @@ window.vocabClearedToday=vocabClearedToday;
       }else if(g==='battle'){
         html+='<div class="vb-hint">今日任务里没有「背单词 · 新list」标签，录入未开放：<br>请在今日任务中添加该标签后回来录入。</div>';
       }else{
-        if(g==='needIntake')html+='<div class="vb-hint" style="color:#ffd60a">「'+esc(ct.replace('fam:','').split('/').slice(-1)[0])+'」还没有词库：先在下面录入单词，确认后自动生成四套题库并开放对战。</div>';
+        if(g==='needIntake'){
+            html+='<div class="vb-hint" style="color:#ffd60a">「'+esc(ct.replace('fam:','').split('/').slice(-1)[0])+'」还没有词库：先在下面录入单词，确认后自动生成四套题库并开放对战。</div>';
+            var _unc=unclassifiedPools();
+            if(_unc.length)html+=unclsHtml(_unc);
+          }
         html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；一个单词有多个义项时用 <b>；、，/ 或空格</b> 分开（如 <b>lake 湖泊 湖水 湖畔</b>），作答写满 <b>50% 义项</b>即算对；建议 <b>8–60 个</b>（题目数 = 词库数量 ×2）。</div>'
           +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
           +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
@@ -33631,7 +33838,7 @@ window.vocabClearedToday=vocabClearedToday;
     return '<button class="vb-tab'+(cur===k?' on':'')+(allowed?'':' lock')+'" onclick="__vb.tab(\''+k+'\')">'+title+'<em>'+sub+'</em></button>';
   }
 
-  /* ---------- v1.5.8.2 练习战 ---------- */
+  /* ---------- v1.5.8.3 练习战 ---------- */
   function pracDefaults(){return {n:12,w:{en2cn:2,cn2en:2,spell:2,cnSpell:2,meaning:2,judge:1,grid:1}};}
   function pracCfg(){
     try{
@@ -33700,7 +33907,7 @@ window.vocabClearedToday=vocabClearedToday;
     var ratio=answered?B2.correct/answered:0;
     var quality=Math.round(100*ratio);
     var rawEp=10+quality;
-    /* v1.5.8.2：练习不限次数，但每天最多获得 200 EP（按实际入账记录） */
+    /* v1.5.8.3：练习不限次数，但每天最多获得 200 EP（按实际入账记录） */
     var dkey='';try{dkey=todayStr();}catch(e){dkey=new Date().toDateString();}
     var pd=(state.practiceDay&&state.practiceDay.date===dkey)?state.practiceDay:{date:dkey,ep:0};
     var leftEp=Math.max(0,200-(pd.ep||0));
@@ -33830,7 +34037,7 @@ window.vocabClearedToday=vocabClearedToday;
 
   /* ---------- 对外 ---------- */
   window.__vb={
-    mount:mount,render:render,gate:gate,parse:parseIntake,
+    mount:mount,render:render,gate:gate,parse:parseIntake,assignPool:assignPool,
     parsePaste:function(){
       var t=$('vb-paste');if(!t)return;
       var a=addWords(parseIntake(t.value));
@@ -34958,8 +35165,8 @@ window.vocabClearedToday=vocabClearedToday;
   if(window.__v158)return; window.__v158=1;
   function $(id){return document.getElementById(id);}
   function syncVer(){
-    try{document.title=document.title.replace(/1\.5\.7\.1/g,'1.5.8.2').replace(/优化换新/g,'单词时代');}catch(e){}
-    var tv=$('top-ver'); if(tv&&/1\.5\.7\.1/.test(tv.textContent))tv.textContent='1.5.8.2';
+    try{document.title=document.title.replace(/1\.5\.7\.1/g,'1.5.8.3').replace(/优化换新/g,'单词时代');}catch(e){}
+    var tv=$('top-ver'); if(tv&&/1\.5\.7\.1/.test(tv.textContent))tv.textContent='1.5.8.3';
   }
   var ANN_ID='ann-158';
   var POINTS=[
@@ -35058,7 +35265,7 @@ window.vocabClearedToday=vocabClearedToday;
 </style>
 <script id="v250-words1581">
 /* ============================================================
-   v1.5.8.2
+   v1.5.8.3
    · 背单词：按标签名识别（新list 录入 / 当前list新轮次 对战），父标签为词库单位
    · 练习战：不占任务标签，+10EP 基础 + ≤100 质量EP，直接计入总EP
    · 随机周期任务：未完成 → 回收进「未生成」池，后续无视每日上限再生成
@@ -35100,7 +35307,7 @@ window.vocabClearedToday=vocabClearedToday;
     clear:function(){state.rcCarry=[];saveState();}
   };
 
-  /* ---------- v1.5.8.2 更新邮件 ---------- */
+  /* ---------- v1.5.8.3 更新邮件 ---------- */
   function ensureV1581Mail(){
     try{
       state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
@@ -35108,7 +35315,7 @@ window.vocabClearedToday=vocabClearedToday;
       if(state.mailGranted['v1581_update'])return;
       state.mailGranted['v1581_update']=true;
       if(state.mailbox.some(function(m){return m.id==='v1581_update';}))return;
-      state.mailbox.push({id:'v1581_update',title:'v1.5.8.2「单词时代」背单词系统全面升级',body:
+      state.mailbox.push({id:'v1581_update',title:'v1.5.8.3「单词时代」背单词系统全面升级',body:
         '<b>一、标签驱动开锁</b><br>'
         +'· 今日任务里出现<b>「新list」</b>标签 → 该父标签的<b>单词录入</b>开放；录入确认后自动生成 4 套题库。<br>'
         +'· 出现<b>「当前list新轮次」</b>标签 → 若该父标签已有词库则<b>对战开放</b>；没有词库会提示先录入。<br>'
