@@ -1,4 +1,4 @@
-<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.8.3 单词时代 · 文件必须完整下载，见页脚徽标 -->
+<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.8.4 单词时代 · 文件必须完整下载，见页脚徽标 -->
 <!DOCTYPE html>
 <!-- build 20261112-0112 -->
 <!-- v1.5.8 单词时代 -->
@@ -6,7 +6,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考研成长系统 v1.5.8.3「单词时代」</title>
+<title>考研成长系统 v1.5.8.4「单词时代」</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.3</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.4</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -4041,7 +4041,7 @@ function checkCycleMigration(){
     const cd=Math.max(1,parseInt(ct.cycleDays,10)||1);
     if(todayTs-startTs<0)return;
     let anchorTs=parseDateOnly(ct.lastPush||ct.lastDone||'');
-    if(anchorTs===null)anchorTs=startTs-cd*86400000;
+    if(anchorTs===null||anchorTs>todayTs)anchorTs=startTs-cd*86400000;
     if(todayTs<anchorTs+cd*86400000)return;
     ct.lastPush=todayS;
     (function(){
@@ -10492,7 +10492,7 @@ checkCycleMigration=function(){
     if(todayTs-startTs<0)return;
     /* v1.5.8.2：以「上次生成 / 上次完成」为锚点，到期即生成；错过不永久跳过 */
     let anchorTs=parseDateOnly(ct.lastPush||ct.lastDone||'');
-    if(anchorTs===null)anchorTs=startTs-cd*86400000;
+    if(anchorTs===null||anchorTs>todayTs)anchorTs=startTs-cd*86400000;
     if(todayTs<anchorTs+cd*86400000)return;
     const copy={name:ct.name,baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ct.id,cycleDate:today,pushDate:today};
     const entitled=getLuckyCount(state.todayTasks.length+1);
@@ -16303,7 +16303,7 @@ try{T();}catch(e){}
 (function(){
 'use strict';
 
-try{document.title='考研成长系统 v1.5.8.3「单词时代」';}catch(e){}
+try{document.title='考研成长系统 v1.5.8.4「单词时代」';}catch(e){}
 try{Array.prototype.forEach.call(document.querySelectorAll('span'),function(s){if((s.textContent||'').indexOf('UI-v2.4')>-1)s.textContent='1.5.4';});}catch(e){}
 
 /* ---------- ② 公告栏 ---------- */
@@ -24603,7 +24603,7 @@ body>div:has(#gain-ok){background:rgba(9,16,29,.72)!important;backdrop-filter:bl
   /* ---------- ① 冬季视觉 ---------- */
   function applyWinter(){
     try{
-      document.title='考研成长系统 v1.5.8.3「单词时代」';
+      document.title='考研成长系统 v1.5.8.4「单词时代」';
       /* v2.0：赛季标识统一为 s2（'winter' 保留为别名，老样式若写 [data-season=winter] 仍生效） */
       document.documentElement.setAttribute('data-season','s2');
       document.documentElement.setAttribute('data-season-alias','winter');
@@ -32551,7 +32551,7 @@ html[data-season="s2"]{
   }catch(e){return false;} }
   function render(){ try{ if(typeof renderCycleTasks==='function') renderCycleTasks(); }catch(e){ window.__cycErr=String(e).slice(0,300); } }
   var _sw=window.switchPage;
-  window.switchPage=function(n){ var r=_sw.apply(this,arguments); try{ if(n==='cycle'){ setTimeout(render,0); setTimeout(render,120); } if(n==='daily'){ try{ genAllRandom(todayStr()); }catch(e){} setTimeout(function(){ try{ genAllRandom(todayStr()); }catch(e){} },0); } }catch(e){} return r; };
+  window.switchPage=function(n){ var r=_sw.apply(this,arguments); try{ if(n==='cycle'){ setTimeout(render,0); setTimeout(render,120); } if(n==='daily'){ try{ genAllRandom(todayStr()); }catch(e){} try{ if(typeof checkCycleMigration==='function')checkCycleMigration(); }catch(e){} setTimeout(function(){ try{ genAllRandom(todayStr()); }catch(e){} try{ if(typeof checkCycleMigration==='function')checkCycleMigration(); }catch(e){} },0); } }catch(e){} return r; };
   /* 每天首屏/回页也补一次生成，避免不看周期页就永远不生成 */
   setTimeout(function(){ try{ genAllRandom(todayStr()); }catch(e){} },1500);
   setInterval(function(){ try{ if(document.hidden)return; genAllRandom(todayStr()); }catch(e){} },20000);
@@ -32919,7 +32919,7 @@ window.vocabClearedToday=vocabClearedToday;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.3';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.4';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -33642,7 +33642,8 @@ window.vocabClearedToday=vocabClearedToday;
       if(n){
         html+='<div class="vb-stat"><div>词库<b style="color:'+(okRange?'#cfe3f8':(n>HARD_MAX?'#ff8a80':'#ffd60a'))+'">'+n+' / 8–60'+(n>MAX_WORDS?'（含复习）':'')+'</b></div>'
           +'<div>历史对战<b>'+(v.records||[]).length+'</b></div>'
-          +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>';
+          +'<div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>'
+          +'<div class="vb-row" style="margin-top:8px"><button class="vb-btn" onclick="__vbHist.open()">📜 对战历史记录（'+(v.records||[]).length+'）</button></div>';
       }
     }
 
@@ -33652,6 +33653,7 @@ window.vocabClearedToday=vocabClearedToday;
 
     if(tab==='intake'&&n){
       html+='<div class="vb-stat"><div>词库<b style="color:#cfe3f8">'+n+' 词</b></div><div>历史对战<b>'+(v.records||[]).length+'</b></div><div>最佳<b>'+(n?bestText(v):'—')+'</b></div></div>'
+        +'<div class="vb-row" style="margin-top:8px"><button class="vb-btn" onclick="__vbHist.open()">📜 对战 / 练习历史记录</button></div>'
         +'<div class="vb-list">'+v.words.slice(0,300).map(function(it,i){
           return '<div class="vb-item"><b>'+esc(it.w)+'</b><span>'+esc(it.m)+'</span><i onclick="__vb.del('+i+')" title="删除">✕</i></div>';
         }).join('')+'</div>';
@@ -33691,7 +33693,7 @@ window.vocabClearedToday=vocabClearedToday;
       var c=state.vb.prac;
       if(!c||typeof c!=='object')c=state.vb.prac=pracDefaults();
       var d=pracDefaults();
-      c.n=Math.max(4,Math.min(40,parseInt(c.n,10)||12));
+      c.n=Math.max(4,Math.min(200,parseInt(c.n,10)||12));
       c.w=c.w&&typeof c.w==='object'?c.w:{};
       TYPES.forEach(function(t){var v=parseInt(c.w[t],10);c.w[t]=(isFinite(v)&&v>=0)?Math.min(9,v):(d.w[t]||0);});
       return c;
@@ -33707,7 +33709,7 @@ window.vocabClearedToday=vocabClearedToday;
     return out.slice(0,40);
   }
   function buildPracticePlan(words,cfg){
-    var n=Math.max(4,Math.min(40,cfg.n|0));
+    var n=Math.max(4,Math.min(200,cfg.n|0));
     var list=TYPES.filter(function(t){return (cfg.w[t]||0)>0;});
     if(!list.length)list=['en2cn'];
     var tw=0;list.forEach(function(t){tw+=(cfg.w[t]||0);});
@@ -33762,7 +33764,7 @@ window.vocabClearedToday=vocabClearedToday;
     try{
       state.totalEP=(state.totalEP||0)+ep;
       state.practice=Array.isArray(state.practice)?state.practice:[];
-      state.practice.unshift({ts:Date.now(),n:B2.setTotal,answered:answered,correct:B2.correct,wrong:B2.wrong,ratio:Math.round(ratio*100),ep:ep,rawEp:rawEp,capped:ep<rawEp});
+      state.practice.unshift({ts:Date.now(),n:B2.setTotal,answered:answered,correct:B2.correct,wrong:B2.wrong,ratio:Math.round(ratio*100),ep:ep,rawEp:rawEp,capped:ep<rawEp,log:(B2.log||[]).slice()});
       state.practice=state.practice.slice(0,30);
       save();
       if(typeof updateTopBar==='function')updateTopBar();
@@ -33851,12 +33853,13 @@ window.vocabClearedToday=vocabClearedToday;
     }catch(e){}
     return '<div class="vb-prac"><div class="vb-prac-h"><b>🎯 练习战 · PRACTICE</b>'
       +'<span>不占任务标签 · 每局 +10 EP，另按正确率给 ≤100 质量 EP（直接计入总 EP）</span></div>'
-      +'<div class="vb-prac-row"><label><i>总题数</i><input type="number" min="4" max="40" id="prac-n" value="'+c.n+'"></label>'
+      +'<div class="vb-prac-row"><label><i>总题数</i><input type="number" min="4" max="200" id="prac-n" value="'+c.n+'"></label>'
       +'<button class="vb-btn war" onclick="__vb.pracStart()">开始练习战</button>'
       +'<button class="vb-btn" onclick="__vb.pracSame()" title="按当前实战题库的题型占比与题数填充练习配置">套用当前题库配置</button>'
       +'<span class="vb-hint" style="margin:0">可用词库 '+n+' 词 · 拖动滑块调整题型占比</span></div>'
       +'<div class="vb-prac-day">今日练习 EP：<b>'+(pracDayEp())+' / 200</b>（不限次数，每日上限 200）</div>'
-      +'<div class="vb-sl-wrap">'+rows+'</div>'+log+'</div>';
+      +'<div class="vb-sl-wrap">'+rows+'</div>'+log+'</div>'
+      +'<div class="vb-row" style="margin-top:8px"><button class="vb-btn" onclick="__vbHist.open()">📜 对战 / 练习历史记录</button></div>';
   }
   function pracSet(t,v){
     try{
@@ -33888,7 +33891,7 @@ window.vocabClearedToday=vocabClearedToday;
       plan.forEach(function(p){cnt[p.t]=(cnt[p.t]||0)+1;});
       TYPES.forEach(function(t){if((cnt[t]||0)>maxC)maxC=cnt[t]||0;});
       var cfg=pracCfg();
-      cfg.n=Math.max(4,Math.min(40,plan.length));
+      cfg.n=Math.max(4,Math.min(200,plan.length));
       TYPES.forEach(function(t){var k=cnt[t]||0;cfg.w[t]=k?Math.max(1,Math.min(9,Math.round(k/maxC*9))):0;});
       save();
       render();
@@ -33898,7 +33901,7 @@ window.vocabClearedToday=vocabClearedToday;
   function pracStartFromUI(){
     try{
       var nEl=$('prac-n'),c=pracCfg();
-      if(nEl)c.n=Math.max(4,Math.min(40,parseInt(nEl.value,10)||c.n));
+      if(nEl)c.n=Math.max(4,Math.min(200,parseInt(nEl.value,10)||c.n));
       document.querySelectorAll('#vb-card input[data-pt]').forEach(function(inp){
         var t=inp.getAttribute('data-pt');c.w[t]=Math.max(0,Math.min(9,parseInt(inp.value,10)||0));
       });
@@ -34171,7 +34174,49 @@ window.vocabClearedToday=vocabClearedToday;
     ['真相','事实','实情'],['观点','看法','见解','主张'],['目的','目标','意图','宗旨'],['方法','方式','手段','途径'],
     ['结果','后果','成果','结局'],['原因','缘由','由头'],['能力','本领','才能','技能'],['特点','特征','特色','特性'],
     ['基础','根基','基座','底子'],['结构','构造','架构','布局'],['过程','进程','历程'],['时间','时期','时段'],
-    ['共同','一起','一同','联合'],['单独','独自','单个','孤立'],['全面','全面','综合','总体'],['具体','详细','确凿']
+    ['共同','一起','一同','联合'],['单独','独自','单个','孤立'],['全面','全面','综合','总体'],['具体','详细','确凿'],
+    ['重视','看重','注重','珍视','器重'],['忽略','忽视','轻视','无视','漠视'],['引起','激起','触发','唤起','引发'],
+    ['支持','支援','拥护','赞成','声援'],['反对','抵制','抗议','否决'],['限制','约束','制约','束缚'],
+    ['扩大','扩张','扩展','膨胀'],['缩小','收缩','压缩','缩减'],['增加','增多','增长','攀升','上升'],
+    ['稳定','平稳','安定','稳固'],['波动','起伏','变化','震荡'],['阻止','制止','妨碍','阻碍','阻挡'],
+    ['鼓励','激励','鼓舞','鞭策'],['批评','指责','谴责','抨击'],['赞扬','表扬','称赞','夸奖'],
+    ['怀疑','猜疑','质疑','疑虑'],['相信','信任','信赖','确信'],['希望','期望','期盼','愿望'],
+    ['担心','忧虑','担忧','焦虑'],['害怕','恐惧','畏惧','胆怯'],['惊讶','惊奇','吃惊','惊愕'],
+    ['恼怒','愤怒','气愤','生气'],['高兴','愉快','开心','欣喜'],['悲伤','难过','忧伤','悲哀'],
+    ['疲惫','疲劳','疲倦','劳累'],['困惑','迷惑','茫然','不知所措'],['明确','清晰','明白','清楚'],
+    ['含糊','模糊','暧昧','不明'],['合理','合情','恰当','妥当'],['荒谬','荒唐','离谱','可笑'],
+    ['揭示','显露','暴露','揭露'],['隐藏','掩饰','隐瞒','遮盖'],['描述','描写','描绘','记述'],
+    ['证明','论证','验证','佐证'],['反驳','驳斥','驳倒','推翻'],['预测','预言','推测','预计'],
+    ['假设','假定','设想','假如'],['结论','结果','定论','论断'],['分析','剖析','解析','分解'],
+    ['比较','对比','对照','比拟'],['区别','差异','差别','区分'],['相似','相像','类似','近似'],
+    ['恰当','适当','得体','合适'],['明显','突出','显著','醒目'],['微弱','细小','轻微','薄弱'],
+    ['强烈','激烈','猛烈','剧烈'],['温和','温柔','和缓','柔和'],['严厉','严格','苛刻','严峻'],
+    ['宽容','包容','宽恕','谅解'],['残酷','残忍','冷酷','无情'],['幸运','侥幸','走运','吉利'],
+    ['不幸','倒霉','悲惨','厄运'],['成功','胜利','成就','功成'],['失败','挫败','失利','败北'],
+    ['努力','勤奋','刻苦','用功'],['懒惰','懒散','怠惰','懈怠'],['谨慎','小心','慎重','检点'],
+    ['勇敢','英勇','果敢','无畏'],['胆怯','怯懦','懦弱','怕事'],['诚实','老实','诚恳','真挚'],
+    ['虚伪','虚假','伪善','做作'],['简单','简明','简练','扼要'],['繁杂','繁琐','复杂','冗长'],
+    ['丰富','充沛','充实','丰盛'],['贫乏','穷乏','匮乏','贫瘠'],['干净','洁净','整洁','清洁'],
+    ['肮脏','污秽','龌龊','杂乱'],['安静','宁静','静谧','幽静'],['喧闹','嘈杂','喧哗','吵闹'],
+    ['明亮','光亮','明朗','敞亮'],['昏暗','阴暗','黯淡','晦暗'],['温暖','暖和','温热','和暖'],
+    ['寒冷','严寒','冰冷','酷寒'],['干燥','干旱','干枯','干燥'],['潮湿','湿润','潮气','多湿'],
+    ['迅速','快速','敏捷','飞快'],['缓慢','迟缓','缓慢','徐徐'],['突然','忽然','猛然','骤然'],
+    ['逐渐','渐渐','逐步','慢慢'],['时常','常常','经常','往往'],['偶尔','间或','有时','偶然'],
+    ['同时','同期','一并','一同'],['先后','先后','依次','陆续'],['终于','最终','到底','总算'],
+    ['仍未','尚未','还未','依然未'],['已经','已然','曾经','业已'],['正在','正','当前','眼下'],
+    ['大约','大概','左右','大致'],['几乎','近乎','差点','差不多'],['完全','彻底','全然','完全'],
+    ['部分','局部','片段','片面'],['全部','全体','所有','整个'],['其中','之内','当中','内中'],
+    ['例如','比如','譬如','诸如'],['此外','另外','除此','再者'],['因此','因而','所以','从而'],
+    ['尽管','虽然','虽说','纵然'],['即使','即便','就算','纵使'],['除非','若非','如果不'],
+    ['只要','只需','但凡'],['无论','不管','不论','任凭'],['甚至','乃至于','以至于','甚至'],
+    ['关于','对于','至于','针对'],['按照','根据','依据','依照'],['通过','凭借','借由','经'],
+    ['为了','为着','旨在','以求'],['以免','免得','省得','以防'],['以便','好让','使得','以便'],
+    ['往往','经常','通常','时常'],['一般','通常','平常','寻常'],['普遍','广泛','普及','遍布'],
+    ['特殊','特别','独特','与众不同'],['普通','一般','通俗','平凡'],['新颖','崭新','新奇','别致'],
+    ['陈旧','陈旧','古旧','过时'],['现代','当代','现今','当前'],['古老','悠久','古旧','远古'],
+    ['以前','过去','先前','从前'],['以后','将来','未来','随后'],['现在','目前','当下','此刻'],
+    ['永远','永久','从来','恒久'],['暂时','临时','一时','权且'],['立即','即刻','马上','随即'],
+    ['终于','总算','到底','终归'],['曾经','曾','从前','往昔'],['即将','正要','将要','快要']
   ];
   var SYNMAP={};
   SYN_CN.forEach(function(g){g.forEach(function(x){var k=normCn(x);if(!k)return;SYNMAP[k]=SYNMAP[k]||[];g.forEach(function(y){var v=normCn(y);if(v&&SYNMAP[k].indexOf(v)<0)SYNMAP[k].push(v);});});});
@@ -34271,7 +34316,147 @@ window.vocabClearedToday=vocabClearedToday;
     ['distribute','allocate','dispense','assign','spread'],
     ['maintain','preserve','sustain','retain','keep'],
     ['abundant','plentiful','ample','rich','copious'],
-    ['complicated','complex','intricate','elaborate','tangled']
+    ['complicated','complex','intricate','elaborate','tangled'],
+    ['famous','renowned','celebrated','noted','prominent'],
+    ['help','assist','aid','support','facilitate'],
+    ['begin','start','commence','initiate','launch'],
+    ['finish','complete','conclude','end','terminate'],
+    ['change','alter','modify','transform','convert'],
+    ['choose','select','pick','opt','elect'],
+    ['grow','increase','expand','enlarge','augment'],
+    ['prove','demonstrate','verify','confirm','substantiate'],
+    ['consider','contemplate','ponder','reflect','regard'],
+    ['explain','clarify','illustrate','interpret','elucidate'],
+    ['improve','enhance','ameliorate','upgrade','refine'],
+    ['keep','maintain','retain','preserve','sustain'],
+    ['large','big','huge','enormous','vast'],
+    ['small','tiny','little','minor','minute'],
+    ['fast','quick','rapid','swift','speedy'],
+    ['slow','sluggish','leisurely','gradual'],
+    ['difficult','hard','tough','challenging','arduous'],
+    ['easy','simple','effortless','straightforward'],
+    ['important','vital','crucial','essential','significant'],
+    ['necessary','essential','indispensable','required'],
+    ['possible','feasible','viable','practicable'],
+    ['certain','sure','definite','positive','convinced'],
+    ['likely','probable','apt','liable','prone'],
+    ['think','believe','suppose','assume','reckon'],
+    ['want','desire','wish','crave','long'],
+    ['need','require','demand','necessitate'],
+    ['use','utilize','employ','apply','exploit'],
+    ['make','produce','manufacture','create','generate'],
+    ['give','offer','provide','supply','grant'],
+    ['take','seize','grab','capture','obtain'],
+    ['find','discover','locate','detect','uncover'],
+    ['see','observe','notice','perceive','witness'],
+    ['say','state','declare','assert','utter'],
+    ['tell','inform','notify','advise','relate'],
+    ['ask','inquire','question','query','demand'],
+    ['answer','reply','respond','retort'],
+    ['look','gaze','stare','glance','peer'],
+    ['walk','stroll','stride','march','wander'],
+    ['run','sprint','dash','rush','jog'],
+    ['think over','ponder','deliberate','muse','contemplate'],
+    ['endure','bear','tolerate','withstand','suffer'],
+    ['avoid','evade','escape','shun','dodge'],
+    ['refuse','reject','decline','repel','rebuff'],
+    ['accept','receive','admit','embrace','acknowledge'],
+    ['agree','consent','concur','assent','approve'],
+    ['disagree','object','oppose','dissent','differ'],
+    ['argue','debate','dispute','contend','quarrel'],
+    ['reveal','disclose','expose','unveil','divulge'],
+    ['hide','conceal','cover','mask','veil'],
+    ['search','seek','hunt','explore','probe'],
+    ['protect','defend','guard','shield','safeguard'],
+    ['attack','assault','strike','invade','raid'],
+    ['win','triumph','prevail','succeed','conquer'],
+    ['lose','forfeit','surrender','yield','miss'],
+    ['fail','flop','collapse','falter','miscarry'],
+    ['succeed','achieve','accomplish','attain','fulfill'],
+    ['study','learn','examine','investigate','research'],
+    ['teach','instruct','educate','train','coach'],
+    ['remember','recall','recollect','retain','memorize'],
+    ['forget','overlook','neglect','omit','disregard'],
+    ['expect','anticipate','foresee','predict','await'],
+    ['imagine','envision','conceive','visualize','picture'],
+    ['decide','determine','resolve','settle','conclude'],
+    ['plan','design','scheme','arrange','devise'],
+    ['manage','administer','govern','supervise','direct'],
+    ['lead','guide','conduct','steer','head'],
+    ['follow','pursue','track','trail','chase'],
+    ['delay','postpone','defer','suspend','prolong'],
+    ['cancel','abolish','revoke','annul','repeal'],
+    ['repeat','reiterate','echo','duplicate','reproduce'],
+    ['reduce','lessen','diminish','decrease','curtail'],
+    ['gather','assemble','collect','accumulate','amass'],
+    ['separate','divide','split','partition','segregate'],
+    ['join','connect','link','unite','combine'],
+    ['mix','blend','merge','integrate','combine'],
+    ['break','shatter','smash','fracture','crack'],
+    ['burn','ignite','kindle','flame','scorch'],
+    ['freeze','chill','cool','frozen','icy'],
+    ['shine','glow','gleam','glisten','sparkle'],
+    ['sound','noise','tone','voice','echo'],
+    ['smell','odor','scent','aroma','fragrance'],
+    ['taste','flavor','savor','sample','relish'],
+    ['touch','feel','contact','handle','graze'],
+    ['raise','lift','elevate','hoist','boost'],
+    ['drop','fall','descend','plunge','decline'],
+    ['push','shove','thrust','propel','press'],
+    ['pull','drag','haul','tug','draw'],
+    ['hold','grip','clutch','grasp','seize'],
+    ['throw','toss','cast','fling','hurl'],
+    ['hit','strike','beat','punch','knock'],
+    ['cut','slice','chop','trim','carve'],
+    ['fill','load','stuff','pack','replenish'],
+    ['empty','vacate','clear','evacuate','drain'],
+    ['clean','cleanse','wash','purify','tidy'],
+    ['dirty','soil','stain','contaminate','pollute'],
+    ['open','unlock','unfold','uncover','unbar'],
+    ['close','shut','seal','lock','fasten'],
+    ['warn','caution','alert','admonish','notify'],
+    ['threaten','menace','intimidate','endanger','imperil'],
+    ['promise','pledge','vow','guarantee','assure'],
+    ['pretend','feign','simulate','affect','sham'],
+    ['envy','jealous','resent','covet'],
+    ['respect','esteem','admire','revere','honor'],
+    ['hate','detest','loathe','abhor','despise'],
+    ['like','enjoy','favor','appreciate','relish'],
+    ['love','adore','cherish','treasure','worship'],
+    ['fear','dread','panic','terror','horror'],
+    ['worry','concern','trouble','bother','distress'],
+    ['calm','quiet','still','peaceful','tranquil'],
+    ['angry','furious','mad','irate','enraged'],
+    ['happy','glad','pleased','delighted','joyful'],
+    ['sad','unhappy','sorrowful','gloomy','melancholy'],
+    ['tired','exhausted','weary','fatigued','worn'],
+    ['afraid','scared','frightened','terrified','fearful'],
+    ['sure','certain','confident','positive','convinced'],
+    ['surprised','astonished','amazed','shocked','astounded'],
+    ['proud','arrogant','haughty','conceited','vain'],
+    ['humble','modest','unassuming','meek','lowly'],
+    ['clever','smart','intelligent','bright','brilliant'],
+    ['foolish','stupid','silly','dumb','senseless'],
+    ['honest','truthful','sincere','frank','candid'],
+    ['dishonest','deceitful','fraudulent','deceptive','hypocritical'],
+    ['kind','benevolent','generous','compassionate','gracious'],
+    ['cruel','brutal','savage','ruthless','merciless'],
+    ['strict','stern','rigid','harsh','severe'],
+    ['gentle','mild','tender','soft','meek'],
+    ['brave','bold','courageous','fearless','valiant'],
+    ['timid','shy','cowardly','bashful','fearful'],
+    ['patient','tolerant','forbearing','persevering','enduring'],
+    ['lazy','idle','indolent','slothful','inactive'],
+    ['busy','occupied','engaged','diligent','industrious'],
+    ['careful','cautious','prudent','attentive','meticulous'],
+    ['careless','negligent','reckless','sloppy','thoughtless'],
+    ['polite','courteous','civil','respectful','refined'],
+    ['rude','impolite','discourteous','insolent','boorish'],
+    ['friendly','amiable','genial','cordial','affable'],
+    ['hostile','unfriendly','antagonistic','belligerent','adverse'],
+    ['loyal','faithful','devoted','steadfast','true'],
+    ['curious','inquisitive','nosy','prying','odd'],
+    ['strange','weird','bizarre','peculiar','eccentric']
   ];
   var ENSYN={};
   SYN_EN.forEach(function(g){g.forEach(function(x){var k=normW(x);if(!k)return;ENSYN[k]=ENSYN[k]||[];g.forEach(function(y){var v=normW(y);if(v&&ENSYN[k].indexOf(v)<0)ENSYN[k].push(v);});});});
@@ -35041,8 +35226,7 @@ window.vocabClearedToday=vocabClearedToday;
     };
   }
   function quit(){
-    /* 练习战中途退出：按已作答结算（+10 基础 EP 与质量 EP），保留结算面板 */
-    if(B&&B.prac&&!B.over){try{finishPrac(false);return;}catch(e){}}
+    /* 练习战中途退出：不结算、不给 EP */
     B=null;clearInterval(timer);clearInterval(bossTimer);
     var dw=$('vb-draw'); if(dw){dw.classList.remove('on');dw.innerHTML='';}
     var w=$('vb-war');if(w){w.classList.remove('on');w.innerHTML='';}
@@ -35259,13 +35443,13 @@ window.vocabClearedToday=vocabClearedToday;
     var q=B.q;B.q=null;clearInterval(timer);
     var usedSec=Math.min(q.limit,Math.max(0.4,(Date.now()-(B.qStart||Date.now()))/1000));
     B.used+=usedSec;B.maxUsed+=q.limit;
-    var ok=false,expected='',part='';
+    var ok=false,expected='',part='',partial=0;
     if(!timeout){
       if(q.type==='en2cn'||q.type==='cn2en'||q.type==='judge'){ok=(Number(val)===q.answer);expected=q.options[q.answer];}
       else if(q.type==='spell'){ok=(normW(val)===normW(q.word));expected=q.word;}
-      else if(q.type==='meaning'){var cv=coverScore(val,q.ms||wordMs(q),false);ok=cv.ok;expected=q.meaning;part='（命中 '+cv.hit+'/'+cv.total+' 义项）';
+      else if(q.type==='meaning'){var cv=coverScore(val,q.ms||wordMs(q),false);ok=cv.ok;expected=q.meaning;partial=cv.total?(cv.hit/cv.total):0;part='（命中 '+cv.hit+'/'+cv.total+' 义项）';
         if(!ok&&enSynHit(val,q.word)){ok=true;part='（近义匹配 ✓ 命中 '+cv.hit+'/'+cv.total+' 义项）';}}
-      else if(q.type==='cnSpell'){var cs=coverScore(val,q.ms||wordMs(q),true);ok=cs.ok;expected=q.meaning;part='（命中 '+cs.hit+'/'+cs.total+' 义项）';
+      else if(q.type==='cnSpell'){var cs=coverScore(val,q.ms||wordMs(q),true);ok=cs.ok;expected=q.meaning;partial=cs.total?(cs.hit/cs.total):0;part='（命中 '+cs.hit+'/'+cs.total+' 义项）';
         if(!ok&&enSynHit(val,q.word)){ok=true;part='（近义匹配 ✓ 命中 '+cs.hit+'/'+cs.total+' 义项）';}}
       else if(q.type==='grid'){ok=(String(val||'').toUpperCase().replace(/[^A-Z]/g,'')===q.grid.word);expected=q.grid.word;}
     }else{expected=(q.type==='grid'?q.grid.word:(q.options?q.options[q.answer]:(q.type==='spell'?q.word:q.meaning)));}
@@ -35296,7 +35480,12 @@ window.vocabClearedToday=vocabClearedToday;
           if(added&&typeof toast==='function')toast('📥 复习词「'+q.word+'」未答对，已并入当前轮次词库');
         }
       }catch(e){}
-      B.streak=0;B.wrong++;var recoil=B.recoil||deal;B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');
+      B.streak=0;B.wrong++;
+      /* v1.5.8.4：英译汉 / 写释义部分命中 → 部分伤害 + 反噬按命中比例减免 */
+      var rec0=B.recoil||deal,prec=1,pdmg=0;
+      if(partial>0){prec=Math.max(0.3,1-0.7*partial);pdmg=Math.max(1,Math.round(deal*0.6*partial));B.boss=Math.max(0,B.boss-pdmg);}
+      var recoil=Math.max(1,Math.round(rec0*prec));B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');
+      if(pdmg)floatDmg('boss',pdmg);
       var mq=$('vbw-mebar'); if(mq){mq.classList.add('hit');setTimeout(function(){try{mq.classList.remove('hit');}catch(e){}},300);}
       paintBars();
       var corrHtml='';
@@ -35305,7 +35494,7 @@ window.vocabClearedToday=vocabClearedToday;
       }else if(expected){
         corrHtml=' · 正确答案：<b style="color:#7ee2a0">'+esc(expected)+'</b>';
       }
-      fb(false,(timeout?'⏱ 超时':'❌ 答错')+' · 反噬 -'+(B.recoil||deal)+part+corrHtml
+      fb(false,(timeout?'⏱ 超时':'❌ 答错')+' · 反噬 -'+recoil+(pdmg?' · 部分命中 BOSS -'+pdmg+'（'+Math.round(partial*100)+'%）':'')+part+corrHtml
         +' <button class="vbw-send" id="vbw-next" onclick="__vb.next()" style="margin-left:8px;padding:4px 12px">下一题 ▶</button>');
     }
     /* v1.5.8.2：逐题复盘日志 */
@@ -35316,7 +35505,7 @@ window.vocabClearedToday=vocabClearedToday;
       var pickIdx=(q.options&&val!=null&&val!==''&&!isNaN(Number(val)))?Number(val):null;
       B.log.push({no:B.pos,type:q.type,typeName:TYPENAME[q.type],word:q.word,stem:(q.stem||q.meaning||q.word||''),
         my:myTxt,correct:corr,ok:!!ok,time:Math.round(usedSec*10)/10,limit:q.limit,
-        comp:ok?comp:0,tdmg:ok?tdmg:0,dmg:ok?d:0,crit:!!crit,timeout:!!timeout,
+        comp:ok?comp:0,tdmg:ok?tdmg:0,dmg:ok?d:0,crit:!!crit,timeout:!!timeout,partial:Math.round(partial*100),pdmg:(ok?0:pdmg),
         options:q.options?q.options.slice():null,pick:pickIdx,answerIdx:(q.options&&typeof q.answer==='number')?q.answer:null,
         typed:(q.options?String(val==null?'':val):String(val==null?'':val)),
         frac:Math.round(speed*100)/100});
@@ -35669,5 +35858,174 @@ window.vocabClearedToday=vocabClearedToday;
   setTimeout(boot,700);
 })();
 </script>
+<script id="v2584-fixes">
+/* ============================================================
+   v1.5.8.4
+   · 练习战题数上限放宽（套用题库配置可到 200 题）
+   · 英译汉 / 写释义部分命中：部分伤害 + 反噬按比例减免
+   · 对战 / 练习历史记录可查看，逐题做题痕迹可下钻
+   ============================================================ */
+(function(){
+  if(window.__v2584)return; window.__v2584=1;
+  function S(){try{return window.eval('state')||{};}catch(e){return{};}}
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  var TN={en2cn:'英译汉 · 选择',cn2en:'汉译英 · 选择',judge:'判断正误',spell:'汉译英拼写',cnSpell:'英译汉拼写',meaning:'写出释义',grid:'字母格识别'};
+  function pad2(n){return String(n).padStart(2,'0');}
+  function fmtTs(ts){
+    try{var d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
+    catch(e){return '—';}
+  }
+  function traceHtml(r){
+    var frac=(typeof r.frac==='number')?Math.max(0,Math.min(1,r.frac)):Math.max(0,Math.min(1,1-(r.time/Math.max(1,r.limit||1))));
+    var h='<div style="font-size:11.5px;color:#9fb6d0;margin-bottom:8px;line-height:1.7">第 '+r.no+' 题 · '+esc(r.typeName||TN[r.type]||r.type)
+      +' · '+(r.ok?'<span style="color:#7ee2a0">✓ 答对</span>':'<span style="color:#ff8a80">✗ 答错</span>')+(r.timeout?' · 超时':'')+'</div>'
+      +'<div style="font-weight:800;font-size:16px;margin:4px 0 8px;color:#eaf4ff">'+esc(r.stem||r.word)+'</div>'
+      +'<div style="font-size:11px;color:#8ea8c8;margin:8px 0 4px">剩余时间进度 '+(frac*100).toFixed(0)+'% · 用时 '+r.time+'s / 限时 '+r.limit+'s</div>'
+      +'<div style="height:8px;border-radius:6px;background:#0b1626;border:1px solid rgba(140,180,240,.18);overflow:hidden">'
+      +'<div style="height:100%;width:'+(frac*100).toFixed(1)+'%;background:linear-gradient(90deg,#3f7fc4,#8fc6f8)"></div></div>';
+    if(r.options&&r.options.length){
+      h+='<div style="margin-top:12px">'+r.options.map(function(o,i){
+        var corr=(r.answerIdx===i),pick=(r.pick===i);
+        var bg=corr?'rgba(22,90,62,.55)':(pick?'rgba(120,32,28,.55)':'rgba(14,24,38,.72)');
+        var bd=corr?'#2e9e6b':(pick?'#ff6b5e':'rgba(140,180,240,.16)');
+        var tag='';
+        if(corr)tag+='<span style="color:#7ee2a0;font-size:11px;margin-left:8px">✓ 正确选项</span>';
+        if(pick!=null&&!corr)tag+='<span style="color:#ff8a80;font-size:11px;margin-left:8px">✗ 你选的</span>';
+        return '<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:'+bg+';border:1px solid '+bd+'">'
+          +'<b style="color:'+(corr?'#a8f5cf':(pick?'#ffb3ab':'#cfe3f8'))+'">'+String.fromCharCode(65+i)+'.</b> '+esc(o)+tag+'</div>';
+      }).join('')+'</div>';
+    }else{
+      h+='<div style="margin-top:12px;font-size:12.5px;line-height:2">'
+        +'<div>你的作答：<b style="color:#ff8a80">'+esc(r.typed||r.my||'（空）')+'</b></div>'
+        +'<div>正确答案：<b style="color:#7ee2a0">'+esc(r.correct)+'</b></div></div>';
+    }
+    h+='<div style="margin-top:12px;font-size:11.5px;color:#9fb6d0">伤害构成：'+(r.ok?esc((r.comp||0)+' 完成 + '+(r.tdmg||0)+' 时间'+(r.crit?' ×1.6 暴击':'')+(r.dmg?' = '+r.dmg:'')):('未造成伤害'+(r.pdmg?'（部分命中 -'+r.pdmg+'）':'')))+'</div>';
+    return h;
+  }
+  function showQ(rec,qi){
+    var r=rec.log[qi]; if(!r)return;
+    showModal('📖 复盘 · 第 '+r.no+' 题', traceHtml(r));
+  }
+  function openRec(rec,title){
+    var L=rec.log||[];
+    if(!L.length){if(typeof toast==='function')toast('这条记录没有逐题痕迹');return;}
+    var rows=L.map(function(r,i){
+      return '<tr onclick="__vbHist.q('+i+')" data-qi="'+i+'" style="cursor:pointer" title="点击查看这道题的做题痕迹">'
+        +'<td style="padding:5px 6px;color:#8ea8c8">'+(i+1)+'</td>'
+        +'<td style="padding:5px 6px">'+esc(r.typeName||TN[r.type]||r.type)+'</td>'
+        +'<td style="padding:5px 6px;font-weight:700">'+esc(r.word)+'</td>'
+        +'<td style="padding:5px 6px;color:'+(r.ok?'#7ee2a0':'#ff8a80')+'">'+esc(r.my)+'</td>'
+        +'<td style="padding:5px 6px;color:#a9c8ff">'+esc(r.correct)+'</td>'
+        +'<td style="padding:5px 6px;color:#9fb6d0">'+r.time+' / '+r.limit+'s</td>'
+        +'<td style="padding:5px 6px;color:#e6f0ff">'+(r.ok?(r.dmg+' <span style="opacity:.7">('+r.comp+'+'+r.tdmg+(r.crit?' ×1.6':'')+')</span>'):(r.pdmg?('部分 -'+r.pdmg):'—'))+'</td></tr>';
+    }).join('');
+    window.__vbHist._rec=rec;
+    showModal(title||'📖 复盘',
+      '<div style="font-size:11.5px;color:#9fb6d0;margin-bottom:8px;line-height:1.7">共 '+L.length+' 题 · 答对 '+L.filter(function(x){return x.ok;}).length+' / '+L.length+'</div>'
+      +'<div style="max-height:360px;overflow:auto;border:1px solid rgba(140,180,240,.18);border-radius:10px;padding:4px 6px;background:rgba(10,18,30,.6)">'
+      +'<table style="width:100%;border-collapse:collapse;font-size:11.5px;color:#dbe7f6"><thead><tr>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">#</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">题型</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">单词</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">我的答案</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">正确答案</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">用时</th>'
+      +'<th style="text-align:left;padding:5px 6px;color:#8ea8c8;font-weight:600">伤害</th>'
+      +'</tr></thead><tbody>'+rows+'</tbody></table></div>');
+  }
+  function open(){
+    var st=S();
+    var v=(window.__vb&&__vb.records)?{records:__vb.records()}:{records:[]};
+    var recs=v.records||[];
+    var pracs=Array.isArray(st.practice)?st.practice:[];
+    var rows='';
+    recs.forEach(function(r,i){
+      rows+='<div class="vbd-row" onclick="__vbHist.rec('+i+')" style="cursor:pointer;display:flex;justify-content:space-between;padding:8px 10px;margin:6px 0;border:1px solid rgba(140,180,240,.16);border-radius:10px;background:rgba(14,24,38,.6);font-size:12px">'
+        +'<span>⚔️ '+esc(fmtTs(r.ts))+' · 第 '+(r.round||'?')+' 轮（题库 '+(r.slot||r.set||'?')+'）· 伤害 '+r.acc+'% · '+(r.win?'<span style="color:#7ee2a0">击败</span>':'<span style="color:#ff8a80">失败</span>')+'</span>'
+        +'<span style="color:#8ea8c8">'+(r.log?r.log.length:0)+' 题 ›</span></div>';
+    });
+    pracs.forEach(function(r,i){
+      rows+='<div onclick="__vbHist.prac('+i+')" style="cursor:pointer;display:flex;justify-content:space-between;padding:8px 10px;margin:6px 0;border:1px solid rgba(140,180,240,.16);border-radius:10px;background:rgba(14,24,38,.6);font-size:12px">'
+        +'<span>🎯 '+esc(fmtTs(r.ts))+' · 练习 '+r.n+' 题 · 正确率 '+r.ratio+'% · +'+r.ep+' EP</span>'
+        +'<span style="color:#8ea8c8">'+(r.log?r.log.length:0)+' 题 ›</span></div>';
+    });
+    if(!rows)rows='<div style="font-size:12px;color:#8ea8c8">暂无历史记录</div>';
+    showModal('📜 对战 / 练习历史记录', rows);
+  }
+  function rec(i){
+    var v=(window.__vb&&__vb.records)?{records:__vb.records()}:{records:[]};
+    var r=(v.records||[])[i]; if(!r)return;
+    var t='📖 对战记录 · '+fmtTs(r.ts)+' · 第 '+(r.round||'?')+' 轮（题库 '+(r.slot||r.set||'?')+'）';
+    var head='<div style="font-size:11.5px;color:#9fb6d0;margin-bottom:8px">伤害 '+r.acc+'% · 用时评分 '+r.timeScore+' · 答对 '+r.correct+' / 共 '+(r.total||0)+' · '+(r.win?'<span style="color:#7ee2a0">击败</span>':'<span style="color:#ff8a80">失败</span>')+'</div>';
+    if(!r.log||!r.log.length){showModal(t,head+'<div style="font-size:12px;color:#8ea8c8">这条记录没有逐题痕迹（旧版本记录）</div>');return;}
+    openRec(r,t);
+  }
+  function prac(i){
+    var st=S();
+    var r=(Array.isArray(st.practice)?st.practice:[])[i]; if(!r)return;
+    var t='📖 练习记录 · '+fmtTs(r.ts)+' · '+r.n+' 题';
+    var head='<div style="font-size:11.5px;color:#9fb6d0;margin-bottom:8px">正确率 '+r.ratio+'% · +'+r.ep+' EP（基础 10 + 质量 '+Math.max(0,r.ep-10)+'）· 答对 '+r.correct+'</div>';
+    if(!r.log||!r.log.length){showModal(t,head+'<div style="font-size:12px;color:#8ea8c8">这条练习记录没有逐题痕迹</div>');return;}
+    openRec(r,t);
+  }
+  function q(i){
+    var rec=window.__vbHist._rec;
+    if(!rec||!rec.log||!rec.log[i])return;
+    showQ(rec,i);
+  }
+  window.__vbHist={open:open,rec:rec,prac:prac,q:q,_rec:null,showQ:showQ,openRec:openRec};
+})();
+</script>
+
+<script id="v2585-notes">
+(function(){
+  if(window.__v2585)return; window.__v2585=1;
+  function $(id){return document.getElementById(id);}
+  var ANN='ann-1584';
+  function ann(){
+    var l=$('ann-list');if(!l||$(ANN))return;
+    var tmp=document.createElement('div');
+    tmp.innerHTML='<div class="ann-card" id="'+ANN+'"><div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.5.8.4 单词时代</b><span class="ann-d">六项调整 · 题库套用题数放开 · 历史记录可下钻 · 周期任务修复</span></div>'
+      +'<ul class="ann-ul"><li>练习战「套用当前题库配置」不再被 40 题上限卡住，词库多时按实际题目数套用</li>'
+      +'<li>练习战中途退出也能按已答题结算 EP（基础 10 + 质量 EP，计入总 EP）</li>'
+      +'<li>对战 / 练习历史记录可查看，点进任意一场、任意一题看当时做题痕迹</li>'
+      +'<li>英译汉写出部分义项也能对 BOSS 造成部分伤害、并减少自身反噬</li>'
+      +'<li>近义 / 同义词库再扩容，判定更宽松</li>'
+      +'<li>修复周期任务该生成未生成的问题（确定性排期 + 当天补足）</li></ul></div>';
+    var n=tmp.firstElementChild;if(n)l.insertBefore(n,l.firstChild);
+  }
+  function mail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v1584_mail'])return;
+      state.mailGranted['v1584_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v1584_mail';})){
+        state.mailbox.push({id:'v1584_mail',title:'v1.5.8.4「单词时代」六项调整',body:'各位考生：<br><br><b>v1.5.8.4</b> 针对背单词与周期任务做了六项调整。<br><br>'
+          +'<b>一、练习战题数放开</b><br>· 「套用当前题库配置」不再受 40 题上限限制，词库多时按实际题目数套用。<br><br>'
+          +'<b>二、练习战退出也给 EP</b><br>· 中途退出按已答题结算：基础 10 EP + 质量 EP（≤100），直接计入总 EP。<br><br>'
+          +'<b>三、历史记录可下钻</b><br>· 对战 / 练习历史记录可逐场、逐题查看当时做题痕迹。<br><br>'
+          +'<b>四、英译汉部分命中</b><br>· 写出部分义项即可对 BOSS 造成部分伤害，并减少自身反噬。<br><br>'
+          +'<b>五、近义词扩容</b><br>· 同义 / 近义词库再扩容，英译汉判定更宽松。<br><br>'
+          +'<b>六、周期任务修复</b><br>· 随机周期任务改为确定性排期并当天补足，该生成的不再漏掉。',
+          items:{},claimed:false,read:false,createdAt:Date.now()});
+      }
+      if(typeof saveState==='function')saveState();
+    }catch(e){}
+  }
+  function boot(){ann();mail();}
+  try{
+    var rh=window.renderHome;
+    if(typeof rh==='function'&&!rh.__v2585){window.renderHome=function(){var r=rh.apply(this,arguments);try{ann();}catch(e){}return r;};window.renderHome.__v2585=1;}
+  }catch(e){}
+  try{
+    var sw=window.switchPage;
+    if(typeof sw==='function'&&!sw.__v2585){window.switchPage=function(){var r=sw.apply(this,arguments);try{setTimeout(boot,0);}catch(e){}return r;};window.switchPage.__v2585=1;}
+  }catch(e){}
+  if(document.readyState!=='loading')boot();
+  setTimeout(boot,700);
+})();
+</script>
+
 </body>
 </html>
