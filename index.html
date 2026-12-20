@@ -1,4 +1,4 @@
-<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.8.4 单词时代 · 文件必须完整下载，见页脚徽标 -->
+<!-- FILE-MARKER: kaoyan-ep-index · 成就树v3.3 · v1.5.9 增益可视 · 文件必须完整下载，见页脚徽标 -->
 <!DOCTYPE html>
 <!-- build 20261112-0112 -->
 <!-- v1.5.8 单词时代 -->
@@ -6,7 +6,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考研成长系统 v1.5.8.4「单词时代」</title>
+<title>考研成长系统 v1.5.9「增益可视」</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.8.4</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.5.9</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -2386,7 +2386,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <span style="font-size:11.5px;color:#8e8e93;">🎯 全局单日最大生成数（周一 → 周日 · 所有随机任务合计，单个任务每天最多 1 次）</span>
         <button id="cr-caps-lock" onclick="rcToggleLock()" style="border:1px solid #1e2f47;background:rgba(124,196,255,.06);color:#a9c1da;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">✏️ 编辑</button>
-        <button onclick="rcResetWeek()" style="border:1px solid #5b4a86;background:rgba(167,139,250,.10);color:#c9a2ff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">🔄 重置本周</button>
+        <button onclick="rcResetWeek()" style="border:1px solid #5b4a86;background:rgba(167,139,250,.10);color:#c9a2ff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">🔄 重置本周</button><button onclick="rcManualAdd()" style="border:1px solid #3f7fc4;background:rgba(124,196,255,.10);color:#7cc4ff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">➕ 手动添加</button>
       </div>
       <div id="cr-caps" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
       <button class="btn-primary" style="width:100%;" onclick="addRandomCycleTask()">🎲 添加随机周期任务</button>
@@ -2703,7 +2703,7 @@ const BRAWLS=[
 {id:12,name:"异界猎手支援",effect:"在锁定任务后，会随机挑选30%的任务被标记为「强化任务」，这些强化任务如果是今天前5%位完成的，则可以享受幸运任务的加成，其余未完成的则失去该效果"},
 {id:13,name:"钢铁利爪",effect:"所有任务因未完成扣除的EP额外增加20%"},
 {id:14,name:"过度增长",effect:"当日输入的EP超过1000时，可以按照以下梯度获得额外EP：从1000开始，该阶段在结算时可以额外获得10%的EP，每输入EP增多250时，额外EP增加20%，上限为额外获得110%的EP"},
-{id:15,name:"超额",effect:"每个未完成的任务被扣除的EP不会超过该任务最大EP的30%"},
+{id:15,name:"超额",effect:"每个已完成任务所得EP不足其标签最大EP的70%时，自动补足至70%"},
 {id:16,name:"硬化",effect:"所有EXP扣减效果降低45%"},
 {id:17,name:"基因突变",effect:"所有未完成任务扣除EP惩罚降低20%，且已完成任务可以分别额外获得10%的EP"},
 {id:18,name:"保底局",effect:"当日所有扣减（完成扣减与未完成扣减）上限降至 50%，并设置当日最低总EXP保底值550"},
@@ -3199,9 +3199,9 @@ function onEvolveLevelUp(lv){
 }
 
 function useEvoBoil(){const e=getEvolve();const now=Date.now();if((e.boilUntil||0)>now)return;if((e.boilCdUntil||0)>now){alert('🩸 热血沸腾冷却中：'+fmtCD(e.boilCdUntil-now));return;}
- showModal('🩸 热血沸腾','进入 <b>120分钟</b> 沸血时间：期间完成或未完成的任务 <b>最大EP +100%</b>（完成后仍保留）、未完成任务 <b>扣减 -80%</b>。<br><br>结束后冷却 240 分钟。',function(){e.boilUntil=Date.now()+120*60000;e.boilCdUntil=Date.now()+240*60000;saveState();renderTasks();renderEvolveBars();closeModal();});}
+ showModal('🩸 热血沸腾','进入 <b>120分钟</b> 沸血时间：期间完成或未完成的任务 <b>最大EP +100%</b>（完成后仍保留）、未完成任务 <b>扣减 -80%</b>。<br><br>结束后冷却 240 分钟。',function(){e.boilUntil=Date.now()+120*60000;e.boilCdUntil=Date.now()+applySkillCd(240*60000);saveState();renderTasks();renderEvolveBars();closeModal();});}
 function useEvoStealth(){const e=getEvolve();const now=Date.now();if((e.stealthUntil||0)>now)return;if((e.stealthCdUntil||0)>now){alert('🫥 隐身冷却中：'+fmtCD(e.stealthCdUntil-now));return;}
- showModal('🫥 隐身','接下来 <b>45分钟</b> 内，任务的 EP 扣减 <b>减少60%</b>。<br><br>结束后冷却 90 分钟。',function(){e.stealthUntil=Date.now()+45*60000;e.stealthCdUntil=Date.now()+90*60000;saveState();renderTasks();renderEvolveBars();closeModal();});}
+ showModal('🫥 隐身','接下来 <b>45分钟</b> 内，任务的 EP 扣减 <b>减少60%</b>。<br><br>结束后冷却 90 分钟。',function(){e.stealthUntil=Date.now()+45*60000;e.stealthCdUntil=Date.now()+applySkillCd(90*60000);saveState();renderTasks();renderEvolveBars();closeModal();});}
 
 /* ================= 专属功能（第5槽商品）v1.5.2 ================= */
 const EXCLUSIVES=[
@@ -3320,13 +3320,17 @@ function eliteScoreOf(tag){return eliteScoreTuned(tag,{maxEpR:1,ratioR:1,chainR:
 function useEvolveTrial(){if((state.inventory.evolve_trial||0)<1){alert('🧬 没有进化模式体验卡');return;}state.inventory.evolve_trial--;state.evolveTrialUntil=Date.now()+24*3600*1000;saveState();updateShopUI();renderLock('evolve');renderModeOptions();renderHome();alert('🧬 进化模式体验卡已使用：24小时内可无视等级开启进化模式。');}
 function evolveTaskBadges(t){
  if(state.todayMode!=='evolve')return'';
- const path=getEvolve().path||'';
+ const e=getEvolve();const idx=state.todayTasks.indexOf(t);
+ const path=e.path||'';
  const ev=getEvolveMods();
  const out=[];const chip=function(txt,color){out.push('<span style="font-size:10px;padding:1px 6px;border-radius:4px;background:'+color+'15;color:'+color+';white-space:nowrap;">'+txt+'</span>');};
  const pc=path==='atk'?'#c93a2e':'#1c66ad';
  if(ev.task)chip('⚔️ 任务EP+'+Math.round(ev.task*100)+'%',pc);
  ev.chances.forEach(function(cb){if(!cb.pen)chip('⚔️ '+Math.round(cb.c*100)+'%概率+'+Math.round(cb.v*100)+'%',pc);});
  if(ev.refund)chip('🛡️ 返还'+Math.round(ev.refund*100)+'%扣减损失',pc);
+ if(ev.bounty&&idx===e.bountyIdx)chip('🎯 悬赏通缉 · 完成+20%满EP','#f0a020');
+ if(hasEvolveAttr('ed_hope')&&idx===e.hopeIdx)chip('🌟 希望 · 幸运任务','#ff2d95');
+ if(ev.clone&&idx===e.cloneAnchorIdx&&!t.completed)chip('🧬 复制锚点任务','#a06ae0');
  return out.join(' ');
 }
 function evoBuffShort(b){
@@ -3699,6 +3703,8 @@ function dailyResetCheck(){
   if(!state.cupResetV1523f){state.cupResetV1523f=true;state.cupState=null;state.sprint=null;state.monthCup=null;state.biCup=null;state.weekendCup=null;state.sprint=null;state.cupState=null;state.sprint=null;state.monthCup=null;state.biCup=null;state.largeCupClaims={};}
   const today=new Date().toDateString();
   let changed=false;
+  /* 跨天（过了 00:00）清空当前玩法：todayMode 归 classic，解除玩法锁定 */
+  if(state.modeDate!==today){state.todayMode='classic';state.modeDate=today;state.modeLocked=false;pendingMode=null;changed=true;}
   const weekKey=getShopWeekKey();
   if(state.shopWeekKey!==weekKey){
     if(!state.shopBought)state.shopBought={};
@@ -3848,7 +3854,7 @@ function tickPassiveSpeed(){
   const cut=Math.round(elapsed*0.2);
   const touch=function(obj,keys){if(!obj)return;keys.forEach(k=>{if(typeof obj[k]==='number'&&obj[k]>now)obj[k]=Math.max(now,obj[k]-cut);});};
   touch(state.talentWall,['until']);touch(state.talentFlame,['until','cdUntil']);touch(state.talentShield,['until']);touch(state.brawlSkills,['agentUntil','agentCdUntil','stealthUntil','stealthCdUntil']);
-  if(ps.warActive)ps.warUntil=Math.max(now,ps.warUntil-cut);if(ps.speedCdUntil>now)ps.speedCdUntil=Math.max(now,ps.speedCdUntil-cut);
+  if(ps.warActive)ps.warUntil=Math.max(now,ps.warUntil-cut);if(ps.warCdUntil>now)ps.warCdUntil=Math.max(now,ps.warCdUntil-cut);if(ps.speedCdUntil>now)ps.speedCdUntil=Math.max(now,ps.speedCdUntil-cut);
   saveState();
 }
 function usePotentialSprint(){
@@ -3858,7 +3864,7 @@ function usePotentialSprint(){
   const sp=state.potentialSprint;
   if(sp.until>now){alert('⚡ 短时冲刺正在生效');return;}
   if(sp.cdUntil>now){alert('⚡ 短时冲刺冷却中：'+fmtCD(sp.cdUntil-now));return;}
-  sp.until=now+60*60000;sp.cdUntil=now+2*60*60000;saveState();renderDailySkills();alert('⚡ 短时冲刺启动：1小时内EP+30%、扣减-50%，考研标签任务再+20%。');
+  sp.until=now+60*60000;sp.cdUntil=now+applySkillCd(2*60*60000);saveState();renderDailySkills();alert('⚡ 短时冲刺启动：1小时内EP+30%、扣减-50%，考研标签任务再+20%。');
 }
 function doneRatio(){const all=state.todayTasks||[];if(!all.length)return 0;return all.filter(t=>t.completed&&t.completed&&t.baseEp!=='').length/all.length;}
 const INFECTION_SLOTS={morn:{name:'早时段',range:'06:00-12:00',start:6,end:12,weight:0.30},noon:{name:'中时段',range:'12:00-18:00',start:12,end:18,weight:0.35},even:{name:'晚时段',range:'18:00-24:00',start:18,end:24,weight:0.35}};
@@ -3878,8 +3884,7 @@ function fpTaskOwn(t,own,details){
   if(hasPotential(8)&&ty==='mk')add('潜能·模考洗礼',1);
   if(hasPotential(12)&&h>=8&&h<12)add('潜能·晨光加持',0.4);
   if(hasPotential(13)&&h>=19&&h<23)add('潜能·夜战深耕',0.4);
-  if(hasPotential(14)){const nap=parseFloat(state.dailyNapHours)||0;add('潜能·充足休憩',nap>1?0.3:-0.15);}
-  if(hasPotential(15)){const sleep=parseFloat(state.dailySleepHours)||0;if(sleep>0)add('潜能·睡眠亏欠',sleep<7?-0.15:0.2);}
+  if(hasPotential(17)&&h>=14&&h<18)add('潜能·午后蓄力',0.4);
   if(hasPotential(20)&&h>=19&&h<23){const baseOnly=parseInt(t.baseEp)||0;if(details)details.push({label:'潜能·夜间断能',amount:baseOnly-own});return baseOnly;}
   if(hasPotential(21))add('潜能·教综主攻',path.join(' ').indexOf('教育综合')>-1?0.3:-0.1);
   if(hasPotential(22))add('潜能·语言学深钻',path.join(' ').indexOf('语言学')>-1?0.4:-0.1);
@@ -3912,9 +3917,9 @@ function fpGlobalMods(tasks,doneList,gross,penaltyTotal){
   const ps=getPassiveState();if(ps.p12PendingEp)mods.grossAdd+=ps.p12PendingEp;if(ps.p12Resilience)mods.notes.push('猎手防护：韧性+'+ps.p12Resilience);
   if(getPassiveState().infectSuccess){mods.grossMult+=0.1;mods.penaltyMult*=0.85;mods.notes.push('母体威慑成功：其余任务+10%EP，扣减-15%');}
   
-  if(hasPotential(5)&&tags.size>=4){const bonus=Math.min(1.1,0.1+0.2*(tags.size-4));mods.grossMult+=bonus;}
+  if(hasPotential(5)&&tags.size>=4){const bonus=Math.min(1.5,0.2*(tags.size-4));mods.grossMult+=bonus;}
   if(hasPotential(8)&&!doneList.some(t=>tType(getTag(t.tagId))==='mk'))mods.grossMult-=0.7;
-  if(hasPotential(11)){mods.grossMult+=0.3;mods.minEp=Math.max(mods.minEp,400);}
+  if(hasPotential(11)){mods.minEp=Math.max(mods.minEp,400);if(gross>400)mods.grossMult+=0.3;}
   if(hasPotential(14)){const nap=parseFloat(state.dailyNapHours)||0;mods.grossMult+=(nap>1?0.3:-0.15);}
   if(hasPotential(15)){const sleep=parseFloat(state.dailySleepHours)||0;if(sleep>0)mods.grossMult+=(sleep<7?-0.15:0.2);}
   const hs=doneList.map(t=>new Date(t.doneAt||0).getHours());
@@ -4166,12 +4171,12 @@ function rcCfgInit(){
     var mig=[0,0,0,0,0,0,0];
     (state.cycleTasks||[]).forEach(function(ct){
       if(!ct||ct.kind!=='random'||!Array.isArray(ct.caps))return;
-      for(var i=0;i<7;i++){mig[i]=Math.max(mig[i],Math.max(0,Math.min(3,parseInt(ct.caps[i],10)||0)));}
+      for(var i=0;i<7;i++){mig[i]=Math.max(mig[i],Math.max(0,Math.min(5,parseInt(ct.caps[i],10)||0)));}
     });
     if(mig.reduce(function(a,b){return a+b;},0)===0)mig=[1,1,1,1,1,1,0];
     state.rcCfg.caps=mig;
   }
-  state.rcCfg.caps=state.rcCfg.caps.map(function(v){return Math.max(0,Math.min(3,parseInt(v,10)||0));});
+  state.rcCfg.caps=state.rcCfg.caps.map(function(v){return Math.max(0,Math.min(5,parseInt(v,10)||0));});
   if(typeof state.rcCfg.locked!=='boolean')state.rcCfg.locked=true;
   state.rcCfg.byDay=state.rcCfg.byDay||{};
   return state.rcCfg;
@@ -4352,11 +4357,11 @@ function rcSyncWeek(todayS){
 /* 重置本周：清除本周未完成的随机任务后重排今天的配额（已完成的不动） */
 function rcResetWeek(){
   showModal('🔄 重置本周随机任务',
-    '将清除<b>本周未完成</b>的随机生成任务，并重新生成今天的配额。<br>已完成的随机任务不会被动到（EP 不受影响）。',
+    '将清除<b>本周未完成</b>的随机生成任务，并重新生成今天的配额。<br>已完成的随机任务不受影响（EP 与本周计数都保留）。',
     function(){
       var todayS=todayStr(),t0=parseDateOnly(todayS);
       if(t0===null){closeModal();return;}
-      var wkMs=rcWeekMs(t0),arr=state.todayTasks||[],removed=0;
+      var wkMs=rcWeekMs(t0),arr=state.todayTasks||[],removed=0,removedToday=0;
       if(wkMs===null){closeModal();return;}
       var wkEnd=wkMs+7*86400000;
       for(var i=arr.length-1;i>=0;i--){
@@ -4365,24 +4370,18 @@ function rcResetWeek(){
         var d=parseDateOnly(t.cycleDate);
         if(d===null||d<wkMs||d>=wkEnd)continue;
         arr.splice(i,1);removed++;
+        if(d===t0)removedToday++;
       }
-      /* v1.5.8.2：每次都完全重置——清空本周生成计数后重排今天的完整配额 */
-      (state.cycleTasks||[]).forEach(function(ct){
-        if(!ct||ct.kind!=='random')return;
-        ct.genLog={};
-      });
-      var rcfg=rcCfgInit();
-      if(rcfg){rcfg.byDay=rcfg.byDay||{};for(var bk in rcfg.byDay){var bd=parseDateOnly(bk);if(bd!==null&&bd>=wkMs&&bd<wkEnd)delete rcfg.byDay[bk];}}
+      /* v1.5.8.5：只重置未完成部分——不再清空 genLog，由 rcRecountWeek 按剩余（已完成）任务重建计数 */
       rcRecountWeek(todayS);
-      var caps=rcCaps(),dow0=((new Date(t0).getDay())+6)%7,cap0=caps[dow0]||0;
-      var filled=rcFillToday(todayS,Math.max(cap0,removed));
+      var filled=rcFillToday(todayS,removedToday);
       rcRecountWeek(todayS);
       try{saveState();}catch(e){}
       try{renderCycleTasks();}catch(e){}
       try{if(typeof renderDailyTaskList==='function')renderDailyTaskList();}catch(e){}
       try{if(typeof renderDaily==='function')renderDaily();}catch(e){}
       closeModal();
-      if(typeof toast==='function')toast('🔄 已重置：清除 '+removed+' 条未完成任务，重新生成 '+filled+' 条');
+      if(typeof toast==='function')toast('🔄 已重置：清除 '+removed+' 条未完成任务（保留已完成），重新生成 '+filled+' 条');
     });
 }
 /* 统一入口：按 hash 顺序处理所有随机任务，共享当日全局额度 */
@@ -4450,7 +4449,7 @@ var crCapsDraft=[1,1,1,1,1,1,0];
 function setCrCap(i,v){
   var cfg=rcCfgInit();
   if(cfg.locked){renderCycleTasks();return;}
-  var c=cfg.caps.slice();c[i]=Math.max(0,Math.min(3,parseInt(v,10)||0));cfg.caps=c;
+  var c=cfg.caps.slice();c[i]=Math.max(0,Math.min(5,parseInt(v,10)||0));cfg.caps=c;
   try{saveState();}catch(e){}
   renderCycleTasks();
 }
@@ -4521,7 +4520,7 @@ function renderRandomCycleList(){
     capsBox.innerHTML=dy.map(function(d,i){
       return '<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:'+(cfg.locked?'#8ea8c8':'#c9a2ff')+';background:#0d1725;border:1px solid '+(cfg.locked?'#1e2f47':'#5b4a86')+';border-radius:8px;padding:4px 8px;">周'+d+
         '<select '+(cfg.locked?'disabled':'')+' onchange="setCrCap('+i+',this.value)" style="border:none;background:transparent;font-size:12px;color:'+(cfg.locked?'#8ea8c8':'#dbe7f6')+';background:#0d1725;">'+
-        [0,1,2,3].map(function(n){return '<option value="'+n+'" '+(gcaps[i]===n?'selected':'')+'>'+n+'</option>';}).join('')+
+        [0,1,2,3,4,5].map(function(n){return '<option value="'+n+'" '+(gcaps[i]===n?'selected':'')+'>'+n+'</option>';}).join('')+
         '</select></label>';
     }).join('');
     var lk=document.getElementById('cr-caps-lock');
@@ -4533,7 +4532,7 @@ function renderRandomCycleList(){
   var sumMin=0,dowW=0;
   list.forEach(function(o){sumMin+=Math.max(0,parseInt(o.ct.minPerWeek,10)||0);});
   (cfg.caps||[]).forEach(function(v){dowW+=v;});
-  var loadWarn=(sumMin>dowW)?('<div style="border:1px solid rgba(255,138,128,.45);background:rgba(255,59,48,.08);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.6;color:#ffb3aa;">⚠️ 每周最少合计 <b>'+sumMin+'</b> 次，已超过全局单日上限的周合计 <b>'+dowW+'</b> 次：本周可能无法全部生成。<br>请减少某些任务的「每周最少」或提高单日上限（每天最多 3）；未完成的会进入「未完成任务再生成」池继续补。</div>'):'';
+  var loadWarn=(sumMin>dowW)?('<div style="border:1px solid rgba(255,138,128,.45);background:rgba(255,59,48,.08);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.6;color:#ffb3aa;">⚠️ 每周最少合计 <b>'+sumMin+'</b> 次，已超过全局单日上限的周合计 <b>'+dowW+'</b> 次：本周可能无法全部生成。<br>请减少某些任务的「每周最少」或提高单日上限（每天最多 5）；未完成的会进入「未完成任务再生成」池继续补。</div>'):'';
   var days=['周一','周二','周三','周四','周五','周六','周日'];
   var wk=rcWeekStartKey(parseDateOnly(todayStr())||Date.now());
   var html='';
@@ -5068,7 +5067,7 @@ function recalcLuckyMarks(){
     if(!pool.length)break;
     const prefer=pool.filter(t=>!t.completed);
     const pick=(prefer.length?prefer:pool)[Math.floor(Math.random()*(prefer.length?prefer:pool).length)];
-    if(hasPassive(9)){
+    if(hasPassive(9)||hasEvolveAttr('ea_mutate')){
       setTaskInfected(pick);
     }else pick.lucky=true;
     marked.push(pick);
@@ -5131,13 +5130,13 @@ function confirmTasks(){
     }
     const ps=getPassiveState();
     state.todayTasks.forEach(t=>{t.infected=false;t.infectDeadline=0;t.infectSuccess=false;t.infectFailed=false;});
-    if(hasPassive(9)){
+    if(hasPassive(9)||hasEvolveAttr('ea_mutate')){
       state.todayTasks.forEach(t=>{if(t.lucky){t.lucky=false;setTaskInfected(t);}});
       ps.infectSuccess=false;ps.infectFailed=false;
     }
     const firstTag=getTag(state.todayTasks[0]&&state.todayTasks[0].tagId);
     state.fpMarks={tagId:(hasPotential(31)&&firstTag)?state.todayTasks[0].tagId:'',category:firstTag?firstTag.path[Math.max(0,firstTag.path.length-2)]:''};
-    if(hasPotential(3)){const rec=state.todayTasks.find(t=>{const tag=getTag(t.tagId);return tag&&(tag.path.join(' ').indexOf('背诵')>-1||tag.path.join(' ').indexOf('输出')>-1);});if(rec)rec.potentialMark3=true;}
+    if(hasPotential(3)){state.todayTasks.filter(function(t){const tag=getTag(t.tagId);return tag&&(tag.path.join(' ').indexOf('背诵')>-1||tag.path.join(' ').indexOf('输出')>-1);}).forEach(function(t){t.potentialMark3=true;});}
     if(hasPotential(9)){const candidates=state.todayTasks.filter(t=>!t.completed);candidates.slice(0,3).forEach(t=>t.wanted=true);}
     /* v1.4.8: 逆境追赶改为第1栏选后直接给3次免罚修改，不再按完成率判定 */
 // 乱斗锁定类标记：8号摆脱危机 + 12号异界猎手支援
@@ -5257,10 +5256,12 @@ function updateMailBadge(){const b=document.getElementById('mail-badge');if(!b)r
 function showMailNotification(m){const box=document.getElementById('notif-container');if(!box)return;const card=document.createElement('div');card.className='notif-card';card.style.borderLeftColor='#ff9500';card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><span class="notif-title">📮 新邮件 · '+m.title+'</span><span style="font-size:16px;color:#3d5878;line-height:1;cursor:pointer;" onclick="event.stopPropagation();this.parentElement.parentElement.remove();">×</span></div><div class="notif-body">'+m.body+'</div><div class="notif-reward">点击打开邮箱</div>';card.onclick=()=>{switchPage('mail');card.remove();};box.appendChild(card);requestAnimationFrame(()=>card.classList.add('show'));setTimeout(()=>{card.classList.add('hide');setTimeout(()=>card.remove(),300);},6000);}
 function notifyNewMails(){state.mailSeen=state.mailSeen||[];if(!state.mailSeenMigrated){(state.mailbox||[]).forEach(m=>{if(state.mailSeen.indexOf(m.id)===-1)state.mailSeen.push(m.id);});state.mailSeenMigrated=true;saveState();return;}(state.mailbox||[]).forEach(m=>{if(state.mailSeen.indexOf(m.id)===-1){state.mailSeen.push(m.id);showMailNotification(m);}});saveState();}
 function mailItemsHtml(m){
-  const _map={slot_trial:'全功能体验卡',potential_trial:'潜能体验卡',evolve_trial:'进化模式体验卡',passive_duration:'被动体验持续卡',draw_ticket:'属性抽取券',change_ticket:'属性变更券',reroll_ticket:'特殊属性重铸券',brawl_vip:'乱斗特权券',sp_core:'精研核心',ult_upgrade:'终极改装包',ult_undo:'终极升级撤销卡',direct_up:'直接升级',exp12:'1.2倍经验卡',exp15:'1.5倍经验卡',exp2:'2倍经验卡',exp25:'2.5倍经验卡',exp3:'3倍经验卡',talent_extra:'天赋额外抽取',tokens:'代币'};
-  const _icon={slot_trial:'🎟️',potential_trial:'🧪',evolve_trial:'🧬',passive_duration:'⏳',draw_ticket:'🎟️',change_ticket:'🎫',reroll_ticket:'🔮',brawl_vip:'👑',sp_core:'💠',ult_upgrade:'🏆',ult_undo:'🎫',direct_up:'🔧',exp12:'⚡',exp15:'⚡',exp2:'⚡',exp25:'⚡',exp3:'⚡',talent_extra:'🌟',tokens:'🪙'};
+  const _map={slot_trial:'全功能体验卡',potential_trial:'潜能体验卡',evolve_trial:'进化模式体验卡',passive_duration:'被动体验持续卡',draw_ticket:'属性抽取券',change_ticket:'属性变更券',reroll_ticket:'特殊属性重铸券',brawl_vip:'乱斗特权券',sp_core:'精研核心',ult_upgrade:'终极改装包',ult_undo:'终极升级撤销卡',direct_up:'直接升级',exp12:'1.2倍经验卡',exp15:'1.5倍经验卡',exp2:'2倍经验卡',exp25:'2.5倍经验卡',exp3:'3倍经验卡',talent_extra:'天赋额外抽取',tokens:'代币',parts_pack:'材料包',points:'积分',blackCoin:'黑币',black_coin:'黑币',bc:'黑币',lotteryCoupon:'特惠代金券',coupon:'特惠代金券',dice:'神秘骰子',exclusive:'专属功能',mark:'训练印记',medal:'冲刺奖章',badge:'全勤徽章',peak:'巅峰凭证'};
+  const _icon={slot_trial:'🎟️',potential_trial:'🧪',evolve_trial:'🧬',passive_duration:'⏳',draw_ticket:'🎟️',change_ticket:'🎫',reroll_ticket:'🔮',brawl_vip:'👑',sp_core:'💠',ult_upgrade:'🏆',ult_undo:'🎫',direct_up:'🔧',exp12:'⚡',exp15:'⚡',exp2:'⚡',exp25:'⚡',exp3:'⚡',talent_extra:'🌟',tokens:'🪙',parts_pack:'📦',points:'💰',blackCoin:'⚫',black_coin:'⚫',bc:'⚫',lotteryCoupon:'🎫',coupon:'🎫',dice:'🎲',exclusive:'🧩',mark:'🧊',medal:'🏅',badge:'📛',peak:'🎖️'};
+  function label(k){var b=String(k).replace(/^__/,'');var mm=/^mat:(.*)$/.exec(b);if(mm)b=mm[1];return b;}
   return Object.keys(m.items||{}).map(function(k){
-    return '<span style="font-size:11px;padding:2px 6px;border-radius:6px;background:#f2f2f7;color:#6e6e73;">'+(_icon[k]||'🎁')+' '+(_map[k]||k)+' × '+m.items[k]+'</span>';
+    var b=label(k);
+    return '<span style="font-size:11px;padding:2px 6px;border-radius:6px;background:#f2f2f7;color:#6e6e73;">'+(_icon[b]||_icon[k]||'🎁')+' '+(_map[b]||_map[k]||b)+' × '+m.items[k]+'</span>';
   }).join(' ');
 }
 function renderMailPage(){
@@ -5758,7 +5759,7 @@ function applyPassiveProtection(gross,effective,dryRun){
 }
 function applyEmergencyEvacuation(){
   const ps=getPassiveState();if(!hasPassive(14)||ps.evacUsed)return null;
-  const idx=state.todayTasks.findIndex(t=>!t.completed&&t.tagId&&t.fromCycle!=='yes');
+  const idx=state.todayTasks.findIndex(t=>!t.completed&&t.tagId&&!t.fromCycle);
   const t=state.todayTasks[idx];
   if(!t||t.infected||t.fromCycle)return null;
   const d=new Date();d.setDate(d.getDate()+1);
@@ -5772,9 +5773,31 @@ function tHour(t){return new Date(t.doneAt||Date.now()).getHours();}
 function isWdReviewTag(tag){if(!tag)return false;const last=tag.path[tag.path.length-1]||'';return last.indexOf('旧list重刷')>-1||last.indexOf('新轮次')>-1;}
 function attrBoostBrawl(){try{return state.todayMode==='brawl'&&!!calcTalentMods()[33];}catch(e){return false;}}
 function brwAmp(){let a=attrBoostBrawl()?1.1:1;const w=state.talentWall;if(w&&w.id&&Date.now()<w.until)a*=0.3;return a;}
+function fusionOwnBoost(t,own){
+  try{
+    if(!calcBrawlMods().hasFusion)return 0;
+    const fid=(state.fusionAssign&&t.tagId)?state.fusionAssign[t.tagId]:null;
+    if(!fid)return 0;
+    const A=1.25;
+    const done=getCompletedTasks().slice().sort(function(a,b){return (a.doneAt||0)-(b.doneAt||0);});
+    const di=done.indexOf(t),first=done[0];
+    switch(fid){
+      case 1:return Math.round(own*0.1*(di+1)*A);
+      case 4:{let chain=0,prev=null;for(let i=0;i<done.length;i++){const d=done[i];if(d.tagId===prev)chain++;else chain=1;prev=d.tagId;if(d===t)break;}return chain>=2?Math.round(own*0.2*A):0;}
+      case 5:{const sk=state.brawlSkills;return (sk&&(t.doneAt||0)>=sk.agentPressAt&&(t.doneAt||0)<=sk.agentUntil)?Math.round(own*0.2*A):0;}
+      case 6:return (first===t)?Math.round(own*A):0;
+      case 11:return (Math.random()<0.8)?Math.round(own*0.5*A):0;
+      case 17:return Math.round(own*0.1*A);
+      case 20:{const allDone=state.todayTasks.every(function(x){return x.completed&&x.baseEp!=='';});if(!allDone)return 0;const last=done[done.length-1];return (last===t)?Math.round(own*A):0;}
+      case 23:{const grp=state.todayTasks.filter(function(x){return x.tagId===t.tagId;});return grp.length>=2?Math.round(own*Math.min(1,0.2*(grp.length-1))*A):0;}
+      case 25:return t.lucky?Math.round(own*0.2*A):0;
+      default:return 0;
+    }
+  }catch(e){return 0;}
+}
 function pasAmp(){try{return (state.todayMode==='classic'&&calcTalentMods()[33])?1.2:1;}catch(e){return 1;}}
 function deletedTaskDeduction(){try{var today=new Date().toDateString();if(!state.deletedToday||state.deletedToday.date!==today)return 0;return (state.deletedToday.items||[]).reduce(function(s,d){return s+Math.round((d.maxEp||0)*0.1);},0);}catch(e){return 0;}}
-function isDiscardReviewTag(tag){if(!tag)return false;const last=tag.path[tag.path.length-1]||'';return (last.indexOf('刷题')>-1&&last.indexOf('改错')>-1)||last==='旧list重刷';}
+function isDiscardReviewTag(tag){if(!tag)return false;const last=tag.path[tag.path.length-1]||'';return last.indexOf('刷题')>-1||last.indexOf('改错')>-1||last.indexOf('备考')>-1||last==='旧list重刷';}
 
 function isErrClass(ty){return ty==='err'||ty==='st';}
 function talentTagsForTask(t,tm){
@@ -5932,7 +5955,7 @@ function endFlameRuntime(){
   f.active=false;
   f.endAt=Date.now();
   f.finalPenaltyEp=Math.round(f.deductedEp||0);
-  f.cdUntil=Date.now()+120*60000;
+  f.cdUntil=Date.now()+applySkillCd(120*60000);
   saveState();
   return f;
 }
@@ -6313,7 +6336,7 @@ function activateAgent(){
   showModal('🕵️ 发动特工','接下来 <b>90分钟</b> 内完成的任务，每个额外获得 <b>+20% EP</b>。<br><br>效果结束后进入90分钟冷却。',function(){
     sk.agentPressAt=Date.now();
     sk.agentUntil=sk.agentPressAt+applySkillDuration(90*60000);
-    sk.agentCdUntil=sk.agentPressAt+applySkillCd(180*60000);
+    sk.agentCdUntil=sk.agentPressAt+applySkillCd(90*60000);
    saveState();updateBrawlUI();renderDailySkills();closeModal();
   });
 }
@@ -6324,7 +6347,7 @@ function activateStealth(){
   showModal('🥷 发动隐身','接下来 <b>40分钟内完成</b> 的任务，其 EP 不足标签上限的部分按 <b>40%</b> 扣除（减免60%）。<br><br>效果结束后进入120分钟冷却。',function(){
     sk.stealthPressAt=Date.now();
     sk.stealthUntil=sk.stealthPressAt+applySkillDuration(40*60000);
-    sk.stealthCdUntil=sk.stealthPressAt+applySkillCd(160*60000);
+    sk.stealthCdUntil=sk.stealthPressAt+applySkillCd(120*60000);
     saveState();updateBrawlUI();renderDailySkills();closeModal();
   });
 }
@@ -6454,11 +6477,13 @@ function submitDaily(){
       let _d=0;
       const _raw=(parseInt(t.baseEp)||0)+(parseInt(t.qualityEp)||0);
       if(getPassiveState().infectFailed&&!t.infected){const v=-Math.round(exOwn*0.5);_d+=v;addSTDetail(t,'功能·母体威慑（病毒爆发·其余任务减半）',v);}
-      let _rate=0;
-      if(t.lucky){_rate=0.2;if(calcBrawlMods().hasLuckyBoost)_rate+=0.2;if(t.pinned)_rate=_rate/2;}
+      let _rate=0,_firstEnh=null;
+      if(mods.hasEnhanced){_firstEnh=state.todayTasks.filter(function(x){return x.enhanced&&x.completed&&x.baseEp!=='';}).sort(function(a,b){return (a.doneAt||0)-(b.doneAt||0);})[0]||null;}
+      if(t.lucky||(mods.hasEnhanced&&t===_firstEnh)){_rate=0.2;if(calcBrawlMods().hasLuckyBoost)_rate+=0.2;if(t.pinned)_rate=_rate/2;}
       if(_rate>0){const v=Math.round(_raw*_rate);_d+=v;addSTDetail(t,'功能·幸运任务 +'+Math.round(_rate*100)+'%',v);}
       if(mods.hasOvercap){const _tg=getTag(t.tagId,t);if(_tg){const _fl=Math.round(_tg.maxEp*0.7);if(exOwn+_d<_fl){const v=_fl-exOwn-_d;_d+=v;addSTDetail(t,'乱斗·超额（该任务补足至70%）',v);}}}
       if(t.completed&&t.baseEp!==''&&(state.exState.demonWindows||[]).some(function(w){return (t.doneAt||0)>=w-20*60000&&(t.doneAt||0)<=w;})){const _tg2=getTag(t.tagId,t);if(_tg2){const _gap2=_tg2.maxEp-exOwn;if(_gap2>0){const v=Math.round(_gap2*0.1);_d+=v;addSTDetail(t,'专属·善恶之交（恶魔·扣减-10%）',v);}}}
+      try{const _fb=fusionOwnBoost(t,exOwn);if(_fb){_d+=_fb;addSTDetail(t,'乱斗·融合专属（+25%）',_fb);}}catch(e){}
       t._leDelta=_d;
     }
     exOwn+=t._leDelta||0;
@@ -6565,8 +6590,6 @@ function submitDaily(){
   if(mods.hasBlood&&firstDone){
     bloodBonus=ownOf(firstDone);addSTDetail(firstDone,'乱斗·第一滴血',bloodBonus);
   }
-  // 15号超额：已完成任务maxEp总和（保底用）
-  let doneMaxSum=0;
   // 20号最后的幸存者：全部完成时，最后完成的任务+100%
   if(mods.hasSurvivor&&state.todayTasks.length&&state.todayTasks.every(function(x){return x.completed&&x.baseEp!=='';})){
     const _last=state.todayTasks.slice().sort(function(a,b){return (b.doneAt||0)-(a.doneAt||0);})[0];
@@ -6639,12 +6662,12 @@ function submitDaily(){
   // 有效原始EP（豁免部分的EP不参惩罚）
   grossRawEp=Math.max(0,Math.round((grossRawEp+tal.finalAdd)*tal.finalMult));
   grossRawEp=Math.max(0,Math.round(grossRawEp*fp.postMult)+fp.postAdd);
-  if(hasPotential(10)&&grossRawEp>1200)grossRawEp+=500;
   if(attrBoostBrawl())grossRawEp=Math.max(0,Math.round(grossRawEp*0.94));
   if(!isFinite(grossRawEp)){try{window.__dedNaN={gross:true,tasks:state.todayTasks.map(function(x){return {id:x.tagId,base:x.baseEp,q:x.qualityEp,c:!!x.completed};})};}catch(e){} grossRawEp=0;}
   let effectiveRawEp=Math.round((grossRawEp-exemptSum-deletedTaskDeduction())*(1-penaltyTotal))+exemptSum;
   if(!isFinite(effectiveRawEp))effectiveRawEp=0;
   if(effectiveRawEp<0)effectiveRawEp=0;
+  if(hasPotential(10)&&effectiveRawEp>1200)effectiveRawEp+=500;
   /* v2.36 进化·幸存者：扣减减少 60% 之外，再返还「减少部分」的 30% */
   if(evo.on&&evo.survive){
     unfinished.forEach(function(u){
@@ -6719,7 +6742,6 @@ function submitDaily(){
  if(fp.minEp)previewFinal=Math.max(previewFinal,fp.minEp);
  
  
- if(mods.hasOvercap&&doneMaxSum>0){const _floor=Math.round(doneMaxSum*0.7);if(previewFinal<_floor){overcapBonus=_floor-previewFinal;previewFinal=_floor;}}
  const markedWar=doneList.some(t=>t.warMarked),remainLoss=Math.max(0,grossRawEp-effectiveRawEp);
  if(hasPassive(2)&&markedWar&&remainLoss>0)previewFinal+=Math.round(remainLoss*0.4*pasAmp());
  const preview=calcAutoPoints(previewFinal,state.totalEP,state.totalEP+previewFinal);
@@ -6735,7 +6757,7 @@ function submitDaily(){
     +(state._supplyRefund?'<br>🎒 防御补给返还：+'+state._supplyRefund+' EP':'')
     +(mods.hasSteelClaw?'<br>🐾 钢铁利爪：未完成惩罚 +20%':'')
     +(mods.hasHarden?'<br>🛡️ 硬化：扣减 -45%':'')
-    +(mods.hasOvercap?'<br>📊 超额：完成所得不足max总和70%时补足至70%':'')
+    +(mods.hasOvercap?'<br>📊 超额：已完成任务所得不足标签max的70%时补足至70%':'')
     +(mods.hasClone?'<br>🧫 复制感染：已完成EP锚定首任务 · 惩罚按首任务标签':'')
     +(mods.hasInsurance?'<br>🎯 保底局：扣减上限 50% · 保底 550':'')
     +(growthBonus>0?'<br>📈 过度增长：+'+Math.round(growthPct*100)+'%（+'+growthBonus+' EP）':'')
@@ -6904,6 +6926,12 @@ const detailAmount=v=>v>0?'+'+v:String(v);
       if(typeof selectedBrawlIdx!=='undefined')selectedBrawlIdx=0;
     }catch(e){}
     if(state.brawlSkills)state.brawlSkills.exemptTagId=null;
+    /* 手动结算后统一清空所有特殊玩法状态，防止第二天/换玩法后残留生效 */
+    try{
+      state.evolve={path:'',lv:1,attrs:[],boilUntil:0,boilCdUntil:0,stealthUntil:0,stealthCdUntil:0,bountyIdx:-1,hopeIdx:-1,cloneAnchor:-1,cloneAnchorIdx:-1,ultimate:'',lv9At:0,lv10At:0};state.evolveDate=today;
+      state.potential={drawn:[],hist:[],candidates:[],candidateSlot:null,refreshLeft:3,fourthEligibleAt:0};state.potentialActiveDate=today;state.potentialEditLeft=0;
+      state.todayMode='classic';state.modeDate=today;state.modeLocked=false;if(typeof pendingMode!=='undefined')pendingMode=null;
+    }catch(e){}
     document.getElementById('daily-tokens').value='';
     saveState();
     updateTopBar();
@@ -8155,7 +8183,7 @@ function claimDayTrack(cupIdx,idx){
   if(!_canClaimTier(arr,idx,score,th)){alert('尚未达到该段要求，或需要按顺序领取');return;}
   arr[idx]=true;
   if(dci.type==='points'){grantRW({points:DAY_POINTS_RW[idx]});}
-  else{state.tagMats=state.tagMats||{};state.tagMats[dci.tagId]=state.tagMats[dci.tagId]||{mark:0,medal:0,badge:0,peak:0};state.tagMats[dci.tagId][dci.type]=(state.tagMats[dci.tagId][dci.type]||0)+DAY_MAT_RW[idx];}
+  else{var gm=migrateGlobalMats();gm[dci.type]=(Number(gm[dci.type])||0)+DAY_MAT_RW[idx];}
   saveState();updateTopBar();updateShopUI();renderCupUI();
   showGainModal('🏆 日杯'+(cupIdx?'②':'①')+'第'+(idx+1)+'段达成',rwLines(dci.type==='points'?{points:DAY_POINTS_RW[idx]}:{[dci.type]:DAY_MAT_RW[idx]}),score+' 分');
 }
@@ -8282,6 +8310,7 @@ function upNextTxt(k,lv,up){
   return upEffTxt(k,u2);
 }
 
+function mergeRW(rwArr,rank){var it={};for(var i=rank;i<rwArr.length;i++){var rw=rwArr[i];for(var k in rw)it[k]=(Number(it[k])||0)+Number(rw[k]);}return it;}
 function grantCumulative(rwArr,rank){for(let i=rank;i<rwArr.length;i++)grantRW(rwArr[i]);}
 function fmtRW(rw){return Object.keys(rw).map(function(k){return (GAIN_NAMES[k]||k)+'×'+rw[k];}).join('、');}
 function cupLadder(th,rwArr){
@@ -8333,10 +8362,10 @@ function _canClaimTier(arr,i,score,th){return i===0?!arr[i]&&score>=th[i]:(!arr[
 function _tierButtons(arr,score,th,rw,fn,labels){let h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">';th.forEach(function(t,i){const ok=_canClaimTier(arr,i,score,th);h+='<button class="btn-secondary" style="font-size:11px;padding:7px;'+(arr[i]?'opacity:.55;background:#34c75915;border-color:#34c759;':ok?'border-color:#007aff;background:#007aff10;':'opacity:.45')+'" '+(ok?'onclick="'+fn+'('+i+')"':'disabled')+'>'+(arr[i]?'✅ ':'第'+(i+1)+'段 ')+score+'/'+t+'<br><b>'+(labels?labels(i):JSON.stringify(rw[i]))+'</b></button>';});return h+'</div>';}
 function _matLabel(mat,i){return MAT_TYPES.find(x=>x[0]===mat)[1]+' × '+DAY_MAT_RW[i];}
 function getDayCupClaims(){state.dayCupClaims=state.dayCupClaims||{};return state.dayCupClaims;}
-function claimDayTier(kind,idx){const dci=getDayCupInfo();const key=dci.dateStr;const score=cupScoreFor(dci.tagId,[key]);const store=getDayCupClaims();store[key]=store[key]||{};const th=kind==='points'?DAY_POINTS_TIERS:DAY_MAT_TIERS;const arr=_claimArr(store[key],kind,8);if(!_canClaimTier(arr,idx,score,th)){alert('尚未达到该段要求，或需要按顺序领取');return;}arr[idx]=true;if(kind==='points'){grantRW({points:DAY_POINTS_RW[idx]});}else{state.tagMats=state.tagMats||{};state.tagMats[dci.tagId]=state.tagMats[dci.tagId]||{mark:0,medal:0,badge:0,peak:0};state.tagMats[dci.tagId][kind]=(state.tagMats[dci.tagId][kind]||0)+DAY_MAT_RW[idx];}saveState();updateTopBar();updateShopUI();renderCupUI();showGainModal('🏆 日杯第'+(idx+1)+'段达成',rwLines(kind==='points'?{points:DAY_POINTS_RW[idx]}:{[kind]:DAY_MAT_RW[idx]}),score+' 分');}
+function claimDayTier(kind,idx){const dci=getDayCupInfo();const key=dci.dateStr;const score=cupScoreFor(dci.tagId,[key]);const store=getDayCupClaims();store[key]=store[key]||{};const th=kind==='points'?DAY_POINTS_TIERS:DAY_MAT_TIERS;const arr=_claimArr(store[key],kind,8);if(!_canClaimTier(arr,idx,score,th)){alert('尚未达到该段要求，或需要按顺序领取');return;}arr[idx]=true;if(kind==='points'){grantRW({points:DAY_POINTS_RW[idx]});}else{var gm=migrateGlobalMats();gm[kind]=(Number(gm[kind])||0)+DAY_MAT_RW[idx];}saveState();updateTopBar();updateShopUI();renderCupUI();showGainModal('🏆 日杯第'+(idx+1)+'段达成',rwLines(kind==='points'?{points:DAY_POINTS_RW[idx]}:{[kind]:DAY_MAT_RW[idx]}),score+' 分');}
 function bountyScoreFor(tagId,dates){let count=0,q=0,qmax=0;(state.dailyHistory||[]).forEach(function(d){if(dates.indexOf(normHistDate(d.date))===-1)return;(d.tasks||[]).forEach(function(t){if(t.completed&&cupTagOf(t.swapTagId||t.tagId)===tagId){count++;const tag=getTag(t.tagId);const quality=parseInt(t.qualityEp)||0;if(tag&&tag.maxEp>0){q+=quality;qmax+=tag.maxEp;}}});});const qpct=qmax>0?Math.round(q/qmax*100):0;return count*100+qpct;}
 function claimBountyTier(idx){const cs=getCupState();if(!cs.enrolled){alert('请先报名本周悬赏杯');return;}const score=bountyScoreFor(cs.tagId,getWeekDates(cs.weekKey));state.weekBountyClaims=state.weekBountyClaims||{};const arr=_claimArr(state.weekBountyClaims,cs.weekKey,8);if(!_canClaimTier(arr,idx,score,WEEK_BOUNTY_TIERS)){alert('尚未达到该段要求，或需要按顺序领取');return;}arr[idx]=true;grantRW(WEEK_BOUNTY_RW[idx]);saveState();updateTopBar();updateShopUI();renderCupUI();showGainModal('🎯 周悬赏第'+(idx+1)+'段达成',rwLines(WEEK_BOUNTY_RW[idx]),score+' 分');}
-function claimLargeTier(idx){const lc=getLimitedCup();if(!lc||!lc.enrolled){alert('请先报名大型赛事');return;}const score=cupScoreFor(lc.tagId,limitedDates());state.largeCupClaims=state.largeCupClaims||{};const key=String(lc.from);const arr=_claimArr(state.largeCupClaims,key,10);if(!_canClaimTier(arr,idx,score,LARGE_TIERS)){alert('尚未达到该段要求，或需要按顺序领取');return;}if(idx===9){showModal('🏆 终极奖励二选一','大型赛事第10段达成：请选择最终奖励。<br><br><select id="large-final-select" style="width:100%;padding:8px;border:1px solid #d1d1d6;border-radius:8px;"><option value="ult_upgrade">🏆 终极改装包 ×1</option><option value="sp_core">💠 精研核心 ×3</option></select>',function(){const v=document.getElementById('large-final-select').value;arr[idx]=true;grantRW({tokens:120,brawl_vip:1,[v]:v==='sp_core'?3:1});saveState();updateTopBar();updateShopUI();renderCupUI();closeModal();showGainModal('🏆 大型赛事第10段达成',rwLines({tokens:120,brawl_vip:1,[v]:v==='sp_core'?3:1}),score+' 分');});return;}arr[idx]=true;grantRW(LARGE_RW[idx]);saveState();updateTopBar();updateShopUI();renderCupUI();showGainModal('🏆 大型赛事第'+(idx+1)+'段达成',rwLines(LARGE_RW[idx]),score+' 分');}
+function claimLargeTier(idx){const lc=getLimitedCup();if(!lc||!lc.enrolled){alert('请先报名大型赛事');return;}const score=cupScoreFor(lc.tagId,limitedDates());state.largeCupClaims=state.largeCupClaims||{};const key=String(lc.from);const arr=_claimArr(state.largeCupClaims,key,10);if(!_canClaimTier(arr,idx,score,LARGE_TIERS)){alert('尚未达到该段要求，或需要按顺序领取');return;}if(idx===9){showModal('🏆 终极奖励二选一','大型赛事第10段达成：请选择最终奖励。<br><br><select id="large-final-select" style="width:100%;padding:8px;border:1px solid #d1d1d6;border-radius:8px;"><option value="ult_upgrade">🏆 终极改装包 ×1</option><option value="sp_core">💠 精研核心 ×3</option></select>',function(){const v=document.getElementById('large-final-select').value;arr[idx]=true;saveState();updateTopBar();updateShopUI();renderCupUI();closeModal();var items={'__tokens':120,'brawl_vip':1};items[v]=v==='sp_core'?3:1;if(window.__cupMail){__cupMail('🏆 大型赛事第10段奖励 · 已发放至邮箱','大型赛事终极奖励已通过邮件发放，请前往邮箱领取附件。',items);}else{var g={tokens:120,brawl_vip:1};g[v]=v==='sp_core'?3:1;grantRW(g);showGainModal('🏆 大型赛事第10段达成',rwLines(g),score+' 分');}});return;}arr[idx]=true;grantRW(LARGE_RW[idx]);saveState();updateTopBar();updateShopUI();renderCupUI();showGainModal('🏆 大型赛事第'+(idx+1)+'段达成',rwLines(LARGE_RW[idx]),score+' 分');}
 /* ===== 双周标签杯（两周·双标签·10段） ===== */
 const BI_TIERS=[400,1000,1800,2800,3900,5100,6400,7800,9300,11000];
 const BI_RW_BASE=[
@@ -9278,7 +9307,7 @@ function spTagNode(node,pathArr,sel){
   return '<details style="margin:5px 0;" '+(spTreeOpen(key,pathArr)?'open':'')+' ontoggle="markSPTreeOpen(\''+key+'\',this.open)"><summary style="cursor:pointer;font-size:12px;font-weight:700;padding:7px 9px;background:#f9f9fb;border:1px solid #e5e5ea;border-radius:8px;">'+pathArr.join(' · ')+'</summary><div style="padding:3px 0 3px 8px;">'+children+'</div></details>';
 }
 
-loadState();dailyResetCheck();try{updateBrawlConfirmBtn();}catch(e){}notifyNewMails();ensureV146Mail();notifyNewMails();getEnergy();getCupState();getRacing();updateMailBadge();settleDayCups();ensureCupNotices();checkLongMigration();checkCycleMigration();setInterval(function(){tickPassiveSpeed();arenaTick();if(document.getElementById('page-race').classList.contains('active'))renderArenaUI();updateBrawlUI();if(document.getElementById('page-potential').classList.contains('active'))updatePotentialUI();renderDailyAttrs();renderDailySkills();renderTalentBars();},1000);renderLongTasks();renderCycleTasks();updateTopBar();renderLock('talent');renderLock('potential');renderLock('brawl');renderLock('passive');updateTalentUI();updatePotentialUI();updateBrawlUI();updatePassiveUI();updateShopUI();updateDailyUI();renderTasks();renderAchievementUI();renderTalentBars();
+loadState();dailyResetCheck();try{updateBrawlConfirmBtn();}catch(e){}notifyNewMails();ensureV146Mail();notifyNewMails();getEnergy();getCupState();getRacing();updateMailBadge();settleDayCups();ensureCupNotices();checkLongMigration();checkCycleMigration();setInterval(function(){try{dailyResetCheck();}catch(e){}tickPassiveSpeed();arenaTick();if(document.getElementById('page-race').classList.contains('active'))renderArenaUI();updateBrawlUI();if(document.getElementById('page-potential').classList.contains('active'))updatePotentialUI();renderDailyAttrs();renderDailySkills();renderTalentBars();},1000);renderLongTasks();renderCycleTasks();updateTopBar();renderLock('talent');renderLock('potential');renderLock('brawl');renderLock('passive');updateTalentUI();updatePotentialUI();updateBrawlUI();updatePassiveUI();updateShopUI();updateDailyUI();renderTasks();renderAchievementUI();renderTalentBars();
 
 /* ===== 恢复的函数（构建期误删回补） ===== */
 function claimDayCup(){
@@ -9350,8 +9379,8 @@ function settleEndu(old){
   if(s<=0){old.settled=true;saveState();return;}
   old.settled=true;
   const tag=getTag(old.tagId);const rank=cupRank(s,[390,270,150]);const names=['冠军','亚军','季军','完赛'];
-  grantCumulative([{tokens:40,sp_core:1},{tokens:25},{tokens:15},{points:150}],rank);saveState();updateTopBar();updateShopUI();
-  sendSystemMail('🛞 耐力赛结算 · 【'+names[rank]+'】','双周耐力赛指定「'+cupName(state.biCup.tagIds[0])+'」等标签最终得分 '+s+'，奖励已发放。',{});
+  saveState();updateTopBar();updateShopUI();
+  sendSystemMail('🛞 耐力赛结算 · 【'+names[rank]+'】','双周耐力赛指定「'+cupName(state.biCup.tagIds[0])+'」等标签最终得分 '+s+'，奖励已发放。',mergeRW([{tokens:40,sp_core:1},{tokens:25},{tokens:15},{points:150}],rank));
 }
 function settleMonth(old){
   if(!old||!old.enrolled||old.settled)return;
@@ -9360,8 +9389,8 @@ function settleMonth(old){
   const dim=new Date(y,m+1,0).getDate();const dates=[];for(let i=1;i<=dim;i++){dates.push(y+'-'+String(m+1).padStart(2,'0')+'-'+String(i).padStart(2,'0'));}
   const ids=old.tagIds||[old.tagId];let s=0;ids.forEach(function(id){s+=cupScoreFor(id,dates);});
   const rank=cupRank(s,[6400,4400,2800]);const names=['冠军','亚军','季军','完赛'];
-  grantCumulative([{tokens:100,sp_core:1,draw_ticket:2},{tokens:60,draw_ticket:1},{tokens:30},{points:300}],rank);saveState();updateTopBar();updateShopUI();
-  sendSystemMail('🗓️ 月杯结算 · 【'+names[rank]+'】','月杯指定「'+ids.map(function(id){const t=getTag(id);return t?t.path.join('·'):'';}).join('、')+'」最终得分 '+s+'，奖励已发放。',{});
+  saveState();updateTopBar();updateShopUI();
+  sendSystemMail('🗓️ 月杯结算 · 【'+names[rank]+'】','月杯指定「'+ids.map(function(id){const t=getTag(id);return t?t.path.join('·'):'';}).join('、')+'」最终得分 '+s+'，奖励已发放。',mergeRW([{tokens:100,sp_core:1,draw_ticket:2},{tokens:60,draw_ticket:1},{tokens:30},{points:300}],rank));
 }
 function settleWeekCup(old){
   if(!old||!old.enrolled||old.settled)return;
@@ -9370,11 +9399,19 @@ function settleWeekCup(old){
   const s=cupScoreFor(old.tagId,getWeekDates(old.weekKey));
   const t=CUP_TIERS[(old.tier>=0?old.tier:0)];
   const rank=cupRank(s,t.th);const names=['冠军','亚军','季军','完赛'];
-  grantCumulative(t.rw,rank);saveState();updateTopBar();updateShopUI();
-  sendSystemMail('🏆 周杯结算 · 【'+names[rank]+'】','周杯（'+t.n+'档）指定「'+cupName(state.cupState.tagId)+'」最终得分 '+s+'（'+t.th.join('/')+'），名次奖励已发放。',{});
+  saveState();updateTopBar();updateShopUI();
+  sendSystemMail('🏆 周杯结算 · 【'+names[rank]+'】','周杯（'+t.n+'档）指定「'+cupName(state.cupState.tagId)+'」最终得分 '+s+'（'+t.th.join('/')+'），名次奖励已发放。',mergeRW(t.rw,rank));
 }
 function showGainModal(title,lines,sub){
-  _gainQueue.push({title:title,lines:lines||[],sub:sub||''});
+  lines=(lines||[]).filter(function(l){
+    if(!l||!l.length)return false;
+    var lb=String(l[0]||''),vl=String(l[1]||'');
+    if(/消耗/.test(lb))return false;      /* 消耗积分 / 消耗代币 / 消耗黑币 … */
+    if(/^-/.test(vl))return false;        /* -5 / -1⚡ / -300 … */
+    return true;
+  });
+  if(sub){sub=String(sub).replace(/消耗[^·]*·?/g,'').replace(/·\s*·/g,'·').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();}
+  _gainQueue.push({title:title,lines:lines,sub:sub||''});
   if(_gainBusy)return;
   _gainBusy=true;
   (function next(){
@@ -10306,12 +10343,9 @@ arenaSettleWeek=function(a){
   const rank=peers.findIndex(function(p){return p.isYou;});
   const tier=arenaTierOfRank(rank);
   const rw=arenaDivReward(a.division,tier);
-  grantRW(rw);
   a.settled=true;
   const rwText=rwLines(rw).map(function(x){return x[0]+' '+x[1];}).join('、');
-  sendSystemMail('🏁 赛季结算 · '+ARENA_DIV_NAMES[a.division]+' '+ARENA_TIER_NAMES[tier],'本赛季竞技积分 '+a.arenaPts+'，段位内排名第 '+(rank+1)+'，获得 '+ARENA_TIER_NAMES[tier]+' 档奖励（非累积）。<br><br>🎁 以下奖励已自动入账：'+rwText+'。',{});
-  const __mm=state.mailbox&&state.mailbox[state.mailbox.length-1];
-  if(__mm&&__mm.title.indexOf('🏁 赛季结算')===0)__mm.autoGranted=true;
+  sendSystemMail('🏁 赛季结算 · '+ARENA_DIV_NAMES[a.division]+' '+ARENA_TIER_NAMES[tier],'本赛季竞技积分 '+a.arenaPts+'，段位内排名第 '+(rank+1)+'，获得 '+ARENA_TIER_NAMES[tier]+' 档奖励（非累积）。<br><br>🎁 以下奖励已发放至邮箱附件，请前往邮箱领取：'+rwText+'。',rw);
   saveState();
   try{updateTopBar();updateShopUI();}catch(e){}
 };
@@ -15502,7 +15536,22 @@ window.showGainModal=function(title,lines,sub){
  if(title&&title.indexOf('结算完成')>-1){
   if(typeof __origGainModal==='function'){__origGainModal(title,lines,sub);return;}
  }
- gainPopup(lines,{kicker:(title||'').replace(/·?\s*恭喜获得/g,''),sub:sub});
+ /* v1.5.9：只显示获得，不显示消耗。按「负值 / 消耗关键词」过滤行，并清理 sub 里的消耗描述 */
+ var isCost=function(l){
+   if(!l||!l.length)return true;
+   var n=String(l[0]||''),v=String(l[1]===undefined?'':l[1]);
+   if(/消耗|能量|活动积分|已消耗|花费|支付|扣除|扣减/.test(n))return true;
+   if(/^-/.test(v)&&!/^-?\s*\+/.test(v))return true;              /* 纯负值 */
+   if(/^-[\d,.]+\s*[⚡🔥⏱️🪙💰💎⭐]?$/.test(v))return true;          /* -5 / -1⚡ 等 */
+   return false;
+ };
+ var clean=[];var droppedCost=false;
+ (lines||[]).forEach(function(l){ if(isCost(l)){droppedCost=true;} else clean.push(l); });
+ if(droppedCost){
+   /* 去掉 sub 里「消耗/花费」片段 */
+   if(sub){sub=String(sub).replace(/消耗[^·；;]*([·；;]|$)/g,'').replace(/花费[^·；;]*([·；;]|$)/g,'').replace(/[·；;]\s*$/,'').trim();}
+ }
+ gainPopup(clean,{kicker:(title||'').replace(/·?\s*恭喜获得/g,''),sub:sub});
 };
 
 /* ---------- 全局入账拦截 ---------- */
@@ -16303,7 +16352,7 @@ try{T();}catch(e){}
 (function(){
 'use strict';
 
-try{document.title='考研成长系统 v1.5.8.4「单词时代」';}catch(e){}
+try{document.title='考研成长系统 v1.5.9「增益可视」';}catch(e){}
 try{Array.prototype.forEach.call(document.querySelectorAll('span'),function(s){if((s.textContent||'').indexOf('UI-v2.4')>-1)s.textContent='1.5.4';});}catch(e){}
 
 /* ---------- ② 公告栏 ---------- */
@@ -20812,27 +20861,37 @@ function __RAW_v2claimable(c){
 function v2claimable(){try{return __RAW_v2claimable.apply(this,arguments);}catch(err){__v2err('v2claimable',err);}}
 function __RAW_v2grant(s){
  if(!s||s==='-')return;
- var inv=state.inventory=state.inventory||{};var mats=migrateGlobalMats();
+ var items={};
  s.split('+').forEach(function(tok){
   tok=tok.trim();if(!tok||tok==='-')return;
   var m;
-  if(m=tok.match(/^(\d+)积分$/))state.points+=+m[1];
-  else if(m=tok.match(/^(\d+)代币$/))state.tokens+=+m[1];
-  else if(m=tok.match(/^代币(\d+)$/))state.tokens+=+m[1];
-  else if(m=tok.match(/^黑币(\d+)$/))state.blackCoin=(state.blackCoin||0)+ +m[1];
-  else if(m=tok.match(/^(\d+)黑币$/))state.blackCoin=(state.blackCoin||0)+ +m[1];
-  else if(m=tok.match(/^黑币×(\d+)$/))state.blackCoin=(state.blackCoin||0)+ +m[1];
-  else if(m=tok.match(/^💠×?(\d+)$/))inv.sp_core=(inv.sp_core||0)+ +m[1];
-  else if(m=tok.match(/^材料包×(\d+)$/))inv.parts_pack=(inv.parts_pack||0)+ +m[1];
-  else if(m=tok.match(/^直接升级×(\d+)$/))inv.direct_up=(inv.direct_up||0)+ +m[1];
-  else if(m=tok.match(/^属性抽取券×(\d+)$/))inv.draw_ticket=(inv.draw_ticket||0)+ +m[1];
-  else if(m=tok.match(/^属性变更券×(\d+)$/))inv.change_ticket=(inv.change_ticket||0)+ +m[1];
-  else if(m=tok.match(/^重铸券×(\d+)$/))inv.reroll_ticket=(inv.reroll_ticket||0)+ +m[1];
-  else if(m=tok.match(/^1\.2倍经验卡$/))inv.exp12=(inv.exp12||0)+1;
-  else if(m=tok.match(/^1\.5倍经验卡×(\d+)$/))inv.exp15=(inv.exp15||0)+ +m[1];
-  else if(m=tok.match(/^(\d+)(训练印记|冲刺奖章|全勤徽章|巅峰凭证)$/)){var k={'训练印记':'mark','冲刺奖章':'medal','全勤徽章':'badge','巅峰凭证':'peak'}[m[2]];mats[k]=(mats[k]||0)+ +m[1];}
-  else if(m=tok.match(/^(训练印记|冲刺奖章|全勤徽章|巅峰凭证)×(\d+)$/)){var k2={'训练印记':'mark','冲刺奖章':'medal','全勤徽章':'badge','巅峰凭证':'peak'}[m[1]];mats[k2]=(mats[k2]||0)+ +m[2];}
+  if(m=tok.match(/^(\d+)积分$/))items.__points=(items.__points||0)+ +m[1];
+  else if(m=tok.match(/^(\d+)代币$/))items.__tokens=(items.__tokens||0)+ +m[1];
+  else if(m=tok.match(/^代币(\d+)$/))items.__tokens=(items.__tokens||0)+ +m[1];
+  else if(m=tok.match(/^黑币(\d+)$/))items.__bc=(items.__bc||0)+ +m[1];
+  else if(m=tok.match(/^(\d+)黑币$/))items.__bc=(items.__bc||0)+ +m[1];
+  else if(m=tok.match(/^黑币×(\d+)$/))items.__bc=(items.__bc||0)+ +m[1];
+  else if(m=tok.match(/^💠×?(\d+)$/))items.sp_core=(items.sp_core||0)+ +m[1];
+  else if(m=tok.match(/^材料包×(\d+)$/))items.parts_pack=(items.parts_pack||0)+ +m[1];
+  else if(m=tok.match(/^直接升级×(\d+)$/))items.direct_up=(items.direct_up||0)+ +m[1];
+  else if(m=tok.match(/^属性抽取券×(\d+)$/))items.draw_ticket=(items.draw_ticket||0)+ +m[1];
+  else if(m=tok.match(/^属性变更券×(\d+)$/))items.change_ticket=(items.change_ticket||0)+ +m[1];
+  else if(m=tok.match(/^重铸券×(\d+)$/))items.reroll_ticket=(items.reroll_ticket||0)+ +m[1];
+  else if(m=tok.match(/^1\.2倍经验卡$/))items.exp12=(items.exp12||0)+1;
+  else if(m=tok.match(/^1\.5倍经验卡×(\d+)$/))items.exp15=(items.exp15||0)+ +m[1];
+  else if(m=tok.match(/^(\d+)(训练印记|冲刺奖章|全勤徽章|巅峰凭证)$/)){var k={'训练印记':'mark','冲刺奖章':'medal','全勤徽章':'badge','巅峰凭证':'peak'}[m[2]];items['__mat:'+k]=(items['__mat:'+k]||0)+ +m[1];}
+  else if(m=tok.match(/^(训练印记|冲刺奖章|全勤徽章|巅峰凭证)×(\d+)$/)){var k2={'训练印记':'mark','冲刺奖章':'medal','全勤徽章':'badge','巅峰凭证':'peak'}[m[1]];items['__mat:'+k2]=(items['__mat:'+k2]||0)+ +m[2];}
  });
+ if(Object.keys(items).length){
+  try{
+   if(typeof sendSystemMail==='function')sendSystemMail('🏆 杯赛/竞技奖励 · 已发放至邮箱','你的杯赛或竞技奖励已通过邮件发放，请前往邮箱领取附件。',items);
+   else{
+    state.mailbox=state.mailbox||[];
+    state.mailbox.push({id:'sys_v2grant_'+Date.now()+'_'+Math.floor(Math.random()*1000),title:'🏆 杯赛/竞技奖励 · 已发放至邮箱',body:'你的杯赛或竞技奖励已通过邮件发放，请前往邮箱领取附件。',items:items,claimed:false,read:false,createdAt:Date.now()});
+    try{saveState();}catch(e){}
+   }
+  }catch(e){}
+ }
 }
 function v2grant(){try{return __RAW_v2grant.apply(this,arguments);}catch(err){__v2err('v2grant',err);}}
 
@@ -24603,7 +24662,7 @@ body>div:has(#gain-ok){background:rgba(9,16,29,.72)!important;backdrop-filter:bl
   /* ---------- ① 冬季视觉 ---------- */
   function applyWinter(){
     try{
-      document.title='考研成长系统 v1.5.8.4「单词时代」';
+      document.title='考研成长系统 v1.5.9「增益可视」';
       /* v2.0：赛季标识统一为 s2（'winter' 保留为别名，老样式若写 [data-season=winter] 仍生效） */
       document.documentElement.setAttribute('data-season','s2');
       document.documentElement.setAttribute('data-season-alias','winter');
@@ -27360,6 +27419,7 @@ body>div:has(#gain-ok){background:rgba(9,16,29,.72)!important;backdrop-filter:bl
 
   /* ---------- ③ 顶部广告词轮播 ---------- */
   var ADS=[
+    {tag:'v1.5.9',ic:'✨',t:'增益可视 · 触发看得见',d:'无敌之盾 / 猎手韧性 / 终结恩赐实时记录浮窗 · 帮助词条实化 · 杯赛奖励全走邮箱',pg:'daily'},
     {tag:'v1.5.7.1',ic:'🧭',t:'优化换新 · 全站重整',d:'每日登记单栏 + 台账回看 · 天赋/进化/乱斗三页重做 · 扣减统一双轨 · 奖励改走邮箱',pg:'daily'},
     {tag:'新玩法',ic:'⏳',t:'备考一年倒计时',d:'考研相关任务 EP 1:1 计活动积分 · 11 种好物任换（含终极改装包）',pg:'countdown'},
     {tag:'杯赛',ic:'🏆',t:'冬日旅行杯',d:'4 能量报名 · 不限标签 · 42,000 分拿专属功能「积少成多」',pg:'cup'},
@@ -30442,6 +30502,16 @@ html[data-season="s2"]{
             12:['语言学','+8%'],13:['语言学模考','+9%']};
   function lockedNow(){try{return !!state.tasksLocked;}catch(e){return false;}}
   function hlp(txt,cls){return {txt:txt,cls:cls||'on'};}
+  function activeToday(kind,id){
+    try{
+      var today=new Date().toDateString();
+      if(kind==='talent')return !!state.talentLocked&&state.talentLockDate===today&&(((state.talent&&state.talent.equipped)||[]).indexOf(id)>-1||((state.talent&&state.talent.drawn)||[]).indexOf(id)>-1);
+      if(kind==='potential')return state.todayMode==='potential'&&state.potentialActiveDate===today&&((state.potential&&state.potential.hist)||[]).some(function(x){return x.id===id;});
+      if(kind==='passive')return hasPassive(id);
+      if(kind==='brawl')return state.todayMode==='brawl'&&state.brawlActiveDate===today&&((state.brawl&&state.brawl.hist)||[]).some(function(x){return x.id===id;});
+      return false;
+    }catch(e){return false;}
+  }
   function brawlHelp(id,ts,done,locked){
     var total=ts.length,undone=Math.max(0,total-done);
     var tagN=(function(){var k={};ts.forEach(function(t){var p=tagPath(t);if(p)k[p]=1;});return Object.keys(k).length;})();
@@ -30475,7 +30545,7 @@ html[data-season="s2"]{
       case 13:return hlp('负面属性：所有任务因<b>未完成</b>产生的扣减额外 <b>+20%</b>。','pen');
       case 14:return baseEp>=1000?hlp('今日已输入 <b>'+baseEp+'</b> EP，超过 1000 阈值，结算按梯度额外 +10%~110%。','done')
                                 :hlp('输入 EP 超过 <b>1000</b> 后开始按梯度额外加成（现在 '+baseEp+' EP）。','on');
-      case 15:return hlp('每个未完成任务的扣减不会超过该任务最大 EP 的 <b>30%</b>。','on');
+      case 15:return hlp('每个<b>已完成</b>任务所得 EP 不足其标签最大 EP 的 <b>70%</b> 时，自动补足至 70%。','on');
       case 16:return hlp('所有 EP 扣减效果降低 <b>45%</b>，全天常驻。','on');
       case 17:return hlp('未完成任务扣减 <b>-20%</b>，已完成任务各自额外 <b>+10%</b> EP。','on');
       case 18:return hlp('当日全部扣减上限降至 <b>50%</b>（完成扣减与未完成扣减都按此折算），且当日保底 <b>550 EP</b>。','on');
@@ -30495,6 +30565,91 @@ html[data-season="s2"]{
       case 25:return hlp('幸运任务可额外 <b>+20%</b> EP，当前幸运任务 <b>'+lucky+'</b> 个。','on');
     }
     return hlp('该属性会按上方「效果」改写今日的 EP 计算，具体触发条件以效果说明为准。','on');
+  }
+  function passiveHelp(id,ts,done,locked){
+    var ps=null;try{ps=getPassiveState();}catch(e){}
+    var now=Date.now();
+    function rest(ms){return fmtCD(Math.max(0,ms));}
+    switch(id){
+      case 1: return hlp('所有主动技能 CD 减少 <b>5%</b>，全天常驻生效。','on');
+      case 2: if(ps&&ps.warActive)return hlp('战意觉醒生效中，剩余 <b>'+rest((ps.warUntil||0)-now)+'</b>：期间完成的任务留下战意标记，结算扣减时按标记损失返还 40%。','done');
+              if(ps&&ps.warCdUntil>now)return hlp('战意觉醒冷却中，还需 <b>'+rest(ps.warCdUntil-now)+'</b>。','pen');
+              return hlp('主动技能：持续 30 分钟、CD 90 分钟。期间完成的任务留下战意标记，结算扣减按标记损失返还 40%。','on');
+      case 3: return hlp('所有主动技能持续时间增加 <b>10%</b>，全天常驻生效。','on');
+      case 4: var tgt='';try{if(ps&&ps.swapTaskIdx!=null){var _t=ts[ps.swapTaskIdx];if(_t)tgt=_t.name||('#'+(ps.swapTaskIdx+1));}}catch(e){}
+              if(ps&&ps.swapTaskIdx!=null)return hlp('今天已选换位任务「'+tgt+'」：结算时按目标标签上限 × 原完成率换算 EP。','done');
+              return hlp('每天可选择 1 个普通任务，结算时把它的 EP 完成率换算到其他标签（目标 EP = 目标标签上限 × 原完成率）。','on');
+      case 5: return hlp('乱斗模式可额外抽 1 个属性；潜能第 4 栏 18:00 与第 3 栏同时开放；进化模式成长 +5%。常驻。','on');
+      case 6: return hlp('完成一个任务后，其相邻任务完成后可额外获得「上一任务完成率等值」的 EP 加成。','on');
+      case 7: return hlp('韧性条 <b>'+(ps?ps.resilience:0)+'/200</b>：课堂任务完成 +20；非课堂任务扣减时韧性最多承担该次扣减的 20%。','on');
+      case 8: if(ps&&!ps.shieldAvailable&&ps.shieldRespawnAt>now)return hlp('无敌之盾使用后重生中，还需 <b>'+rest(ps.shieldRespawnAt-now)+'</b>。','pen');
+              return hlp('护盾就绪：任务完成 EP 低于标签上限时自动补足到标签最大 EP；用后 240 分钟重生（每次 +30 分钟）。','on');
+      case 9: if(ps&&ps.infectSuccess)return hlp('今日感染任务已按时完成：其余任务 +10%EP、扣减 -15%。','done');
+              if(ps&&ps.infectFailed)return hlp('今日感染任务未按时完成：感染任务仅 10%EP，其余任务 EP 减半。','pen');
+              return hlp('幸运任务替换为感染任务（指定时段）：按时完成 +30%（终极英雄 60%）且其余任务 +10%、扣减 -15%；未按时则减半。','on');
+      case 10:if(ps&&ps.speedActive)return hlp('移速提升生效中：其他主动技能的持续时间与冷却加快 20%。','done');
+              if(ps&&ps.speedCdUntil>now)return hlp('移速提升冷却中，还需 <b>'+rest(ps.speedCdUntil-now)+'</b>。','pen');
+              return hlp('主动技能：持续 30 分钟，期间其他主动技能的持续时间与冷却加快 20%。','on');
+      case 11:if(ps&&ps.firstFixUsed)return hlp('今日的修正已使用：首个低于 50% 的任务已补足到 50%。','done');
+              return hlp('今日第一个完成率低于标签上限 50% 的任务自动补足到 50%，仅限一次。','on');
+      case 12:if(ps&&ps.p12Rewarded)return hlp('今日已触发：连续 3 个不同标签任务后获得奖励。','done');
+              return hlp('连续完成 3 个不同标签任务后，自动获得 30 点韧性（未装备猎手韧性时改 +150EP）。','on');
+      case 13:return hlp('置顶任务需确认且今日不可更改：置顶任务完成奖励 +15%，未完成惩罚 +20%。','on');
+      case 14:if(ps&&ps.evacUsed)return hlp('今日的紧急撤离已使用：首个未完成任务已顺延到明天。','done');
+              return hlp('今日第一个未完成的普通任务自动移到第二天且不触发惩罚（周期任务副本无效），全天 1 次。','on');
+      case 15:return hlp('完成任意一个模考任务后，该任务额外 +20%EP，且今日其余未完成任务不触发扣减惩罚。','on');
+    }
+    return hlp('该功能属性常驻生效，按上方「效果」计算。','on');
+  }
+  function potentialHelp(id,ts,done,locked){
+    var now=Date.now(),h=new Date().getHours();
+    var subjCnt=function(s){var n=0;ts.forEach(function(t){if(tSubj(getTag(t.tagId))===s)n++;});return n;};
+    switch(id){
+      case 1: var n1=ts.filter(function(t){return tType(getTag(t.tagId))==='st';}).length;return hlp('今日刷题类任务 <b>'+n1+'</b> 个，完成时每个额外 <b>+20%</b> EP。'+(n1?'':'（今日无刷题任务）'), n1?'on':'dead');
+      case 2: var n2=ts.filter(function(t){return tType(getTag(t.tagId))==='err';}).length;return hlp('今日错题/复盘类任务 <b>'+n2+'</b> 个，完成时每个额外 <b>+25%</b> EP。'+(n2?'':'（今日无错题/复盘任务）'), n2?'on':'dead');
+      case 3: return hlp('完成背诵/输出类任务时，该任务的 EP 扣减减少 <b>40%</b>。','on');
+      case 4: return hlp('所有任务产生的 EP 扣减减少 <b>60%</b>。','on');
+      case 5: return hlp('今日任务标签数需大于 2 才触发；从第 4 个标签起每多 1 个，全体任务 <b>+20%</b> EP（上限 150%）。','on');
+      case 6: return hlp('今日<b>最后一个完成</b>的任务额外获得 <b>50%</b> EP。','on');
+      case 7: return (new Date().getDay()===0)?hlp('已抽到周度小结：立即获得 <b>600 EP</b>。','done'):hlp('仅周日可抽到，抽到立即获得 600 EP。','on');
+      case 8: var m8=ts.filter(function(t){return tType(getTag(t.tagId))==='mk';}).length;var d8=ts.some(function(t){return t.completed&&tType(getTag(t.tagId))==='mk';});
+              if(d8)return hlp('今日已完成模考任务，模考任务额外 <b>+100%</b> EP。','done');
+              if(m8)return hlp('今日有 <b>'+m8+'</b> 个模考任务：完成时 +100%EP；若今日一个模考都没完成，今日所得 EP 减 70%。','pen');
+              return hlp('今日没有模考任务：若今日未完成任何模考，今日所得 EP 减 70%。','pen');
+      case 9: return hlp('自动标记 3 个未完成任务：被标记任务完成时 <b>+15%</b> EP，其未完成扣减减少 15%。','on');
+      case 10:return hlp('仅第 4 栏可抽到；结算 EP 超过 1200 时额外奖励 <b>500 EP</b>。','on');
+      case 11:return hlp('仅第 1 栏可抽到；当日原始 EP 保底 <b>400</b>，高于 400 时最终 EP 额外 +30%。','on');
+      case 12:return hlp('仅第 1 栏可抽到；08:00–12:00 完成的任务额外 <b>+40%</b> EP。'+(h>=8&&h<12?'（现在正在时段内）':''), (h>=8&&h<12)?'done':'on');
+      case 13:return hlp('仅第 3、4 栏可抽到；19:00–23:00 完成的任务额外 <b>+40%</b> EP。'+(h>=19&&h<23?'（现在正在时段内）':''), (h>=19&&h<23)?'done':'on');
+      case 14:var nap=parseFloat(state.dailyNapHours)||0;if(nap>1)return hlp('已登记午觉 '+nap+' 小时（大于 1）：全体 EP <b>+30%</b>。','done');if(nap>0)return hlp('已登记午觉 '+nap+' 小时（≤1）：全体 EP <b>-15%</b>。','pen');return hlp('请登记今日午觉时长（大于 1 小时 +30%，否则 -15%）。','on');
+      case 15:var sl=parseFloat(state.dailySleepHours)||0;if(sl>0&&sl<7)return hlp('已登记睡眠 '+sl+' 小时（小于 7）：全体 EP <b>-15%</b>。','pen');if(sl>=7)return hlp('已登记睡眠 '+sl+' 小时：全体 EP <b>+20%</b>。','done');return hlp('请登记昨晚睡眠时长（小于 7 小时 -15%，否则 +20%）。','on');
+      case 16:return hlp('完成任务覆盖早（8–12）/中（14–18）/晚（19–23）三个时段时，结算额外 <b>+50%</b> EP。','on');
+      case 17:return hlp('仅第 2 栏可抽到；14:00–18:00 完成的任务额外 <b>+40%</b> EP。'+(h>=14&&h<18?'（现在正在时段内）':''), (h>=14&&h<18)?'done':'on');
+      case 18:return hlp('不会出现在第 1 栏；此后所有任务 EP 扣减减少 <b>97%</b>。','on');
+      case 19:var sp=state.potentialSprint||{};if(sp.until>now)return hlp('短时冲刺生效中，剩余 <b>'+fmtCD(sp.until-now)+'</b>：扣减 -50%、EP +30%，考研标签任务再 +20%。','done');if(sp.cdUntil>now)return hlp('短时冲刺冷却中，还需 <b>'+fmtCD(sp.cdUntil-now)+'</b>。','pen');return hlp('主动技能：持续 1 小时、CD 2 小时。期间扣减 -50%、EP +30%，考研标签任务再 +20%。','on');
+      case 20:return hlp('不会出现在第 3、4 栏；19:00–23:00 完成的任务只保留完成 EP、不计质量 EP。','on');
+      case 21:var n21=subjCnt('j3');return hlp('今日教育综合标签任务 <b>'+n21+'</b> 个：教育综合 +30%EP，其余任务 -10%。'+(n21?'':'（今日无教综任务，其余任务将 -10%）'), n21?'on':'pen');
+      case 22:var n22=subjCnt('l8');return hlp('今日语言学标签任务 <b>'+n22+'</b> 个：语言学 +40%EP，其余任务 -10%。'+(n22?'':'（今日无语言学任务，其余任务将 -10%）'), n22?'on':'pen');
+      case 23:var n23=subjCnt('zz');return hlp('今日政治标签任务 <b>'+n23+'</b> 个：政治 +30%EP，其余任务 -7%。'+(n23?'':'（今日无政治任务，其余任务将 -7%）'), n23?'on':'pen');
+      case 24:var n24=subjCnt('yze');return hlp('今日英语二标签任务 <b>'+n24+'</b> 个：英语二 +30%EP，其余任务 -7%。'+(n24?'':'（今日无英语二任务，其余任务将 -7%）'), n24?'on':'pen');
+      case 25:return hlp('考研标签任务额外 <b>+15%</b> EP，其余任务 -20%。','on');
+      case 26:return hlp('仅第 1 栏可抽到；今日任务必须包含至少 1 个教育综合，否则全体 EP <b>-40%</b>。','on');
+      case 27:return hlp('仅第 1 栏可抽到；今日任务必须包含至少 1 个语言学，否则全体 EP <b>-40%</b>。','on');
+      case 28:return hlp('仅第 1 栏可抽到；今日任务必须包含至少 1 个政治，否则全体 EP <b>-30%</b>。','on');
+      case 29:return hlp('仅第 1 栏可抽到；今日任务必须包含至少 1 个英语二，否则全体 EP <b>-30%</b>。','on');
+      case 30:return hlp('仅第 1 栏可抽到；今日任务标签数不少于 3 个，否则全体 EP <b>-50%</b>。','on');
+      case 31:return hlp('自动标记首个任务的标签：该标签任务额外 <b>+50%</b> EP，其余任务扣减减少 10%。','on');
+      case 32:return hlp('仅第 3、4 栏可抽到；全部完成额外 +500EP，完成率低于 70% 则今日所得 EP -30%。','on');
+      case 33:return hlp('仅第 3、4 栏可抽到；自动标记首个任务的大类：该大类任务 +100%EP，其余任务 -50%。','on');
+      case 34:return hlp('刷题/改错、旧list重刷、备考三类任务 EP <b>-60%</b>，其余任务额外 <b>+30%</b> EP。','on');
+      case 35:return hlp('完成第 N 个任务时，该任务额外获得 <b>5%×N</b> 的 EP。','on');
+      case 36:return hlp('作业类任务 EP <b>-20%</b>，其余任务 EP <b>+20%</b>。','on');
+      case 37:return hlp('仅第 1 栏可抽到；锁定任务数少于 5 个时，全体任务额外 <b>+50%</b> EP。','on');
+      case 38:return hlp('仅第 4 栏可抽到；<b>第二天</b>首个潜能从 1–11 中抽取。','on');
+      case 39:return hlp('仅第 2 栏可抽到；当天其余任务 EP 扣减减少 <b>40%</b>。','on');
+      case 40:return hlp('仅第 1 栏可抽到；选择后今天可以修改 <b>3 次</b>任务（新增/删除按未锁定处理，无额外惩罚）。','on');
+    }
+    return hlp('该潜能已叠加，按上方「效果」在结算时计算。','on');
   }
   function helpFor(key){
     var e=DET[key];if(!e)return {txt:'',cls:''};
@@ -30561,11 +30716,52 @@ html[data-season="s2"]{
         if(done===0)return hlp('今天还没有完成任务；三个时段（8–12 / 14–18 / 19–23）需各完成 1 个才触发 +12%。','dead');
         return hlp('三个时段（8–12 / 14–18 / 19–23）目前命中 <b>'+hitn+'</b> 段，集齐三段结算额外 +12%。','on');
       }
-      return hlp('按效果在结算时计算；没有可提前触发的条件。','on');
+      if(id===35){
+        var shOn=false,shUntil=0,charge=0;try{shOn=!!(state.talentShield&&state.talentShield.until>Date.now());shUntil=state.talentShield?state.talentShield.until:0;charge=Math.min(300,Math.max(0,parseInt(state.talentShieldCharge)||0));}catch(e2){}
+        if(!activeToday('talent',id))return hlp('本天赋今天未锁定，不产生充能。'+(locked?'任务已锁定，今天无法再更换天赋。':''),'dead');
+        if(shOn)return hlp('终结恩赐护盾已开启，还剩 <b>'+fmtCD(shUntil-Date.now())+'</b>：期间所有任务扣减 <b>-97%</b>，且完成任务按标签上限补足差额的 97%。护盾期间不充能。','on');
+        return hlp('当前充能 <b>'+charge+' / 300</b>：完成任务时（实际 EP 低于标签上限）差额计入充能，满 300 自动开启 120 分钟护盾（扣减 -97%）。','on');
+      }
+      if(id===19||id===20||id===21||id===22){
+        var cfg4={19:{s:'zz',nm:'政治刷题/改错/模考',lab:'主观题',sel:'subj',plus:'+10%',minus:'-5%'},
+                  20:{s:'zz',nm:'政治刷题/改错/模考',lab:'客观题',sel:'obj',plus:'+6%',minus:'-3%'},
+                  21:{s:'yze',nm:'英二刷题/改错/模考',lab:'不含作文',sel:'noessay',plus:'+7%',minus:'-3%'},
+                  22:{s:'yze',nm:'英二刷题/改错/模考',lab:'只含作文',sel:'essay',plus:'+6%',minus:'-3%'}}[id];
+        var mm4=ts.filter(function(t){var g=getTag(t.tagId);return tSubj(g)===cfg4.s&&(tType(g)==='st'||tType(g)==='mk');});
+        var chosen4=mm4.some(function(x){return x.talSel===cfg4.sel;});
+        if(mm4.length)return hlp('今日 <b>'+mm4.length+'</b> 个'+cfg4.nm+'任务会出现「'+cfg4.lab+'」选择按钮：标记后 '+cfg4.plus+'EP，否则 '+cfg4.minus+'。'+(chosen4?'（已有任务按增益标记）':'（尚未标记）'), chosen4?'done':'on');
+        return hlp('今日没有'+cfg4.nm+'任务，本天赋不触发。','dead');
+      }
+      if(id===23||id===24||id===25||id===29||id===30||id===31||id===32){
+        var c2b={23:['j3','教综背书','+7%','其余 -2%'],24:['j3','教综作业/模考','+8%','其余 -4%'],25:['l8','语言学作业/模考','+7%','背书 -5%'],29:['zz','','+7%','其余 -3%'],30:['j3','','+7%','其余 -3%'],31:['yze','','+6%','其余 -2%'],32:['l8','','+8%','其余 -3%']}[id];
+        var snB=0;ts.forEach(function(t){if(tSubj(getTag(t.tagId))===c2b[0])snB++;});
+        return hlp('今日含该科目标签的任务 <b>'+snB+'</b> 个：'+(c2b[1]?c2b[1]+'任务 '+c2b[2]+'EP；':'该科目任务 '+c2b[2]+'EP；')+c2b[3]+'。'+(snB?'':'（今日无该科目任务）'), snB?'on':'pen');
+      }
+      if(id===28){
+        var wl=state.talentWall||{};var onWall=wl.id&&Date.now()<wl.until;
+        if(onWall){var waWall=null;try{waWall=BRAWLS.find(function(x){return x.id===wl.id;});}catch(e){}return hlp('心态壁垒生效中：随机激活「'+(waWall?waWall.name:('#'+wl.id))+'」（效果 30%），剩余 <b>'+fmtCD(wl.until-Date.now())+'</b>'+(wl.swap?'':' · 可更改 1 次')+'。','done');}
+        if(wl.date===new Date().toDateString())return hlp('今天已发动过心态壁垒，明天可再次使用。','dead');
+        return hlp('主动技能：点技能条「心态壁垒」随机激活一个乱斗属性（30% 效果）120 分钟（乱斗 40 分钟、灵魂武者 20 分钟），全天 1 次。','on');
+      }
+      if(id===33){
+        var md=state.todayMode;
+        if(md==='classic')return hlp('经典模式：自身被动效果放大 <b>20%</b>。','done');
+        if(md==='brawl')return hlp('乱斗模式：乱斗属性增益与惩罚修正放大 <b>10%</b>，结算时扣除 6% 最终 EP。','done');
+        if(md==='evolve')return hlp('进化模式：进化效果放大 <b>5%</b>，结算时扣除 6% 最终 EP。','done');
+        return hlp('潜能模式下本天赋<b>不生效</b>。','dead');
+      }
+      if(id===34){
+        var fl=state.talentFlame||{};var onFlame=fl.active&&Date.now()<fl.until;
+        if(onFlame)return hlp('不灭阳炎燃烧中，剩余 <b>'+fmtCD(fl.until-Date.now())+'</b>：期间首个提交任务 +20%EP；10 分钟后可提交，之后每多燃烧 1 分钟追加扣 0.7%。','done');
+        if(fl.cdUntil>Date.now())return hlp('不灭阳炎冷却中，还需 <b>'+fmtCD(fl.cdUntil-Date.now())+'</b>。','pen');
+        return hlp('主动技能：点燃立即扣当前已得 EP 的 7%（持续 143 分钟），期间首个提交任务 +20%EP，之后按燃烧时长追加扣减，可随时结束（扣减不低于 7%），结束后 CD 120 分钟。','on');
+      }
+      return activeToday('talent',id)?hlp('本天赋今天已锁定生效，结算时自动计算。','done')
+                                    :hlp('本天赋今天未抽取或未锁定，当前<b>不生效</b>。'+(locked?'任务已锁定，今天无法再更换天赋。':''),'dead');
     }
     if(e.kind==='brawl')return brawlHelp(id,ts,done,locked);
-    if(e.kind==='passive')return hlp('功能属性常驻生效，不需要触发条件，全天可用。','on');
-    if(e.kind==='potential')return hlp('潜能按叠加层数在结算时生效；已叠加的层数会自动计入今天的结算。','on');
+    if(e.kind==='passive')return passiveHelp(id,ts,done,locked);
+    if(e.kind==='potential')return potentialHelp(id,ts,done,locked);
     if(e.kind==='checkin'){
       var dv=false;try{
         dv=(state.todayTasks||[]).some(function(t){if(!(t.completed&&t.baseEp!==''))return false;var tg=getTag(t.tagId);return tg&&tg.path.join(' ').indexOf('背单词')>-1;});
@@ -30839,7 +31035,7 @@ html[data-season="s2"]{
         reg(pk,{kind:'passive',id:p.id,name:nm,effect:ef});
         rs3.push(row({c:'#7ee2a0',k:pk,name:'🛡️ '+(nm||('功能 '+(p.id||''))),ef:ef}));
       });
-      if(rs3.length)out.push(sec({icon:'🛡️',title:'功能属性',en:'PASSIVE',c:'#7ee2a0',rows:rs3,sub:'常驻生效 · 不需要触发条件'}));
+      if(rs3.length)out.push(sec({icon:'🛡️',title:'功能属性',en:'PASSIVE',c:'#7ee2a0',rows:rs3,sub:'部分常驻 · 部分主动/触发'}));
     }catch(e){}
 
     /* 潜能 */
@@ -30847,10 +31043,10 @@ html[data-season="s2"]{
       var ph=(S&&S.potential&&S.potential.hist)||[],rs4=[];
       ph.forEach(function(x,i){
         if(!x)return;
-        reg('pot:'+i,{kind:'potential',id:i,name:x.name||x.n||'潜能',effect:x.effect||x.d||''});
+        reg('pot:'+i,{kind:'potential',id:(x&&x.id!==undefined)?x.id:i,name:x.name||x.n||'潜能',effect:x.effect||x.d||''});
         rs4.push(row({c:'#5ac8fa',k:'pot:'+i,name:'✨ '+(x.name||x.n||'潜能'),ef:x.effect||x.d||''}));
       });
-      if(rs4.length)out.push(sec({icon:'✨',title:'潜能',en:'POTENTIAL',c:'#5ac8fa',rows:rs4,sub:'按叠加层数在结算时计入'}));
+      if(rs4.length)out.push(sec({icon:'✨',title:'潜能',en:'POTENTIAL',c:'#5ac8fa',rows:rs4,sub:'按效果在结算时计入'}));
     }catch(e){}
 
     /* 打卡 */
@@ -32483,8 +32679,7 @@ html[data-season="s2"]{
       if(t.pinned&&opt.hasPassive13)add('pas13','功能·置顶强化（罚率+20%）',1+0.2*ps);
       // ---- 进化 ----
       if(evo.on){
-        if(evo.taskpen||t.evoPenCut)add('evo.taskpen','进化·防御任务减免',1-Math.min(0.9,(evo.taskpen||0)+(t.evoPenCut||0)));
-        if(t.evoTradePen)add('evo.trade','进化·交易（-30%）',1-Math.min(0.9,t.evoTradePen));
+        if(evo.taskpen)add('evo.taskpen','进化·防御任务减免',1-Math.min(0.9,evo.taskpen));
         if(evo.chances&&evo.chances.length){
           evo.chances.forEach(function(cb){
             if(!cb.pen)return;
@@ -32497,7 +32692,6 @@ html[data-season="s2"]{
           else if(Math.random()<0.3){zero=true;lab.push({id:'evo.insure',label:'进化·保险（触发）',k:0});}
         }
         if(evo.stealthActive)add('evo.stealth','进化·隐身（-60%）',0.4);
-        if(evo.boilActive)add('evo.boil','进化·沸血（-80%）',0.2);
         if(evo.alert){try{
           var ti=st.todayTasks.indexOf(t),nb=[st.todayTasks[ti-1],st.todayTasks[ti+1]];
           for(var q=0;q<2;q++){var nx=nb[q];if(nx&&nx.completed){var ng=getTag(nx.tagId,nx);
@@ -32919,7 +33113,7 @@ window.vocabClearedToday=vocabClearedToday;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.8.4';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.5.9';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -36024,6 +36218,340 @@ window.vocabClearedToday=vocabClearedToday;
   }catch(e){}
   if(document.readyState!=='loading')boot();
   setTimeout(boot,700);
+})();
+</script>
+
+<script id="v2585-cyclecup">
+/* ================= v1.5.8.5 手动添加 + 杯赛奖励邮件化 ================= */
+/* 手动添加今日随机任务（全局函数，供周期页按钮 onclick 调用） */
+function rcAddOneToday(ctId){
+  var todayS=todayStr(),t0=parseDateOnly(todayS);
+  if(t0===null){if(typeof toast==='function')toast('日期无效');return false;}
+  var ct=(state.cycleTasks||[]).find(function(c){return c&&c.id===ctId&&c.kind==='random';});
+  if(!ct){if(typeof toast==='function')toast('任务不存在');return false;}
+  var s0=parseDateOnly(ct.startDate),e0=parseDateOnly(ct.endDate);
+  if(s0===null||e0===null||t0<s0||t0>e0){if(typeof toast==='function')toast('该任务当前不在生成窗口内');return false;}
+  var caps=rcCaps(),dow=((new Date(t0).getDay())+6)%7,cap=caps[dow]||0;
+  var used=rcTodayUsed(todayS);
+  if(used>=cap){if(typeof toast==='function')toast('今日已达单日上限 '+cap+' 条');return false;}
+  if((state.todayTasks||[]).some(function(x){return x&&x.fromCycle===ctId&&x.cycleDate===todayS;})){if(typeof toast==='function')toast('该任务今天已生成过');return false;}
+  state.todayTasks.push({name:ct.name,baseEp:'',qualityEp:'',tagId:ct.tagId,fromCycle:ctId,cycleDate:todayS,rcSlot:0});
+  rcBumpUsed(todayS,1);
+  var wk=rcWeekStartKey(t0);
+  ct.genLog=ct.genLog||{};
+  var log=ct.genLog[wk]||(ct.genLog[wk]={n:0,dow:{}});
+  log.dow[dow]=(parseInt(log.dow[dow],10)||0)+1;
+  log.n=(parseInt(log.n,10)||0)+1;
+  try{saveState();}catch(e){}
+  try{if(typeof renderCycleTasks==='function')renderCycleTasks();}catch(e){}
+  try{if(typeof renderDailyTaskList==='function')renderDailyTaskList();}catch(e){}
+  try{if(typeof renderDaily==='function')renderDaily();}catch(e){}
+  if(typeof toast==='function')toast('➕ 已手动添加：'+(ct.name||''));
+  return true;
+}
+function rcManualAdd(){
+  var todayS=todayStr(),t0=parseDateOnly(todayS);
+  var caps=rcCaps(),dow=t0===null?0:((new Date(t0).getDay())+6)%7,cap=caps[dow]||0;
+  var used=rcTodayUsed(todayS);
+  if(used>=cap){if(typeof toast==='function')toast('今日已达单日上限 '+cap+' 条，无法再手动添加');return;}
+  var cand=(state.cycleTasks||[]).filter(function(ct){
+    if(!ct||ct.kind!=='random'||!ct.startDate||!ct.endDate)return false;
+    var s0=parseDateOnly(ct.startDate),e0=parseDateOnly(ct.endDate);
+    if(s0===null||e0===null||t0===null||t0<s0||t0>e0)return false;
+    if((state.todayTasks||[]).some(function(x){return x&&x.fromCycle===ct.id&&x.cycleDate===todayS;}))return false;
+    return true;
+  });
+  if(!cand.length){if(typeof toast==='function')toast('今天没有可手动添加的随机任务（可能都已生成或不在窗口内）');return;}
+  var rows=cand.map(function(ct){
+    var tag=getTag(ct.tagId);
+    var wk=t0===null?'':rcWeekStartKey(t0);
+    var log=(ct.genLog||{})[wk]||{n:0};
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #1e2f47;border-radius:10px;padding:10px;margin-bottom:8px;">'
+      +'<div style="min-width:0;"><div style="font-size:13px;font-weight:600;">'+(ct.name||'随机周期任务')+'</div>'
+      +'<div style="font-size:11px;color:#7d92ad;margin-top:2px;">'+(tag?tag.path.join(' · '):'未分类')+' · 本周已生成 '+ (parseInt(log.n,10)||0) +' / 最少 '+(parseInt(ct.minPerWeek,10)||0)+'</div></div>'
+      +'<button class="btn-primary" style="flex:0 0 auto;padding:6px 12px;font-size:12px;" onclick="rcAddOneToday(\''+ct.id+'\');closeModal();">➕ 添加</button></div>';
+  }).join('');
+  showModal('➕ 手动添加今日随机任务','今天还没被分配、可手动补加的随机任务（添加后同样计入当天 '+cap+' 条上限与本周计数）：<br><br>'+rows,function(){closeModal();});
+}
+
+/* 杯赛奖励改走邮件 */
+(function(){
+  if(window.__cupMail2585)return; window.__cupMail2585=1;
+  function snap(){
+    var inv={}; try{Object.keys(state.inventory||{}).forEach(function(k){inv[k]=state.inventory[k];});}catch(e){}
+    var gm={}; try{var g=migrateGlobalMats(); ['mark','medal','badge','peak'].forEach(function(k){gm[k]=Number(g[k])||0;});}catch(e){}
+    return {points:Number(state.points)||0,tokens:Number(state.tokens)||0,bc:Number(state.blackCoin)||0,coupon:Number(state.lotteryCoupon)||0,inv:inv,gm:gm};
+  }
+  function diff(a){
+    var it={};
+    var d=Number(state.points)||0-a.points; if(d)it.__points=d;
+    d=Number(state.tokens)||0-a.tokens; if(d)it.__tokens=d;
+    d=Number(state.blackCoin)||0-a.bc; if(d)it.__bc=Math.round(d*100)/100;
+    d=Number(state.lotteryCoupon)||0-a.coupon; if(d)it.__coupon=d;
+    var inv=state.inventory||{};
+    Object.keys(inv).forEach(function(k){var dd=(Number(inv[k])||0)-(Number(a.inv[k])||0); if(dd)it[k]=(it[k]||0)+dd;});
+    try{var g=migrateGlobalMats(); ['mark','medal','badge','peak'].forEach(function(k){var dd=(Number(g[k])||0)-a.gm[k]; if(dd)it['__mat:'+k]=dd;});}catch(e){}
+    return it;
+  }
+  function revert(a){
+    state.points=a.points;state.tokens=a.tokens;state.blackCoin=a.bc;state.lotteryCoupon=a.coupon;
+    try{state.inventory=state.inventory||{}; Object.keys(state.inventory).forEach(function(k){ if(typeof a.inv[k]==='number')state.inventory[k]=a.inv[k]; else delete state.inventory[k]; });}catch(e){}
+    try{var g=migrateGlobalMats(); ['mark','medal','badge','peak'].forEach(function(k){g[k]=a.gm[k];});}catch(e){}
+  }
+  function send(title,body,items){
+    if(!items||!Object.keys(items).length)return;
+    try{ if(typeof sendSystemMail==='function'){sendSystemMail(title,body,items);return;} }catch(e){}
+    state.mailbox=state.mailbox||[];
+    state.mailbox.push({id:'cup_'+Date.now()+'_'+Math.floor(Math.random()*1e5),title:title,body:body,items:items,claimed:false,read:false,createdAt:Date.now()});
+    try{saveState();}catch(e){}
+    try{if(typeof updateMailBadge==='function')updateMailBadge();}catch(e){}
+  }
+  window.__cupMail=send;
+  function route(names){
+    names.forEach(function(n){
+      var f=window[n]; if(typeof f!=='function')return;
+      window[n]=function(){
+        var a=snap();
+        var _g=window.showGainModal; window.showGainModal=function(){};
+        var r; try{r=f.apply(this,arguments);}catch(err){window.showGainModal=_g; throw err;}
+        window.showGainModal=_g;
+        try{
+          var it=diff(a);
+          if(Object.keys(it).length){
+            revert(a);
+            send('🏆 杯赛奖励 · 已发放至邮箱','你的杯赛奖励已通过邮件发放，请前往邮箱领取附件。',it);
+            try{saveState();}catch(e){}
+            try{if(typeof updateTopBar==='function')updateTopBar(); if(typeof updateShopUI==='function')updateShopUI();}catch(e){}
+            try{if(typeof toast==='function')toast('🏆 奖励已发放至邮箱');}catch(e){}
+          }
+        }catch(e){}
+        return r;
+      };
+    });
+  }
+  route(['claimCup','claimDayCup','claimMonthCup','claimDayTrack','claimDayTier','claimBiCupTier','claimBiCupAll','claimSprintTier','claimSprintAll','claimLargeTier','claimLimited','claimMonthTier','claimMonthAll','claimBountyTier','claimWkdTier','claimWkdAll']);
+
+  /* 邮件附件入账：识别全局材料键 __mat:mark 等 */
+  var _claim=window.mv2DoClaim;
+  window.mv2DoClaim=function(m){
+    if(!m)return;
+    var rest={};
+    Object.keys(m.items||{}).forEach(function(k){
+      var mm=k.match(/^__mat:(mark|medal|badge|peak)$/);
+      if(mm){ var g=migrateGlobalMats(); g[mm[1]]=(Number(g[mm[1]])||0)+(Number(m.items[k])||0); }
+      else rest[k]=m.items[k];
+    });
+    m.items=rest;
+    if(typeof _claim==='function')_claim(m);
+    else m.claimed=true;
+  };
+  /* 邮件附件名称：材料键/货币键给正确名字 */
+  var _mn=window.mv2Name;
+  window.mv2Name=function(k){
+    var mm=/^__mat:(mark|medal|badge|peak)$/.exec(k);
+    if(mm)return {'mark':'🧊 训练印记','medal':'🏅 冲刺奖章','badge':'📛 全勤徽章','peak':'🎖️ 巅峰凭证'}[mm[1]]||k;
+    var CUR={'__points':'💰 积分','__tokens':'🪙 代币','__bc':'⚫ 黑币','__coupon':'🎫 特惠代金券','brawl_vip':'🎫 乱斗特权券'};
+    if(CUR[k])return CUR[k];
+    return (typeof _mn==='function')?_mn(k):k;
+  };
+})();
+</script>
+
+<script id="v2585-notes">
+(function(){
+  if(window.__v2585n)return; window.__v2585n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN='ann-1585';
+  function ann(){
+    var l=$('ann-list');if(!l||$(ANN))return;
+    var tmp=document.createElement('div');
+    tmp.innerHTML='<div class="ann-card" id="'+ANN+'"><div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.5.8.5 单词时代</b><span class="ann-d">周期任务重置/手动添加 · 单日上限 5 · 杯赛奖励邮件化</span></div>'
+      +'<ul class="ann-ul"><li>随机周期任务「重置」只重置未完成部分，已完成的任务与其计数都保留</li>'
+      +'<li>周期页新增「手动添加」：可补加当天未被分配的随机任务，同样计入当天次数</li>'
+      +'<li>全局单日最大生成数从 3 扩展为 5</li>'
+      +'<li>杯赛（周杯 / 日杯 / 月杯 / 大型赛事 / 双周 / 冲刺）奖励改为发放到邮箱，点邮件附件领取入账</li></ul></div>';
+    var n=tmp.firstElementChild;if(n)l.insertBefore(n,l.firstChild);
+  }
+  function mail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v1585_mail'])return;
+      state.mailGranted['v1585_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v1585_mail';})){
+        state.mailbox.push({id:'v1585_mail',title:'v1.5.8.5「单词时代」周期与杯赛调整',body:'各位考生：<br><br><b>v1.5.8.5</b> 调整了随机周期任务与杯赛奖励。<br><br>'
+          +'<b>一、重置只重置未完成</b><br>· 随机周期任务点「重置」只清除本周未完成的任务，已完成任务与其本周计数都保留，EP 不受影响。<br><br>'
+          +'<b>二、手动添加</b><br>· 周期页新增「手动添加」按钮：可补加当天没被分配的随机任务，同样计入当天次数与本周计数。<br><br>'
+          +'<b>三、单日上限 5</b><br>· 全局单日最大生成数从 3 扩展为 5。<br><br>'
+          +'<b>四、杯赛奖励邮件化</b><br>· 周杯 / 日杯 / 月杯 / 大型赛事 / 双周杯 / 冲刺锦标赛的奖励改为发放到邮箱，点邮件附件领取即可入账，不再只是一个结算弹窗。',
+          items:{},claimed:false,read:false,createdAt:Date.now()});
+      }
+      if(typeof saveState==='function')saveState();
+    }catch(e){}
+  }
+  function boot(){ann();mail();}
+  try{
+    var rh=window.renderHome;
+    if(typeof rh==='function'&&!rh.__v2585n){window.renderHome=function(){var r=rh.apply(this,arguments);try{ann();}catch(e){}return r;};window.renderHome.__v2585n=1;}
+  }catch(e){}
+  try{
+    var sw=window.switchPage;
+    if(typeof sw==='function'&&!sw.__v2585n){window.switchPage=function(){var r=sw.apply(this,arguments);try{setTimeout(boot,0);}catch(e){}return r;};window.switchPage.__v2585n=1;}
+  }catch(e){}
+  if(document.readyState!=='loading')boot();
+  setTimeout(boot,700);
+})();
+</script>
+
+
+<script id="v159-notes">
+/* ================= v1.5.9 增益可视 · 邮件 / 公告 / 首页三件套 ================= */
+(function(){
+  if(window.__v159n)return; window.__v159n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN='ann-159';
+  function ann(){
+    var l=$('ann-list');if(!l||$(ANN))return;
+    var tmp=document.createElement('div');
+    tmp.innerHTML='<div class="ann-card" id="'+ANN+'"><div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.5.9 增益可视</b><span class="ann-d">触发可视化 · 帮助词条实化 · 杯赛奖励邮箱全覆盖</span></div>'
+      +'<ul class="ann-ul"><li>增益矩阵新增「今日触发记录」：无敌之盾 / 猎手韧性 / 终结恩赐 / 战意觉醒等触发时实时记录并浮窗提示</li>'
+      +'<li>天赋 / 功能属性 / 潜能 / 乱斗的帮助词条全部改为真实状态文案，不再显示「结算时自动计算」这类空话</li>'
+      +'<li>杯赛奖励全部改走邮箱（补齐月杯档位、周悬赏杯、精研核心杯，以及周杯 / 月杯 / 耐力赛的自动结算）</li>'
+      +'<li>「恭喜获得」弹窗今后只显示获得的东西，不再显示消耗了什么</li></ul></div>';
+    var n=tmp.firstElementChild;if(n)l.insertBefore(n,l.firstChild);
+  }
+  function mail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v159_mail'])return;
+      state.mailGranted['v159_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v159_mail';})){
+        state.mailbox.push({id:'v159_mail',title:'v1.5.9「增益可视」触发可视化与杯赛邮箱全覆盖',body:'各位考生：<br><br><b>v1.5.9</b> 把「生效了」这件事做成看得见，并把杯赛奖励彻底搬进邮箱。<br><br>'
+          +'<b>一、触发可视化</b><br>· 增益矩阵新增「今日触发记录」：无敌之盾补足、猎手韧性承伤、终结恩赐充能/开盾、战意觉醒、移速提升、紧急撤离、不灭阳炎、短时冲刺等触发时实时记录，并弹浮窗提示。<br><br>'
+          +'<b>二、帮助词条实化</b><br>· 天赋、功能属性、潜能、乱斗的全部帮助词条改为真实状态文案，实时显示触发条件、剩余时间、CD、今日是否已触发等。<br><br>'
+          +'<b>三、杯赛奖励邮箱全覆盖</b><br>· 补齐此前遗漏的月杯档位 / 月杯补领、周悬赏杯、精研核心杯，以及周杯 / 月杯 / 耐力赛的自动结算，奖励一律发放到邮箱附件，点领取入账。<br><br>'
+          +'<b>四、恭喜获得弹窗</b><br>· 只显示获得的东西，不再显示消耗了什么。',
+          items:{},claimed:false,read:false,createdAt:Date.now()});
+      }
+      if(typeof saveState==='function')saveState();
+    }catch(e){}
+  }
+  function boot(){ann();mail();}
+  try{
+    var rh=window.renderHome;
+    if(typeof rh==='function'&&!rh.__v159n){window.renderHome=function(){var r=rh.apply(this,arguments);try{ann();}catch(e){}return r;};window.renderHome.__v159n=1;}
+  }catch(e){}
+  try{
+    var sw=window.switchPage;
+    if(typeof sw==='function'&&!sw.__v159n){window.switchPage=function(){var r=sw.apply(this,arguments);try{setTimeout(boot,0);}catch(e){}return r;};window.switchPage.__v159n=1;}
+  }catch(e){}
+  if(document.readyState!=='loading')boot();
+  setTimeout(boot,700);
+})();
+</script>
+
+<style id="v259-fx">
+/* v1.5.8.5 · 特殊玩法触发可视化：今日触发记录 + 触发浮窗 */
+#fx-log{margin:0 0 14px 0;padding:12px 14px;background:linear-gradient(165deg,rgba(20,33,52,.94),rgba(10,17,28,.99));border:1px solid rgba(140,180,240,.22);border-radius:14px;}
+#fx-log .fx-head{font-size:13px;font-weight:700;color:#dbe7f6;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+#fx-log .fx-head span{font-size:11px;font-weight:600;color:#8ea8c8;}
+#fx-log .fx-empty{font-size:12px;color:#8ea8c8;line-height:1.7;}
+#fx-log .fx-row{font-size:12px;color:#dbe7f6;padding:5px 8px;margin:0 0 4px;border-radius:8px;background:rgba(140,180,240,.06);line-height:1.5;}
+#fx-log .fx-row:last-child{margin-bottom:0;}
+#fx-log .fx-row .fx-t{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#8ea8c8;margin-right:6px;}
+#fx-log .fx-row.fx-good{border-left:3px solid #16e0a0;}
+#fx-log .fx-row.fx-gain{border-left:3px solid #7cc4ff;}
+#fx-log .fx-row.fx-warn{border-left:3px solid #ff8a80;}
+#fx-toast{position:fixed;top:14px;right:14px;z-index:8500;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+#fx-toast .fx-tst{pointer-events:none;max-width:340px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;color:#e6f0ff;background:linear-gradient(135deg,rgba(16,27,43,.96),rgba(10,17,28,.98));border:1px solid rgba(140,180,240,.3);box-shadow:0 12px 30px -10px rgba(0,0,0,.6);animation:fxIn .25s cubic-bezier(.22,1,.36,1) both;}
+#fx-toast .fx-tst.fx-good{border-left:3px solid #16e0a0;}
+#fx-toast .fx-tst.fx-gain{border-left:3px solid #7cc4ff;}
+#fx-toast .fx-tst.fx-warn{border-left:3px solid #ff8a80;}
+@keyframes fxIn{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){#fx-toast .fx-tst{animation:none;}}
+</style>
+
+
+<script id="v259-fx-script">
+/* v1.5.8.5 · 特殊玩法触发可视化：今日触发记录 + 浮窗 */
+(function(){
+  function S(){try{return (typeof state!=='undefined')?state:null;}catch(e){return null;}}
+  function todayKey(){return new Date().toDateString();}
+  function fmtClock(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function ensure(){var st=S();if(!st)return;if(!st.fxLog||st.fxLog.date!==todayKey())st.fxLog={date:todayKey(),items:[]};}
+  function toast(txt,kind){
+    if(typeof document==='undefined')return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var host=document.getElementById('fx-toast');
+    if(!host){host=document.createElement('div');host.id='fx-toast';document.body.appendChild(host);}
+    var t=document.createElement('div');t.className='fx-tst fx-'+(kind||'good');t.textContent=txt;
+    host.appendChild(t);
+    setTimeout(function(){try{if(t.parentNode)t.parentNode.removeChild(t);}catch(e){}},3400);
+  }
+  function log(txt,kind){
+    var st=S();if(!st)return;
+    try{ensure();st.fxLog.items.push({t:Date.now(),txt:txt,kind:kind||'good'});if(st.fxLog.items.length>120)st.fxLog.items=st.fxLog.items.slice(-120);try{saveState();}catch(e){}}catch(e){}
+    toast(txt,kind);
+    try{render();}catch(e){}
+  }
+  function ensureHost(){
+    var bp=document.getElementById('buffPanel');if(!bp)return null;
+    var el=document.getElementById('fx-log');
+    if(!el){el=document.createElement('div');el.id='fx-log';bp.appendChild(el);}
+    return el;
+  }
+  function render(){
+    var el=ensureHost();if(!el)return;
+    var st=S();if(!st)return;
+    var items=(st.fxLog&&st.fxLog.items)||[];
+    var html='<div class="fx-head">⚡ 今日触发记录 <span>'+items.length+' 条</span></div>';
+    if(!items.length){html+='<div class="fx-empty">今天还没有特殊玩法触发。完成任务、结算、使用主动技，或让韧性/护盾承担扣减时，这里会逐条记录。</div>';}
+    else{var rev=items.slice().reverse();for(var i=0;i<rev.length;i++){var it=rev[i];html+='<div class="fx-row fx-'+(it.kind||'good')+'"><span class="fx-t">'+fmtClock(it.t)+'</span>'+it.txt+'</div>';}}
+    el.innerHTML=html;
+  }
+  function wrap(name,pre,post){
+    var orig=window[name];
+    if(typeof orig!=='function')return;
+    var wrapped=function(){
+      var a=arguments,ctx={};
+      try{if(pre)pre(ctx,a);}catch(e){}
+      var r;try{r=orig.apply(this,a);}catch(e){throw e;}
+      try{if(post)post(ctx,r,a);}catch(e){}
+      return r;
+    };
+    window[name]=wrapped;
+    try{eval(name+'=window["'+name+'"];');}catch(e){}
+  }
+  wrap('applyPassiveShieldBoost',null,function(ctx,r){if(r>0)log('🛡️ 无敌之盾补足 '+r+' EP（任务不足上限自动补齐）','good');});
+  wrap('applyPassiveProtection',function(ctx,a){var st=S();try{ctx.res=st&&st.passiveState?st.passiveState.resilience:0;}catch(e){}},function(ctx,r,a){
+    if(a&&a[2])return;
+    var st=S();try{var after=st&&st.passiveState?st.passiveState.resilience:0;var used=ctx.res-after;if(used>0)log('🛡️ 猎手韧性承担 '+used+' EP 扣减（韧性余 '+after+'）','good');}catch(e){}
+  });
+  wrap('addShieldChargeOnTaskComplete',function(ctx){var st=S();ctx.sh=st&&st.talentShield?st.talentShield.until:0;},function(ctx,r){
+    if(!r||r<=0)return;
+    var st=S();if(!st)return;var now=Date.now();
+    var shOn=st.talentShield&&st.talentShield.until>now;
+    if(shOn&&(!ctx.sh||ctx.sh<=now))log('⛨ 终结恩赐护盾开启：120 分钟内扣减 -97%、完成差额按 97% 补足','gain');
+    else if(!shOn)log('⛨ 终结恩赐充能 +'+r+'（'+Math.min(300,(parseInt(st.talentShieldCharge)||0))+' / 300）','gain');
+  });
+  wrap('usePassiveWar',function(ctx){var st=S();ctx.b=st&&st.passiveState?!!st.passiveState.warActive:false;},function(ctx){var st=S();if(!ctx.b&&st&&st.passiveState&&st.passiveState.warActive)log('⚔️ 战意觉醒启动：30 分钟内完成的任务留下标记，结算返还 40% 损失 EP','good');});
+  wrap('usePassiveSpeed',function(ctx){var st=S();ctx.b=st&&st.passiveState?!!st.passiveState.speedActive:false;},function(ctx){var st=S();if(!ctx.b&&st&&st.passiveState&&st.passiveState.speedActive)log('💨 移速提升启动：30 分钟内其他主动技持续/CD 加快 20%','good');});
+  wrap('applyEmergencyEvacuation',null,function(ctx,r){if(r!==null&&r!==undefined&&typeof r==='number')log('🚑 紧急撤离：首个未完成的普通任务已自动延期到明日（今天不惩罚）','warn');});
+  wrap('useFlame',function(ctx){var st=S();ctx.b=st&&st.talentFlame?!!st.talentFlame.active:false;},function(ctx){var st=S();if(!ctx.b&&st&&st.talentFlame&&st.talentFlame.active)log('🔥 不灭阳炎点燃：持续 143 分钟，首个提交任务 +20%、先扣 7% 当前 EP','warn');});
+  wrap('usePotentialSprint',function(ctx){var st=S();ctx.b=st&&st.potentialSprint?!!(st.potentialSprint.until>Date.now()):false;},function(ctx){var st=S();if(!ctx.b&&st&&st.potentialSprint&&st.potentialSprint.until>Date.now())log('⚡ 短时冲刺启动：1 小时内 EP+30%、扣减-50%','good');});
+  function hookRender(){
+    try{var orig=window.renderTalentBars;if(typeof orig!=='function')return;
+      var w=function(){var r=orig.apply(this,arguments);try{render();}catch(e){}return r;};
+      window.renderTalentBars=w;try{eval('renderTalentBars=window["renderTalentBars"];');}catch(e){}
+    }catch(e){}
+  }
+  hookRender();
+  try{var _sp=window.switchPage;if(typeof _sp==='function'){var _spw=function(){var r=_sp.apply(this,arguments);try{setTimeout(render,60);}catch(e){}return r;};window.switchPage=_spw;try{eval('switchPage=window["switchPage"];');}catch(e){}}}catch(e){}
+  window.__fx={log:log,toast:toast,render:render,ensure:ensure};
+  try{ensure();}catch(e){}
+  setTimeout(render,0);
+  setTimeout(render,700);
 })();
 </script>
 
