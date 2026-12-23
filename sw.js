@@ -1,43 +1,35 @@
 /* ============================================================
- * sw.js · 考研EP系统 离线服务工作者（Service Worker）
+ * sw.js · 考研EP系统 Service Worker（v2 重写版）
  * 适配版本：v1.6.0「单词新生代」
  * ------------------------------------------------------------
- * 作用：
- *   1. 把单文件应用 index.html 完整副本缓存进 Cache Storage，
- *      离线 / 弱网 / 添加到主屏幕后均可秒开；
- *   2. 在线时每次打开后台静默拉取最新版，下次刷新即生效
- *      （stale-while-revalidate，不打扰当前使用）；
- *   3. 完整性防线：只有「文件头含 FILE-MARKER 且正文以
- *      </html> 收尾且体积达标」的完整副本才允许进缓存——
- *      呼应页脚完整性徽标，杜绝截断文件污染缓存。
- *
- * 约定：
- *   - 仅处理同源 GET 请求，其余一律放行给网络
- *   - 发新版时把 SW_VERSION 一起改掉，旧缓存自动清理
+ * 核心策略：版本化缓存 + stale-while-revalidate
+ *   1. 每个 SW_VERSION 对应独立缓存桶，发新版 = 换新桶，旧桶
+ *      在 activate 时整体清除，杜绝新旧文件混搭；
+ *   2. 导航请求：缓存命中立即返回（秒开），同时后台拉取
+ *      最新副本写回缓存，下一次访问即为新版；
+ *   3. 完整性防线：只有「含 FILE-MARKER + 以 </html> 收尾
+ *      + 体积达标」的完整副本才允许进缓存，截断文件直接
+ *      拒绝，防止污染缓存后永远刷不出新版；
+ *   4. 新版接管时自动刷新已打开的页面（clients.navigate），
+ *      无需再手动狂点刷新。
+ * 约定：仅处理同源 GET，其余一律放行网络。
  * ============================================================ */
 
-const SW_VERSION  = 'v1.6.0-20261223';
-const CACHE_NAME  = 'kaoyan-ep-index-' + SW_VERSION;
+const SW_VERSION = 'v1.6.0-20261224';
+const CACHE_NAME = 'kaoyan-ep-index-' + SW_VERSION;
 
-/* 完整副本判定线（按字节）：
- * 当前单文件实际体积远大于此值；截断下载通常远小于它。
- * 若以后文件结构变化导致缓存不进，优先检查/调大此值。 */
-const MIN_BYTES = 500 * 1024;
-
+const MIN_BYTES = 500 * 1024;               // 完整性判定线（字节）
 const MARK_HEAD = 'FILE-MARKER: kaoyan-ep-index';
+const CACHE_KEYS = ['./', 'index.html'];    // 覆盖根路径与显式文件名两种访问
 
-/* 缓存键：同时覆盖「目录根 /」与「index.html」两种访问路径 */
-const CACHE_KEYS = ['./', 'index.html'];
+/* ---------- 工具 ---------- */
 
-/* ------------------------------------------------------------
- * 完整性校验：头标记 + 收尾标签 + 最小体积，三者全过才算完整
- * ------------------------------------------------------------ */
 async function isCompleteCopy(res) {
   try {
     if (!res || !res.ok) return false;
     if (res.headers.has('content-length')) {
-      const len = parseInt(res.headers.get('content-length'), 10);
-      if (!isNaN(len) && len < MIN_BYTES) return false;
+      const n = parseInt(res.headers.get('content-length'), 10);
+      if (!isNaN(n) && n < MIN_BYTES) return false;
     }
     const text = await res.clone().text();
     if (text.length < MIN_BYTES) return false;
@@ -48,7 +40,7 @@ async function isCompleteCopy(res) {
   }
 }
 
-async function readCached(cache) {
+async function readFirstHit(cache) {
   for (const key of CACHE_KEYS) {
     const hit = await cache.match(key);
     if (hit) return hit;
@@ -56,40 +48,48 @@ async function readCached(cache) {
   return null;
 }
 
-async function writeCache(cache, res) {
+async function storeBoth(cache, res) {
   await cache.put('index.html', res.clone());
   await cache.put('./', res.clone());
 }
 
-/* ------------------------------------------------------------
- * install：预缓存完整副本；网络不可用时从旧版缓存继承一份，
- * 避免"离线时新 SW 安装把旧缓存清了却补不上"的真空期。
- * ------------------------------------------------------------ */
+async function purgeOldCaches(except) {
+  const keys = await caches.keys();
+  await Promise.all(
+    keys
+      .filter(k => k.indexOf('kaoyan-ep-index-') === 0 && k !== except)
+      .map(k => caches.delete(k))
+  );
+}
+
+/* ---------- install：预缓存完整副本 ----------
+ * 网络不可用时从旧版缓存继承一份，避免离线安装期出现
+ * "旧桶已删、新桶没货"的真空。 */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    let ok = false;
+    let ready = false;
 
     for (const key of CACHE_KEYS) {
       try {
         const res = await fetch(key, { cache: 'no-cache' });
         if (res.ok && await isCompleteCopy(res)) {
-          await writeCache(cache, res);
-          ok = true;
+          await storeBoth(cache, res);
+          ready = true;
           break;
         }
-      } catch (e) { /* 离线或单个路径不可用，继续尝试 */ }
+      } catch (e) { /* 该路径不可用时尝试下一个 */ }
     }
 
-    if (!ok) {
-      const keys = await caches.keys();
-      for (const name of keys) {
+    if (!ready) {
+      const names = await caches.keys();
+      for (const name of names) {
         if (name === CACHE_NAME || name.indexOf('kaoyan-ep-index-') !== 0) continue;
         const old = await caches.open(name);
-        const hit = await readCached(old);
+        const hit = await readFirstHit(old);
         if (hit && await isCompleteCopy(hit)) {
-          await writeCache(cache, hit);
-          ok = true;
+          await storeBoth(cache, hit);
+          ready = true;
           break;
         }
       }
@@ -99,34 +99,36 @@ self.addEventListener('install', event => {
   })());
 });
 
-/* ------------------------------------------------------------
- * activate：清掉旧版本缓存，立即接管所有已打开页面
- * ------------------------------------------------------------ */
+/* ---------- activate：清旧桶 + 接管 + 自动刷新已开页面 ---------- */
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter(k => k.indexOf('kaoyan-ep-index-') === 0 && k !== CACHE_NAME)
-        .map(k => caches.delete(k))
-    );
+    await purgeOldCaches(CACHE_NAME);
     await self.clients.claim();
+    // 新版接管后，把所有已打开的本站页面自动重载到新版
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of list) {
+        try {
+          if (client.url && new URL(client.url).origin === self.location.origin) {
+            client.navigate(client.url);
+          }
+        } catch (e) { /* 单个页面刷新失败不影响其他 */ }
+      }
+    } catch (e) { /* matchAll 不可用时跳过自动刷新 */ }
   })());
 });
 
-/* ------------------------------------------------------------
- * fetch：
- *   页面导航  → 有缓存先出缓存（秒开），后台网络更新缓存；
- *               无缓存则等网络；彻底离线给可读提示。
- *   其他同源静态 GET（favicon 等） → 网络优先，失败回缓存。
- * ------------------------------------------------------------ */
-async function handleNavigation(req) {
+/* ---------- fetch ----------
+ * 导航请求：有缓存先出缓存（秒开），后台网络更新缓存；
+ *           无缓存等网络；彻底离线给可读提示。
+ * 其他同源 GET：网络优先，失败回缓存。 */
+async function serveNavigation(req) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await readCached(cache);
+  const cached = await readFirstHit(cache);
 
   const network = fetch(req, { cache: 'no-cache' })
     .then(async res => {
-      if (res.ok && await isCompleteCopy(res)) await writeCache(cache, res);
+      if (res.ok && await isCompleteCopy(res)) await storeBoth(cache, res);
       return res;
     })
     .catch(() => null);
@@ -151,7 +153,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(handleNavigation(req));
+    event.respondWith(serveNavigation(req));
     return;
   }
 
