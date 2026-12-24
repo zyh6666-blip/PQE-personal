@@ -1,23 +1,25 @@
 /**
  * 考研成长系统 · Service Worker
  * 适配版本：v1.6.0.2「单词新生代」
- * SW 版本：v1.6.0.2-20261225-r3
+ * SW 版本：v1.6.0.2-20261225-r4
  *
- * r3 修复（针对"版本退回旧版"问题）：
- *  1. 【病根】旧版用 caches.match() 搜索全站所有缓存桶——10 月老 SW 留下的
- *     远古缓存桶（v1.5.7 等）永远清不掉、还被优先命中。r3 只用 caches.open(本桶)
- *     精确匹配，其它桶一律不碰、不读。
- *  2. activate 清空【全部】缓存桶（不限前缀），老桶彻底火化。
- *  3. 砍掉 install 的"离线继承旧桶"逻辑——宁可空桶也不装远古副本。
- *  4. 导航请求改为 网络优先：联网必得最新版；断网才回落本桶缓存。
- *  5. activate 自动刷新已打开页面；fetch 期间节流检查更新（开着 App 也能收新版）。
+ * 版本史：
+ *  r2：重写版 —— 独立缓存桶 + activate 自动刷新 + 开着 App 节流检查更新
+ *  r3：修"版本退回 1.5.7"——病根是 caches.match 会命中 10 月老 SW 留下的远古桶，
+ *      改为只读本桶 + activate 清空全部缓存桶 + 砍继承。但引入了断网空白页的坑。
+ *  r4：填坑 ——
+ *      1. install 时若拉新失败，从【最新】旧桶迁移一份完整副本进本桶
+ *         （只取最新，远古 1.5.7 桶永远不会被迁移，也不会被跨桶读取）；
+ *      2. 导航请求 6 秒软超时：超时后不放弃，继续等网络最终结果——
+ *         网络通了就给真页面，网络真断了才回落本机缓存/离线页；
+ *      3. activate 依旧清空其它所有桶（老桶火化后不再复活）。
  */
-const SW_VERSION = 'v1.6.0.2-20261225-r3';
+const SW_VERSION = 'v1.6.0.2-20261225-r4';
 const CACHE_NAME = 'kaoyan-ep-index-' + SW_VERSION;
 const MIN_BYTES  = 500 * 1024;
 const MARK_HEAD  = 'FILE-MARKER: kaoyan-ep-index';
 
-function isCompleteCopy(res, text) {
+function isCompleteCopy(text) {
   return text.length >= MIN_BYTES &&
          text.indexOf(MARK_HEAD) !== -1 &&
          /<\/html\s*>/i.test(text.slice(-400));
@@ -33,7 +35,39 @@ function storeIndex(cache, text) {
   ]).catch(function () {});
 }
 
-/* ---------- install：只装全新副本，绝不继承旧桶 ---------- */
+/* 从旧桶里找【最新的】一份完整副本（桶名按版本字典序倒序 = 新的在前） */
+function newestCompleteCopy() {
+  return caches.keys().then(function (keys) {
+    var candidates = keys.filter(function (k) { return k !== CACHE_NAME; })
+                         .sort().reverse();
+    var i = 0;
+    function next() {
+      if (i >= candidates.length) return null;
+      var k = candidates[i++];
+      return caches.open(k).then(function (c) {
+        return c.match('./').then(function (hit) { return hit || c.match('./index.html'); });
+      }).then(function (hit) {
+        if (!hit) return next();
+        return hit.text().then(function (text) {
+          if (!isCompleteCopy(text)) return next();
+          return text;
+        });
+      });
+    }
+    return next();
+  });
+}
+
+function offlinePage() {
+  return new Response(
+    '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>离线</title></head>' +
+    '<body style="font-family:sans-serif;padding:40px;text-align:center;">' +
+    '<h2>📡 网络不可用</h2><p>本机暂无缓存副本。请联网后<b>杀掉 App 重开一次</b>即可恢复。</p></body></html>',
+    { headers: { 'Content-Type': 'text/html; charset=UTF-8' } }
+  );
+}
+
+/* ---------- install：优先全新副本；失败则从最新旧桶迁移（永不迁远古桶） ---------- */
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
@@ -43,15 +77,19 @@ self.addEventListener('install', function (event) {
           return res.text();
         })
         .then(function (text) {
-          if (!isCompleteCopy(null, text)) throw new Error('incomplete');
+          if (!isCompleteCopy(text)) throw new Error('incomplete');
           return storeIndex(cache, text);
         })
-        .catch(function () { /* 离线/失败：空桶照样激活，联网后自然补上 */ });
+        .catch(function () {
+          return newestCompleteCopy().then(function (text) {
+            if (text) return storeIndex(cache, text);
+          });
+        });
     }).then(function () { return self.skipWaiting(); })
   );
 });
 
-/* ---------- activate：清【所有】缓存桶 + 接管 + 自动刷新 ---------- */
+/* ---------- activate：清空其它所有桶 + 接管窗口 + 自动刷新 ---------- */
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
@@ -80,12 +118,12 @@ function maybeCheckUpdate() {
   try { self.registration.update(); } catch (e) {}
 }
 
-/* ---------- 导航请求：网络优先，断网回落本桶 ---------- */
+/* ---------- 导航：网络优先，软超时后仍等网络最终结果 ---------- */
 function serveNavigation() {
   var network = fetch('./index.html', { cache: 'no-cache' }).then(function (res) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.text().then(function (text) {
-      if (!isCompleteCopy(null, text)) throw new Error('incomplete');
+      if (!isCompleteCopy(text)) throw new Error('incomplete');
       return caches.open(CACHE_NAME).then(function (cache) {
         return storeIndex(cache, text).then(function () {
           return new Response(text, {
@@ -96,25 +134,21 @@ function serveNavigation() {
     });
   });
 
-  var timeout = new Promise(function (resolve) {
-    setTimeout(function () { resolve(null); }, 6000);
+  var softTimeout = new Promise(function (resolve) {
+    setTimeout(function () { resolve('WAITING'); }, 6000);
   });
 
-  return Promise.race([network, timeout]).then(function (fresh) {
-    if (fresh) return fresh;
+  function fromCache() {
     return caches.open(CACHE_NAME).then(function (cache) {
       return cache.match('./').then(function (hit) {
         return hit || cache.match('./index.html');
       });
-    }).then(function (hit) {
-      if (hit) return hit;
-      return new Response(
-        '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>离线</title></head>' +
-        '<body style="font-family:sans-serif;padding:40px;text-align:center;">' +
-        '<h2>\u{1F4E1} 网络不可用</h2><p>且本机无缓存副本，请联网后重试。</p></body></html>',
-        { headers: { 'Content-Type': 'text/html; charset=UTF-8' } }
-      );
-    });
+    }).then(function (hit) { return hit || offlinePage(); });
+  }
+
+  return Promise.race([network, softTimeout]).then(function (first) {
+    if (first !== 'WAITING') return first;          // ≤6s 网络已返回
+    return network.catch(function () { return fromCache(); });  // 继续等；真失败才用缓存
   });
 }
 
