@@ -6,7 +6,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考研成长系统 v1.6.0「单词新生代」</title>
+<title>考研成长系统 v1.6.0.2「单词新生代」</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1673,7 +1673,7 @@ button.dl-m-row:hover{border-color:rgba(124,196,255,.42);background:rgba(12,21,3
 <div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d1d1d6;padding:10px 16px;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.6.0</span>
+      <span style="font-size:18px;font-weight:800;letter-spacing:.05em;color:#f3e7c8;text-shadow:0 0 14px rgba(232,163,61,.35);">📚 考研EP系统</span> <span id="top-ver" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;color:var(--gold-l);font-weight:700;">1.6.0.5</span>
             <div style="display:flex;flex-direction:column;gap:3px;min-width:120px;">
         <span id="top-lv" style="font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;">Lv.1 列兵1</span>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -16354,7 +16354,7 @@ try{T();}catch(e){}
 (function(){
 'use strict';
 
-try{document.title='考研成长系统 v1.6.0「单词新生代」';}catch(e){}
+try{document.title='考研成长系统 v1.6.0.2「单词新生代」';}catch(e){}
 try{Array.prototype.forEach.call(document.querySelectorAll('span'),function(s){if((s.textContent||'').indexOf('UI-v2.4')>-1)s.textContent='1.5.4';});}catch(e){}
 
 /* ---------- ② 公告栏 ---------- */
@@ -24664,7 +24664,7 @@ body>div:has(#gain-ok){background:rgba(9,16,29,.72)!important;backdrop-filter:bl
   /* ---------- ① 冬季视觉 ---------- */
   function applyWinter(){
     try{
-      document.title='考研成长系统 v1.6.0「单词新生代」';
+      document.title='考研成长系统 v1.6.0.2「单词新生代」';
       /* v2.0：赛季标识统一为 s2（'winter' 保留为别名，老样式若写 [data-season=winter] 仍生效） */
       document.documentElement.setAttribute('data-season','s2');
       document.documentElement.setAttribute('data-season-alias','winter');
@@ -33018,14 +33018,18 @@ function vocabClearedToday(){
   try{
     var t=todayStr(),n=0,pools=(state&&state.vb&&state.vb.pools)||{};
     Object.keys(pools).forEach(function(k){
-      var c=pools[k]&&pools[k].campaign;
-      if(!c||!c.passed)return;
-      if(c.passedKey===t)return n++;
-      if(c.passedAt){
-        var d=new Date(c.passedAt);
-        var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-        if(key===t)return n++;
-      }
+      var p=pools[k]||{},cs=[];
+      if(Array.isArray(p.batches))p.batches.forEach(function(b){if(b&&b.campaign)cs.push(b.campaign);});
+      if(p.campaign&&cs.indexOf(p.campaign)<0)cs.push(p.campaign);
+      cs.forEach(function(c){
+        if(!c||!c.passed)return;
+        if(c.passedKey===t){n++;return;}
+        if(c.passedAt){
+          var d=new Date(c.passedAt);
+          var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          if(key===t)n++;
+        }
+      });
     });
     return n;
   }catch(e){ return 0; }
@@ -33129,7 +33133,7 @@ window.vocabClearedToday=vocabClearedToday;
       try{syncTopVer();}catch(e){}
     }catch(e){}
   }
-  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.6.0';}
+  function syncTopVer(){var el=document.getElementById('top-ver');if(el)el.textContent='1.6.0.2';}
   setTimeout(ensureV171,760);
   setTimeout(ensureV171,1900);
   setTimeout(syncTopVer,2600);
@@ -33411,6 +33415,18 @@ window.vocabClearedToday=vocabClearedToday;
 #vb-card .vb-prac-mode button:hover{background:rgba(124,196,255,.14);color:#fff}
 #vb-card .vb-prac-mode button.on{border-color:rgba(124,196,255,.6);background:linear-gradient(135deg,rgba(124,196,255,.28),rgba(63,127,196,.22));color:#eaf4ff;box-shadow:0 0 14px -6px rgba(124,196,255,.8)}
 #vb-card .vb-prac-mode em{font-style:normal;font-size:11px;color:#7d92ad}
+#vb-card .vb-batch{margin:8px 0 10px;padding:10px 12px;border:1px solid rgba(140,180,240,.2);border-radius:12px;background:rgba(12,22,36,.55)}
+#vb-card .vb-batch-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#vb-card .vb-batch-h b{font-size:12px;letter-spacing:.06em;color:#8fc6f8}
+#vb-card .vb-batch-h span{font-size:10.5px;color:#7d92ad}
+#vb-card .vb-batch-l{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#vb-card .vb-bchip{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:6px 11px;border-radius:10px;border:1px solid rgba(140,180,240,.22);background:rgba(124,196,255,.04);color:#a9c1da;font-size:12px;font-weight:700;cursor:pointer;line-height:1.25}
+#vb-card .vb-bchip i{font-style:normal;font-size:10px;font-weight:600;color:#7d92ad}
+#vb-card .vb-bchip:hover{background:rgba(124,196,255,.14);color:#eaf4ff}
+#vb-card .vb-bchip.on{border-color:rgba(124,196,255,.6);background:linear-gradient(135deg,rgba(124,196,255,.26),rgba(63,127,196,.18));color:#eaf4ff;box-shadow:0 0 14px -7px rgba(124,196,255,.9)}
+#vb-card .vb-bchip.add{align-items:center;justify-content:center;border-style:dashed;color:#9fd0ff}
+#vb-card .vb-batch-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:#a9c1da}
+#vb-card .vb-batch-cur{margin:10px 0 2px;font-size:11.5px;color:#a9c1da;border-left:3px solid rgba(124,196,255,.55);padding-left:8px}
 #vb-card .vb-prac-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #vb-card .vb-prac-row label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#a9c1da}
 #vb-card .vb-prac-row label i{font-style:normal;color:#7d92ad}
@@ -33479,8 +33495,56 @@ window.vocabClearedToday=vocabClearedToday;
     return out;
   }
   function poolWords(k){
-    try{ var p=(state.vb&&state.vb.pools&&state.vb.pools[k])||null; return p&&Array.isArray(p.words)?p.words:[]; }catch(e){return [];}
+    try{
+      var p=(state.vb&&state.vb.pools&&state.vb.pools[k])||null;
+      if(!p)return [];
+      var b=poolSync(p);
+      return (b&&Array.isArray(b.words))?b.words:((Array.isArray(p.words))?p.words:[]);
+    }catch(e){return [];}
   }
+
+  /* ---------- v1.6.0.1：批次（单词的最小存储单位） ----------
+     同标签（pools[tagKey]）下可以有多批；每批独立命名、独立词表、独立闯关进度。
+     pool.words / pool.campaign 始终镜像「当前批」，旧代码读它们等于读当前批。 */
+  function batchId(){return 'b'+Date.now().toString(36)+Math.floor(Math.random()*900+100);}
+  function poolBatches(p){
+    if(!p||typeof p!=='object')return [];
+    if(!Array.isArray(p.batches))p.batches=[];
+    if(!p.batches.length){
+      var legacy=Array.isArray(p.words)?p.words.slice():[];
+      p.batches.push({id:'b1',name:'第 1 批',words:legacy,createdAt:Date.now(),updatedAt:Date.now(),campaign:p.campaign||null});
+      p.batch='b1';
+    }
+    var seen={};
+    p.batches=p.batches.filter(function(b){
+      if(!b||typeof b!=='object')return false;
+      if(!b.id||seen[b.id])b.id=batchId();
+      seen[b.id]=1;
+      b.words=Array.isArray(b.words)?b.words:[];
+      if(!b.name)b.name='未命名批次';
+      return true;
+    });
+    if(!p.batches.length){p.batches.push({id:'b1',name:'第 1 批',words:[],createdAt:Date.now(),updatedAt:Date.now(),campaign:null});p.batch='b1';}
+    if(!p.batches.some(function(b){return b.id===p.batch;}))p.batch=p.batches[0].id;
+    return p.batches;
+  }
+  function curBatch(p){
+    var bs=poolBatches(p);
+    if(!bs.length)return null;
+    return bs.filter(function(b){return b.id===p.batch;})[0]||bs[0];
+  }
+  /* 把当前批镜像到 pool.words / pool.campaign（同一数组引用，原地修改即写回批次） */
+  function poolSync(p){
+    var b=curBatch(p);
+    if(!b)return null;
+    p.words=b.words;
+    p.campaign=b.campaign||null;
+    return b;
+  }
+  function batchOf(k){
+    try{var p=(state.vb&&state.vb.pools&&state.vb.pools[k])||null;return p?poolSync(p):null;}catch(e){return null;}
+  }
+  function batchKey(){try{var b=batchOf(curTag());return b?b.id:'b0';}catch(e){return 'b0';}}
   function curTag(){
     var st=null; try{st=state.vb||null;}catch(e){}
     var lt=battleTags();
@@ -33525,6 +33589,7 @@ window.vocabClearedToday=vocabClearedToday;
       if(!p||typeof p!=='object')p=s.pools[tag]={words:[],records:[],updatedAt:0};
       p.words=Array.isArray(p.words)?p.words:[];
       p.records=Array.isArray(p.records)?p.records:[];
+      poolSync(p);   /* v1.6.0.1：p.words / p.campaign 镜像当前批 */
       return p;
     }catch(e){return {words:[],records:[]};}
   }
@@ -33647,7 +33712,7 @@ window.vocabClearedToday=vocabClearedToday;
 
   /* ---------- 四套题闯关状态 ---------- */
   function listKey(){
-    try{return curTag()+':'+((state.vocab&&state.vocab.rounds)||0);}catch(e){return 'general';}
+    try{return curTag()+'@'+batchKey()+':'+((state.vocab&&state.vocab.rounds)||0);}catch(e){return 'general';}
   }
   function newCampaign(){
     var sets=[];
@@ -33656,7 +33721,7 @@ window.vocabClearedToday=vocabClearedToday;
   }
   function campaign(){
     var v=V(),key=listKey(),c=v.campaign;
-    if(!c||c.key!==key){ c=v.campaign=newCampaign(); }
+    if(!c||c.key!==key){ c=newCampaign(); var _b=curBatch(v); if(_b)_b.campaign=c; v.campaign=c; }
     c.results=Array.isArray(c.results)?c.results:[];
     /* v1.6.0：六关制——第1-2关扫描关（全词覆盖），第3-6关弱词挑战关 */
     if(c.gen!==2){
@@ -33678,7 +33743,7 @@ window.vocabClearedToday=vocabClearedToday;
     return c;
   }
   function resetCampaign(){
-    var v=V(); v.campaign=newCampaign(); save(); return v.campaign;
+    var v=V(); var c=newCampaign(); var b=curBatch(v); if(b)b.campaign=c; v.campaign=c; save(); return c;
   }
   /* ---------- 归档词库（四套全通过后进入后台，供后续复习与干扰项） ---------- */
   function archiveOf(v){ v.archive=Array.isArray(v.archive)?v.archive:[]; return v.archive; }
@@ -33726,7 +33791,7 @@ window.vocabClearedToday=vocabClearedToday;
   /* 一套题：每个词至少一次；词少时同一词可再考一次，但必须「一客观 + 一主观」 */
   function buildSet(setIdx,attempt,words,gateKind){
     var kind=gateKind||'scan';
-    var seed=hashStr(curTag()+'#'+setIdx+'#'+attempt+'#'+words.length+'#'+kind);
+    var seed=hashStr(curTag()+'@'+batchKey()+'#'+setIdx+'#'+attempt+'#'+words.length+'#'+kind);
     var R=rngFrom(seed);
     var N=words.length;
     var order=[]; for(var w=0;w<N;w++)order.push(w);
@@ -33791,11 +33856,27 @@ window.vocabClearedToday=vocabClearedToday;
     var bt=bossTarget||DMG_TARGET;
     return bt/sum;
   }
-  /* v1.6.0：第2关 BOSS 血更厚；第3关起引入 BOSS 技能 */
-  function bossHpFor(no){
-    if(no===2)return 28000;   /* 扫描关·第2关：更厚 */
-    if(no<=2)return 22000;    /* 扫描关·第1关 */
-    return 24000;             /* 弱词挑战关：略厚，且有技能 */
+  /* v1.6.0.7：BOSS 血量 = 关卡基础血量 + 题目数量 × 题型占比带来的额外血量
+     基础血量 HP_BASE 是固定底；额外血量按「本场每道题的自然伤害」求和后 × HP_EXTRA_RATIO 累加，
+     题目越多 / 题型越重，血量越高（可超过基础血量的 2~3 倍甚至更多） */
+  /* v1.6.0.9：单次伤害封顶 999 后血量重新配平——基础血量大幅下调、题量系数 0.5→0.75，
+     让「题越多、仗越长」（100 题约打到 75 题）、而 13~24 题的小批次仍能正常打完 */
+  var HP_BASE={1:1000,2:1100,3:900,4:950,5:1000,6:1100};
+  var HP_EXTRA_RATIO=0.75;
+  function dealSumOf(qs,wlist){
+    var sum=0;
+    if(qs&&qs.length){
+      for(var i=0;i<qs.length;i++){
+        var q=qs[i]; if(!q)continue;
+        var wd=(wlist&&wlist[q.i])?wlist[q.i].w:'';
+        sum+=dmgFor(q.t,wd);
+      }
+    }
+    return sum;
+  }
+  function bossHpFor(no,qs,wlist){
+    var base=HP_BASE[no]||1000;
+    return base+Math.round(dealSumOf(qs,wlist)*HP_EXTRA_RATIO);
   }
 
   /* ---------- 卡片渲染 ---------- */
@@ -33826,7 +33907,7 @@ window.vocabClearedToday=vocabClearedToday;
     var failN=sets.filter(function(x){return x.status==='fail';}).length;
     var arc=archiveOf(V()).length;
     return '<div class="vb-sets">'+h+'</div>'
-      +'<div class="vb-hint" style="margin-top:8px">已通过 <b style="color:#7ee2a0">'+(c.round||0)+' / 4</b> 轮 · 共 '+sets.length+' 套题库'
+      +'<div class="vb-hint" style="margin-top:8px">已通过 <b style="color:#7ee2a0">'+(c.round||0)+' / 6</b> 轮 · 共 '+sets.length+' 套题库'
       +(failN?'（<b style="color:#ff8a80">'+failN+' 套失败</b>，已自动追加新题库）':'')
       +(arc?' · 归档复习词 <b style="color:#a9c8ff">'+arc+'</b>':'')+'</div>';
   }
@@ -33860,7 +33941,21 @@ window.vocabClearedToday=vocabClearedToday;
       }else if(g==='battle'){
         html+='<div class="vb-hint">今日任务里没有「背单词 · 新list」标签，录入未开放：<br>请在今日任务中添加该标签后回来录入。</div>';
       }else{
-        if(g==='needIntake')html+='<div class="vb-hint" style="color:#ffd60a">「'+esc(ct.replace('fam:','').split('/').slice(-1)[0])+'」还没有词库：先在下面录入单词，确认后自动生成四套题库并开放对战。</div>';
+        if(g==='needIntake')html+='<div class="vb-hint" style="color:#ffd60a">「'+esc(ct.replace('fam:','').split('/').slice(-1)[0])+'」还没有词库：先在下面录入单词，确认后自动生成六套题库并开放对战。</div>';
+        var _bs=poolBatches(v),_cb=curBatch(v)||{id:'',name:'',words:[]};
+        html+='<div class="vb-batch">'
+          +'<div class="vb-batch-h"><b>📦 批次 · BATCH</b><span>单词的最小存储单位是「批」：同标签下可有多批，每批独立命名、独立词表、独立闯关进度</span></div>'
+          +'<div class="vb-batch-l">'+_bs.map(function(b){
+              var on=b.id===_cb.id,passed=!!(b.campaign&&b.campaign.passed);
+              return '<button class="vb-bchip'+(on?' on':'')+'" onclick="__vb.setBatch(\''+escJs(b.id)+'\')">'
+                +'<b>'+esc(b.name)+'</b><i>'+(b.words||[]).length+' 词'+(passed?' · 已通关':'')+'</i></button>';
+            }).join('')
+          +'<button class="vb-bchip add" onclick="__vb.newBatch()">＋ 新批次</button></div>'
+          +'<div class="vb-batch-r"><span>当前批：<b style="color:#e6f0ff">'+esc(_cb.name)+'</b></span>'
+          +'<input class="vb-in" id="vb-bname" value="'+esc(_cb.name)+'" placeholder="批次名（可自定义）" style="flex:0 0 200px;height:32px">'
+          +'<button class="vb-btn" onclick="__vb.renameBatch()">✎ 重命名</button>'
+          +'<button class="vb-btn" onclick="__vb.delBatch()">🗑 删除本批</button></div>'
+          +'</div>';
         html+='<div class="vb-hint">一行一个单词，格式 <b>单词 + 分隔符 + 释义</b>；一个单词有多个义项时用 <b>；、，/ 或空格</b> 分开（如 <b>lake 湖泊 湖水 湖畔</b>），作答写满 <b>50% 义项</b>即算对；建议 <b>8–60 个</b>（题目数 = 词库数量 ×2）。</div>'
           +'<textarea id="vb-paste" placeholder="abandon 放弃；抛弃&#10;abnormal\t异常的&#10;abolish - 废除,取消"></textarea>'
           +'<div class="vb-row"><label class="vb-btn" style="cursor:pointer">📄 导入文档<input id="vb-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none"></label>'
@@ -33878,19 +33973,21 @@ window.vocabClearedToday=vocabClearedToday;
           +(g==='needIntake'?'，并且该父标签已有词库（切到「✍ 单词录入」先录入）':'')+' 。</div>';
       }else{
         var c=campaign();
-        if(c.passed)html+='<div class="vb-hint" style="color:#7ee2a0;margin-top:10px">🏁 本 list 已通过（四套题全部击败 BOSS）。成绩已写入「当前list新轮次」任务的正确率 / 用时。</div>';
+        var _cb2=curBatch(v)||{name:''};
+        html+='<div class="vb-batch-cur">当前批次：<b>'+esc(_cb2.name)+'</b> · '+n+' 词'+(c.passed?' · <span style="color:#7ee2a0">已通关</span>':' · 进行中')+'</div>';
+        if(c.passed)html+='<div class="vb-hint" style="color:#7ee2a0;margin-top:10px">🏁 本 list 已通过（六套题全部击败 BOSS）。成绩已写入「当前list新轮次」任务的正确率 / 用时。</div>';
         html+=setCells(c);
         if(!okRange){
           html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" disabled>⚔️ 进入对战</button>'
             +'<span style="font-size:11.5px;color:#ffd60a">'
-            +(n<MIN_WORDS?'单词太少：四套题无法覆盖全部单词与题型，请至少录到 '+MIN_WORDS+' 个（当前 '+n+'）'
-                        :'单词太多：为保证四套题覆盖全部题型，请控制在 '+MAX_WORDS+' 个以内（当前 '+n+'）')
+            +(n<MIN_WORDS?'单词太少：六套题无法覆盖全部单词与题型，请至少录到 '+MIN_WORDS+' 个（当前 '+n+'）'
+                        :'单词太多：为保证六套题覆盖全部题型，请控制在 '+MAX_WORDS+' 个以内（当前 '+n+'）')
             +'</span></div>';
         }else{
           html+='<div class="vb-row" style="margin-top:12px"><button class="vb-btn war" onclick="__vb.draw()">'
-            +(c.passed?'🔁 重新挑战四轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 4）')+'</button>'
+            +(c.passed?'🔁 重新挑战六轮':'🎲 抽取题库开战（已通过 '+(c.round||0)+' / 6）')+'</button>'
             +'<span style="font-size:11.5px;color:#7d92ad">每套 = 词库数量 ×2 题（'+MIN_WORDS+'–'+MAX_WORDS+' 词 → 最多 '+(MAX_WORDS*2)+' 题）· 同一单词最多两次（一客观 + 一主观）· BOSS 20000 / 你 1000</span>'
-            +'<span style="font-size:11.5px;color:#5d7590;display:block;margin-top:4px">四套全通过 → 本轮词库归档后台：以后每轮抽 30% 复习，答错自动并入当前词库；某套失败 → 该题库作废并追加新题库（编号继续往后），失败的题库保留红底红灯。</span></div>';
+            +'<span style="font-size:11.5px;color:#5d7590;display:block;margin-top:4px">六套全通过 → 本轮词库归档后台：以后每轮抽 30% 复习，答错自动并入当前词库；某套失败 → 该题库作废并追加新题库（编号继续往后），失败的题库保留红底红灯。</span></div>';
         }
         if(v.records&&v.records.length){
           var r=v.records[0];
@@ -33923,6 +34020,7 @@ window.vocabClearedToday=vocabClearedToday;
       var file=f.files&&f.files[0]; if(!file)return;
       var fr=new FileReader();
       fr.onload=function(){
+        intakeBatch();
         var a=addWords(parseIntake(fr.result)),extra='';
         if(a&&V().words.length>=MIN_WORDS){try{var _c=campaign();extra=' · 已生成 '+((_c.sets||[]).length)+' 套题库';}catch(e){}}
         render();
@@ -34058,14 +34156,10 @@ window.vocabClearedToday=vocabClearedToday;
     var cfg=pracCfg();
     var plan=buildPracticePlan(words,cfg);
     if(!plan.length){try{toast('按当前题型设置生成不出题目');}catch(e){}return;}
-    /* 练习战同样按题目总伤害缩放，保证全答对时靶子血量正好被打空 */
-    var sumD=0;
-    plan.forEach(function(q){var wd=words[q.i];if(wd)sumD+=dmgFor(q.t,wd.w);});
-    var pscale=sumD?BOSS_HP/sumD:1;
-    /* 用「逐题四舍五入后的实际伤害」之和作为靶子血量，避免总伤害差几点导致血条不清零 */
-    var sumScaled=0;
-    plan.forEach(function(q){var wd=words[q.i];if(wd)sumScaled+=Math.max(60,Math.round(dmgFor(q.t,wd.w)*pscale));});
-    if(!sumScaled)sumScaled=BOSS_HP;
+    /* v1.6.0.7：练习战基础血量取第 6 关（道具玩法）/ 第 3 关（普通玩法）+ 题目数量与题型占比带来的额外血量 */
+    var pracBoss=bossHpFor(cfg.items?6:3,plan,words);
+    var pscale=1;
+    var sumScaled=pracBoss;
     B={prac:1,boss:sumScaled,bossMax:sumScaled,hp:1000,hpMax:1000,streak:0,maxStreak:0,correct:0,wrong:0,
        used:0,maxUsed:0,asked:0,q:null,over:false,startedAt:Date.now(),
        plan:plan,pos:0,slot:0,setNo:0,pracItems:cfg.items?1:0,attempt:0,setTotal:plan.length,round:0,scale:pscale,
@@ -34180,6 +34274,49 @@ window.vocabClearedToday=vocabClearedToday;
     startPractice();
   }
 
+  /* ---------- v1.6.0.1：批次操作 ---------- */
+  function newBatch(name){
+    var v=V(),bs=poolBatches(v);
+    var nm=String(name==null?'':name).trim().slice(0,24)||('第 '+(bs.length+1)+' 批');
+    var b={id:batchId(),name:nm,words:[],createdAt:Date.now(),updatedAt:Date.now(),campaign:null};
+    bs.push(b);
+    v.batch=b.id; poolSync(v); save(); render();
+    return b.id;
+  }
+  /* 录入前判定：当前批已通关 → 自动开新批，新词不再混进上一批 */
+  function intakeBatch(){
+    var v=V(),b=curBatch(v);
+    if(!b)return null;
+    /* 用户刚点过某个批次 → 这次录入就写进它（用完即失效） */
+    if(v.pickLock&&v.pickLock===b.id){ delete v.pickLock; return b; }
+    if(!b.words.length)return b;
+    /* 当前批已有单词 → 新录入自动开新批，绝不混进上一批 */
+    var bs=poolBatches(v);
+    var nb={id:batchId(),name:'第 '+(bs.length+1)+' 批',words:[],createdAt:Date.now(),updatedAt:Date.now(),campaign:null};
+    bs.push(nb); v.batch=nb.id; poolSync(v); save();
+    if(typeof toast==='function')toast('📦 已自动新建批次「'+nb.name+'」（上一批「'+b.name+'」保留）');
+    return nb;
+  }
+  function setBatch(id){
+    var v=V(),bs=poolBatches(v);
+    if(!bs.some(function(b){return b.id===id;}))return;
+    v.batch=id; v.pickLock=id; poolSync(v); save(); render();
+  }
+  function renameBatch(name){
+    var v=V(),b=curBatch(v); if(!b)return;
+    var nm=String(name==null?'':name).trim().replace(/\s+/g,' ').slice(0,24);
+    if(!nm){if(typeof toast==='function')toast('批次名不能为空');return;}
+    b.name=nm; b.updatedAt=Date.now(); save(); render();
+  }
+  function delBatch(){
+    var v=V(),bs=poolBatches(v);
+    if(bs.length<=1){if(typeof toast==='function')toast('至少保留一个批次');return;}
+    var b=curBatch(v);
+    var rest=bs.filter(function(x){return x.id!==b.id;});
+    v.batches=rest; v.batch=rest[0].id; poolSync(v); save(); render();
+    if(typeof toast==='function')toast('已删除批次「'+b.name+'」');
+  }
+
   /* ---------- 对外 ---------- */
 
   /* ---------- v1.5.8.2：已入库词库（全部分类可视化 + 迁移/新建分类） ---------- */
@@ -34195,9 +34332,10 @@ window.vocabClearedToday=vocabClearedToday;
   function allPools(){
     var out=[],P0=(state.vb&&state.vb.pools)||{};
     Object.keys(P0).forEach(function(k){
-      var p=P0[k]||{};var n=(p.words||[]).length;
+      var p=P0[k]||{};var bs=poolBatches(p),n=0;
+      bs.forEach(function(b){n+=(b.words||[]).length;});
       if(!n)return;
-      out.push({key:k,label:poolLabel(k),n:n});
+      out.push({key:k,label:poolLabel(k),n:n,nb:bs.length||1});
     });
     out.sort(function(a,b){return b.n-a.n;});
     return out;
@@ -34221,14 +34359,20 @@ window.vocabClearedToday=vocabClearedToday;
     if(!P0||!P0[from])return false;
     var src=P0[from];
     var dst=P0[to];
+    poolSync(src);
     if(!dst){P0[to]=src;}
     else{
-      dst.words=Array.isArray(dst.words)?dst.words:[];
-      var seenW={};
-      dst.words.forEach(function(w){seenW[normW(w&&w.w)]=1;});
-      (src.words||[]).forEach(function(w){var kk=normW(w&&w.w);if(!kk||seenW[kk])return;seenW[kk]=1;dst.words.push(w);});
+      poolSync(dst);
       dst.records=(dst.records||[]).concat(src.records||[]);
-      if(!dst.campaign&&src.campaign)dst.campaign=src.campaign;
+      /* v1.6.0.1：整批并入目标标签（同名单词去重），保留批次与批次名 */
+      var sb=poolBatches(src),db=poolBatches(dst),have={};
+      db.forEach(function(b){(b.words||[]).forEach(function(w){var kk=normW(w&&w.w);if(kk)have[kk]=1;});});
+      sb.forEach(function(b){
+        var nb={id:batchId(),name:b.name||'批次',createdAt:b.createdAt||Date.now(),updatedAt:Date.now(),campaign:b.campaign||null,words:[]};
+        (b.words||[]).forEach(function(w){var kk=normW(w&&w.w);if(!kk||have[kk])return;have[kk]=1;nb.words.push(w);});
+        db.push(nb);
+      });
+      poolSync(dst);
       dst.updatedAt=Date.now();
     }
     delete P0[from];
@@ -34265,7 +34409,7 @@ window.vocabClearedToday=vocabClearedToday;
       var isToday=!!todayKeys[o.key];
       h+='<div style="display:flex;align-items:center;gap:10px;margin-top:7px;padding:6px 8px;border-radius:9px;background:'+(o.key===ct?'rgba(124,196,255,.10)':'rgba(255,255,255,.03)')+';border:1px solid '+(o.key===ct?'rgba(124,196,255,.35)':'rgba(140,180,240,.12)')+'">'
         +'<b style="font-size:12.5px;color:#e6f0ff;flex:1;min-width:0">'+esc(o.label)+'</b>'
-        +'<span style="font-size:11px;color:#a9c1da;font-variant-numeric:tabular-nums">'+o.n+' 词</span>'
+        +'<span style="font-size:11px;color:#a9c1da;font-variant-numeric:tabular-nums">'+(o.nb>1?(o.nb+' 批 · '):'')+o.n+' 词</span>'
         +(isToday?'<i style="font-style:normal;font-size:10px;color:#7ee2a0;border:1px solid rgba(126,226,160,.35);border-radius:6px;padding:2px 6px">今日战场</i>':'')
         +'<button class="vb-btn" style="height:30px;padding:0 10px;font-size:11px" onclick="__vb.poolUI(\''+escJs(o.key)+'\')">分类 / 迁移</button>'
         +'</div>';
@@ -34280,7 +34424,8 @@ window.vocabClearedToday=vocabClearedToday;
     var opts='';
     tg.forEach(function(o){opts+='<option value="'+esc(o.key)+'"'+(o.key===key?' selected':'')+'>'+esc(o.label)+'</option>';});
     opts+='<option value="general"'+(key==='general'?' selected':'')+'>未分类（general）</option>';
-    var h='<div style="font-size:12px;color:#a9c1da">当前词库：<b style="color:#e6f0ff">'+esc(poolLabel(key))+'</b> · '+poolWords(key).length+' 词</div>'
+    var _bsN=poolBatches(state.vb.pools[key]).length;
+    var h='<div style="font-size:12px;color:#a9c1da">当前词库：<b style="color:#e6f0ff">'+esc(poolLabel(key))+'</b> · '+_bsN+' 批 · '+poolWords(key).length+' 词（当前批）</div>'
       +'<div style="margin:12px 0 4px"><div style="font-size:11px;color:#8ea8c8;letter-spacing:.06em">移到已有分类</div>'
       +'<select id="vb-mv-sel" class="vb-in" style="width:100%;margin-top:6px">'+opts+'</select></div>'
       +'<div style="margin:12px 0 4px"><div style="font-size:11px;color:#8ea8c8;letter-spacing:.06em">或新建分类（同时加为新标签，可选择「新list / 当前list新轮次」）</div>'
@@ -34365,17 +34510,23 @@ window.vocabClearedToday=vocabClearedToday;
   }
   window.__vb={
     mount:mount,render:render,gate:gate,parse:parseIntake,
+    newBatch:newBatch,setBatch:setBatch,delBatch:delBatch,
+    renameBatch:function(n){if(n==null){var _i=$('vb-bname');n=_i?_i.value:'';}return renameBatch(n);},
+    batchList:function(){try{return poolBatches(V());}catch(e){return [];}},
+    curBatch:function(){try{return curBatch(V());}catch(e){return null;}},
     parsePaste:function(){
       var t=$('vb-paste');if(!t)return;
+      var _tb=intakeBatch();
       var a=addWords(parseIntake(t.value));
+      if(a&&_tb&&typeof toast==='function')toast('✅ 已写入批次「'+_tb.name+'」+'+a+' 词 · 当前 '+V().words.length+' 词');
       var key='';
       if(a&&V().words.length>=MIN_WORDS){try{var c=campaign();key=' · 已生成 '+((c.sets||[]).length)+' 套题库';}catch(e){}}
       render();
       if(typeof toast==='function')toast(a?('已录入 '+a+' 个单词'+key):'没有解析到单词');
     },
-    addOne:function(){var w=$('vb-w'),m=$('vb-m');if(!w||!m)return;var a=addWords([{w:w.value,m:m.value}]);if(a){w.value='';m.value='';}render();},
+    addOne:function(){var w=$('vb-w'),m=$('vb-m');if(!w||!m)return;intakeBatch();var a=addWords([{w:w.value,m:m.value}]);if(a){w.value='';m.value='';}render();},
     del:function(i){var v=V();v.words.splice(i,1);save();render();},
-    clearWords:function(){var v=V();v.words=[];save();render();},
+    clearWords:function(){var v=V();v.words.length=0;save();render();},
     start:openDraw,startSlot:startBattle,draw:openDraw,answer:function(x){submit(x);},quit:quit,
     next:function(){if(!B||B.over||B.q)return;nextQ();},
     gridSubmit:function(){submit(gridStr());},step:function(){if(!B||B.over)return;nextQ();},
@@ -34409,7 +34560,7 @@ window.vocabClearedToday=vocabClearedToday;
   /* ============================================================
      对战
      ============================================================ */
-  var BOSS_HP=20000, MY_HP=1000, BOSS_TICK=25, BOSS_TICK_MS=20000;
+  var BOSS_HP=20000, MY_HP=1000, BOSS_TICK=60, BOSS_TICK_MS=20000;   /* v1.6.0.9：BOSS 普通攻击 25 → 60 */
   var LIMIT={en2cn:7,cn2en:7,judge:7,spell:15,cnSpell:15,meaning:15,grid:10};
   var DMG={en2cn:280,cn2en:320,judge:240,spell:520,cnSpell:540,meaning:560,grid:460};
   var HEAL={en2cn:0.03,cn2en:0.03,judge:0.03,spell:0.08,cnSpell:0.08,grid:0.08,meaning:0.05};
@@ -34738,7 +34889,11 @@ window.vocabClearedToday=vocabClearedToday;
     try{
       Object.keys((state.vb&&state.vb.pools)||{}).forEach(function(k){
         var p=state.vb.pools[k]; if(!p)return;
-        (p.words||[]).forEach(function(x){if(x)all.push(x);});
+        if(Array.isArray(p.batches)&&p.batches.length){
+          p.batches.forEach(function(b){(b&&b.words||[]).forEach(function(x){if(x)all.push(x);});});
+        }else{
+          (p.words||[]).forEach(function(x){if(x)all.push(x);});
+        }
         (p.archive||[]).forEach(function(x){if(x)all.push(x);});
       });
     }catch(e){}
@@ -35437,8 +35592,9 @@ window.vocabClearedToday=vocabClearedToday;
     var rv=reviewPick(v,rvN,hashStr('rv#'+listKey()+'#'+setObj.no+'#'+(setObj.attempt||0)));
     var wlist=v.words.concat(rv);
     var plan=buildSet(setObj.no,setObj.attempt||0,wlist,(setObj&&setObj.kind)||'scan');
-    var bossHp=bossHpFor(setObj.no);
-    var scale=setScale(plan,wlist,bossHp*0.82);
+    var bossHp=bossHpFor(setObj.no,plan,wlist);
+    /* v1.6.0.6：题目伤害改回「绝对数值」——不再按 BOSS 血量百分比缩放 */
+    var scale=1;
     B={boss:bossHp,bossMax:bossHp,hp:MY_HP,hpMax:MY_HP,streak:0,maxStreak:0,correct:0,wrong:0,
        used:0,maxUsed:0,asked:0,q:null,over:false,startedAt:Date.now(),
        plan:plan,pos:0,slot:slot,setNo:setObj.no,attempt:setObj.attempt||0,setTotal:plan.length,round:c.round,scale:scale,list:wlist,review:rv,key:_pk,log:[],
@@ -35452,7 +35608,7 @@ window.vocabClearedToday=vocabClearedToday;
     $('vbw-box').innerHTML=
        '<div class="vbw-top"><span class="vbw-k">第 '+setObj.no+' 关 · '+(setObj.kind==='weak'?'弱词挑战':'单词扫描')+' · 已过 '+c.round+' / 6 关'+(rv.length?' · 复习 '+rv.length+' 词':'')+'</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
       +'<div class="vbw-bars">'
-      +'<div class="vbw-bar vbw-boss"><div class="t"><span>👹 词海巨兽</span><b id="vbw-bossnum">20000 / 20000</b></div><div class="vbw-tr"><i id="vbw-bossbar" style="width:100%"></i></div></div>'
+      +'<div class="vbw-bar vbw-boss"><div class="t"><span>👹 词海巨兽</span><b id="vbw-bossnum">'+bossHp+' / '+bossHp+'</b></div><div class="vbw-tr"><i id="vbw-bossbar" style="width:100%"></i></div></div>'
       +'<div class="vbw-bar vbw-me"><div class="t"><span>🧑‍🎓 你</span><b id="vbw-menun">1000 / 1000</b></div><div class="vbw-tr"><i id="vbw-mebar" style="width:100%"></i></div></div>'
       +'</div>'
       +'<div class="vbw-meta"><span class="vbw-chip" id="vbw-streak">连对 0</span>'
@@ -35463,9 +35619,9 @@ window.vocabClearedToday=vocabClearedToday;
     clearInterval(bossTimer);
     bossTimer=setInterval(function(){
       if(!B||B.over)return;
-      var __ab=(window.__vb160&&window.__vb160.absorb)?window.__vb160.absorb('BOSS 攻击',false,true):false;
-      if(!__ab){B.hp=Math.max(0,B.hp-BOSS_TICK); paintBars(); floatDmg('me',BOSS_TICK); impact('hurt');}
-      else{toast((__ab==='shield'?'🛡 护盾破碎':'💠 脉冲护盾')+' · 免疫 BOSS 攻击 -'+BOSS_TICK);paintBars();}
+      var __hb=(window.__vb160&&window.__vb160.hurt)?window.__vb160.hurt(BOSS_TICK,'BOSS 攻击',false):null;
+      if(__hb===null){B.hp=Math.max(0,B.hp-BOSS_TICK); paintBars(); floatDmg('me',BOSS_TICK); impact('hurt');}
+      else paintBars();
       if(B.hp<=0)finish(false);
     },BOSS_TICK_MS);
     nextQ();
@@ -35654,7 +35810,7 @@ window.vocabClearedToday=vocabClearedToday;
   }
   function renderQ(){
     var q=B.q,box=$('vbw-q');if(!box)return;
-    var mult=B.streak>=3?Math.min(1.5,1+(B.streak-2)*0.1):1;
+    var mult=B.streak>=3?Math.min(1.5,1+(B.streak-2)*0.1):1;   /* v1.6.1.2：连击增伤上限 15% → 50% */
     var h='<div class="vbw-type">'+TYPENAME[q.type]+' · 完成伤害 '+q.dmg+' + 时间伤害 ≤'+Math.round(q.dmg*0.45)+(mult>1?' <span style="color:#ffd60a">(连击 ×'+mult.toFixed(2)+')</span>':'')+' · 限时 '+q.limit+'s</div>';
     if(q.type==='en2cn'||q.type==='cn2en'){
       h+='<div class="vbw-stem'+(q.cn?' cn':'')+'">'+esc(q.stem)+'</div><div class="vbw-opts">'
@@ -35750,7 +35906,7 @@ window.vocabClearedToday=vocabClearedToday;
     var speed=Math.max(0,Math.min(1,(q.limit-usedSec)/q.limit));
     if(ok){
       B.streak++;if(B.streak>B.maxStreak)B.maxStreak=B.streak;
-      if(B.streak>=3)mult=Math.min(1.5,1+(B.streak-2)*0.1);
+      if(B.streak>=3)mult=Math.min(1.5,1+(B.streak-2)*0.1);   /* v1.6.1.2：连击增伤上限 15% → 50% */
       /* v1.5.8.2 伤害 = 完成伤害（题型 + 词长×连击） + 时间伤害（用时越短越高）
          暴击概率随速度上升：0.03 + 0.35×speed^1.6，暴击 ×1.6 */
       comp=Math.round(deal*mult);
@@ -35758,13 +35914,24 @@ window.vocabClearedToday=vocabClearedToday;
       crit=(Math.random()<(0.03+0.35*Math.pow(speed,1.6)));
       d=comp+tdmg;
       if(crit)d=Math.round(d*1.6);
-      B.boss=Math.max(0,B.boss-d);B.correct++;floatDmg('boss',d);
+      /* v1.6.0.8：狂暴药剂 / 伤害增加道具 → 本场伤害乘区 */
+      var __dmul=Math.max(1,(B.sh&&B.sh.dmgMul)||1);
+      /* v1.6.0.2：答对一题永久 +1% 攻击力（本场累计，作用于题目 / 技能） */
+      __dmul*=(1+0.01*((B.correct||0)+1));
+      if(__dmul>1)d=Math.round(d*__dmul);
+      var __imm=!!(window.__vb160&&window.__vb160.bossImmune&&window.__vb160.bossImmune());
+      if(__imm){
+        d=0;B.correct++;floatDmg('boss',0);
+        setTimeout(function(){try{var box=document.getElementById('vbw-box');if(!box)return;var e2=document.createElement('div');e2.className='vbw-dmg pop';e2.textContent='无敌';e2.style.color='#8fa8c8';e2.style.left='calc(32% + '+(Math.random()*22-11).toFixed(1)+'px)';e2.style.top='60px';e2.style.position='absolute';box.appendChild(e2);setTimeout(function(){try{e2.remove();}catch(e){}},1000);}catch(e){}},0);
+      }else{
+        B.boss=Math.max(0,B.boss-d);B.correct++;floatDmg('boss',d);
+      }
       impact(crit?'crit':'hit');
-      var healed=Math.round(B.hpMax*(HEAL[q.type]||0));
+      var healed=Math.round(B.hpMax*(HEAL[q.type]||0)*Math.max(1,(B.sh&&B.sh.healMul)||1));
       if(healed>0&&B.hp<B.hpMax){B.hp=Math.min(B.hpMax,B.hp+healed);floatDmg('me',-healed);setTimeout(function(){impact('heal');},90);}
       else healed=0;
       paintBars();
-      fb(true,'✅ 命中 BOSS -'+d+'（完成 '+comp+' + 时间 '+tdmg+'）'+(crit?' <span class="cri">暴击 ×1.6！</span>':(mult>1?' <span class="cri">连击 ×'+mult.toFixed(2)+'</span>':''))+(healed?' · <span style="color:#7ee2a0">💚 回复 +'+healed+'</span>':'')+(part?' · <span style="opacity:.75">'+part+'</span>':''));
+      fb(true,(__imm?'🛡 BOSS 处决期无敌 · 伤害被挡下':'✅ 命中 BOSS -'+d)+'（完成 '+comp+' + 时间 '+tdmg+'）'+(crit?' <span class="cri">暴击 ×1.6！</span>':(mult>1?' <span class="cri">连击 ×'+mult.toFixed(2)+'</span>':''))+(healed?' · <span style="color:#7ee2a0">💚 回复 +'+healed+'</span>':'')+(part?' · <span style="opacity:.75">'+part+'</span>':''));
     }else{
       /* 复习词做错 → 并入当前轮次词库，继续练 */
       try{
@@ -35776,11 +35943,11 @@ window.vocabClearedToday=vocabClearedToday;
       B.streak=0;B.wrong++;
       /* v1.5.8.4：英译汉 / 写释义部分命中 → 部分伤害 + 反噬按命中比例减免 */
       var rec0=B.recoil||deal,prec=1,pdmg=0;
-      if(partial>0){prec=Math.max(0.3,1-0.7*partial);pdmg=Math.max(1,Math.round(deal*0.6*partial));B.boss=Math.max(0,B.boss-pdmg);}
+      if(partial>0){prec=Math.max(0.3,1-0.7*partial);pdmg=Math.max(1,Math.round(deal*0.6*partial));if(window.__vb160&&window.__vb160.bossImmune&&window.__vb160.bossImmune())pdmg=0;else B.boss=Math.max(0,B.boss-pdmg);}
       var recoil=Math.max(1,Math.round(rec0*prec));
-      var __ab=(window.__vb160&&window.__vb160.absorb)?window.__vb160.absorb('反噬',false,true):false;
-      if(!__ab){B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');}
-      else{toast((__ab==='shield'?'🛡 护盾破碎':'💠 脉冲护盾')+' · 免疫反噬 -'+recoil);}
+      var __hr=(window.__vb160&&window.__vb160.hurt)?window.__vb160.hurt(recoil,'反噬',false):null;
+      if(__hr===null){B.hp=Math.max(0,B.hp-recoil);floatDmg('me',recoil);impact('hurt');}
+      var __ab=(typeof __hr==='string')?__hr:false;
       if(pdmg)floatDmg('boss',pdmg);
       var mq=$('vbw-mebar'); if(mq){mq.classList.add('hit');setTimeout(function(){try{mq.classList.remove('hit');}catch(e){}},300);}
       paintBars();
@@ -35885,12 +36052,12 @@ window.vocabClearedToday=vocabClearedToday;
     if(win&&!passedNow){
       next='<button class="vbw-send" style="flex:1" onclick="__vb.start()">▶ 继续下一轮（随机抽一套）</button>';
     }else if(win&&passedNow){
-      next='<button class="vbw-send" style="flex:1" onclick="__vb.start()">🔁 重新挑战四轮</button>';
+      next='<button class="vbw-send" style="flex:1" onclick="__vb.start()">🔁 重新挑战六关</button>';
     }else{
       next='<button class="vbw-send" style="flex:1;background:linear-gradient(135deg,#ffb45c,#c2401f);color:#1a0700" onclick="__vb.start()">🎲 该题库作废 · 重新抽一套再战</button>';
     }
     box.innerHTML=
-       '<div class="vbw-top"><span class="vbw-k">题库 '+(B2.setNo||B2.slot+1)+' · 第 '+(B2.round+1)+' / 4 轮 · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
+       '<div class="vbw-top"><span class="vbw-k">题库 '+(B2.setNo||B2.slot+1)+' · 第 '+(B2.round+1)+' / 6 关 · 战后结算</span><span class="vbw-x" onclick="__vb.quit()">✕</span></div>'
       +'<div class="vbw-res">'
       +'<h3 style="color:'+(win?'#7ee2a0':'#ff8a80')+'">'+(passedNow?'🏁 本 LIST 已通过':(win?'👑 击败 BOSS':'💀 本套作废'))+'</h3>'
       +'<div class="big" style="color:'+(win?'#7ee2a0':'#ff8a80')+'">伤害完成 '+rec.acc+'%</div>'
@@ -35900,11 +36067,11 @@ window.vocabClearedToday=vocabClearedToday;
       +'<div class="cell"><small>用时评分</small><b>'+rec.timeScore+'</b></div>'
       +'<div class="cell"><small>作答 / 正确 / 错误</small><b>'+rec.total+' / '+rec.correct+' / '+rec.wrong+'</b></div>'
       +'<div class="cell"><small>最高连击</small><b>'+rec.maxStreak+'</b></div>'
-      +'<div class="cell"><small>已通过轮次</small><b>'+(c.round||0)+' / 4</b></div>'
+      +'<div class="cell"><small>已通过轮次</small><b>'+(c.round||0)+' / 6</b></div>'
       +'<div class="cell"><small>剩余血量</small><b>'+rec.hpLeft+' / 1000</b></div>'
       +'</div>'
       +'<div class="rule">'
-      +(passedNow?'🏁 四套题库全部通过 —— 今日结算会自动记 <b>W4 通关 ×1</b>（并入任务池，+200 EP）。<br>':'')
+      +(passedNow?'🏁 六套题库全部通过 —— 今日结算会自动记 <b>W4 通关 ×1</b>（并入任务池，+200 EP）。<br>':'')
       +(win?'✅ 本轮通过，成绩已计入「当前list新轮次」的正确率 / 用时（已通过的轮次取平均）。<br>':'⚠️ 本套失败并作废，该题库会重新生成一套新题（已通过的轮次不受影响）。<br>')
       +'· 用时评分 =（1 − 实际总用时 ÷ 本套题时限合计）× 100<br>· 正确率 = ［（1 − BOSS 剩余血量 ÷ 20000）+（答对数 ÷ 参与题数）］÷ 2<br>· 伤害 = 完成伤害（题型 + 词长×30 + 连击加成）+ 时间伤害（用时越短越高，最高 +45%）；暴击概率随速度上升（最快 ≈38%），暴击 ×1.6<br>· 答对回血：选择题 / 判断题 3% · 写释义 5% · 拼写 / 识别单词 / 英译汉拼写 8%<br>· 答错/超时：自己按题量折算受到反噬（8 题约 2–3 次、16 题约 4 次答错即失败）</div>'
       +'</div><div style="display:flex;gap:8px;margin-top:14px">'+next
@@ -35942,7 +36109,7 @@ window.vocabClearedToday=vocabClearedToday;
   }
   var ANN_ID='ann-158';
   var POINTS=[
-    '每个小标签一个独立战场（英二单词 / 专业课单词…互不干扰，各自录入、各自四套题库）',
+    '每个小标签一个独立战场（英二单词 / 专业课单词…互不干扰，各自录入、各自六套题库）',
     '一套题里每个单词最多出现两次，且必须「一客观 + 一主观」',
     '识别单词按长度用 3×3 / 4×3 / 5×5 / 5×6 矩阵，时长随格数 14–28 秒，同字母任一格都算对',
     '字母格答案改为方框，点方框即可修改那一格',
@@ -36688,6 +36855,7 @@ function rcManualAdd(){
 #vb160-bar .vb160-chip.exec{color:#ffd60a;border-color:rgba(255,214,10,.5);cursor:pointer}
 #vb160-bar .vb160-chip.boss{color:#ff8a80}
 #vb160-bar .vb160-chip.boss.danger{color:#ff5c4d;animation:vb160ExecPulse 1s infinite}
+#vb160-bar .vb160-cl{font-style:normal}
 @keyframes vb160ExecPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,77,.0)}50%{box-shadow:0 0 10px 0 rgba(255,92,77,.55)}}
 #vbw-tbar{position:relative}
 #vbw-tbar::after{content:'';display:none;position:absolute;top:-3px;bottom:-3px;left:var(--bdp,50%);width:3px;background:#ff5c4d;box-shadow:0 0 8px #ff5c4d;border-radius:2px;z-index:3}
@@ -36700,7 +36868,7 @@ function rcManualAdd(){
 #vb160-comettr #vb160-cometp{background:#ff5c4d;box-shadow:0 0 8px #ff5c4d}
 #vb160-bulletfx{position:fixed;inset:0;pointer-events:none;z-index:8630;background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(124,196,255,.08) 100%);}
 #vb160-bulletfx::after{content:'⏱ 子弹时间';position:absolute;top:16px;left:50%;transform:translateX(-50%);color:#8fc6f8;font-size:13px;font-weight:800;letter-spacing:.2em;text-shadow:0 0 12px rgba(124,196,255,.8)}
-#vb160-modal{position:fixed;inset:0;z-index:8640;background:rgba(4,8,16,.72);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+#vb160-modal{position:fixed;inset:0;z-index:9600;background:rgba(4,8,16,.72);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
 #vb160-modal .vb160-mbox{width:min(560px,92vw);max-height:82vh;overflow:auto;background:linear-gradient(170deg,#101c2e,#0a1320);border:1px solid rgba(140,180,240,.25);border-radius:16px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
 #vb160-modal .vb160-mt{font-size:12.5px;color:#8ea8c8;margin-bottom:12px;line-height:1.5}
 #vb160-modal .vb160-item{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid rgba(140,180,240,.10)}
@@ -36724,6 +36892,7 @@ function rcManualAdd(){
 #vb160-codex .vb160-cxs{font-size:12px;color:#8ea8c8;margin-bottom:14px;line-height:1.55}
 #vb160-codex .vb160-cxi{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:12px 10px;border:1px solid rgba(140,180,240,.14);border-radius:14px;margin-bottom:10px;background:rgba(12,22,36,.5)}
 #vb160-codex .vb160-cxi .vb160-ic{width:42px;height:42px;border-radius:11px}
+#vb160-codex .vb160-cxi.vb160-cxib{background:rgba(255,92,77,.05);border-color:rgba(255,92,77,.2)}
 #vb160-codex .vb160-cxn{font-size:14px;font-weight:800;color:#eaf4ff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 #vb160-codex .vb160-cxn em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#5d7590}
 #vb160-codex .vb160-cxd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -36761,11 +36930,25 @@ function rcManualAdd(){
 #vb-war .vb160-aimtag[data-k="comet"]{color:#ff8edb;background:rgba(255,110,199,.12);text-shadow:0 0 10px rgba(255,110,199,.7)}
 #vb-war .vb160-aimtag[data-k="exec"]{color:#ff8a80;background:rgba(255,92,77,.14);text-shadow:0 0 10px rgba(255,92,77,.75)}
 #vb-war .vb160-aimsvg{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;color:var(--aimc,rgba(255,110,199,.9));opacity:.5;pointer-events:none;animation:vb160AimPulse 1.05s ease-in-out infinite}
+#vb-war .vbw-boss{position:relative}
+#vb-war.vb160-aim-boss .vbw-boss{overflow:hidden;--aimc:rgba(255,110,199,.9);animation:vb160AimGlow 1.05s ease-in-out infinite}
+#vb-war.vb160-aim-boss-exec .vbw-boss{--aimc:rgba(255,92,77,.95)}
 @keyframes vb160AimPulse{0%,100%{transform:scale(.82);opacity:.28}50%{transform:scale(1.08);opacity:.7}}
 @keyframes vb160AimTag{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes vb160AimGlow{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0);border-color:rgba(140,180,240,.18)}50%{box-shadow:0 0 26px -6px var(--aimc);border-color:var(--aimc)}}
 </style>
 
+<style id="v162-css">
+#vb160-bar .vb160-bagtag{font-size:10.5px;color:#8ea8c8;background:rgba(12,22,36,.55);border:1px dashed rgba(140,180,240,.22);padding:3px 8px;border-radius:8px;white-space:nowrap}
+#vb160-bar .vb160-slot{appearance:none;display:inline-flex;align-items:center;gap:4px;min-width:62px;height:26px;padding:0 8px;border-radius:9px;border:1px solid rgba(140,180,240,.22);background:rgba(10,18,30,.7);color:#5d7590;font-size:10.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s}
+#vb160-bar .vb160-slot .vb160-sic{display:inline-flex;width:14px;height:14px}
+#vb160-bar .vb160-slot .vb160-sic svg{width:14px;height:14px}
+#vb160-bar .vb160-slot.has{color:#eaf4ff;border-color:rgba(124,196,255,.55);background:linear-gradient(135deg,rgba(124,196,255,.18),rgba(63,127,196,.10));box-shadow:0 0 12px -4px rgba(124,196,255,.6)}
+#vb160-bar .vb160-slot:active{transform:scale(.95)}
+#vb160-cometbar .vb160-chasetr{position:relative;height:4px;margin:5px 0 0;border-radius:3px;background:rgba(140,180,240,.12);overflow:hidden}
+#vb160-cometbar .vb160-chasetr>i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#ff8edb,#ff5c4d);transition:width .25s linear}
+#vb160-cometbar .vb160-chasetxt{display:block;margin-top:3px;font-size:10px;color:#ff9ed0;letter-spacing:.02em}
+</style>
 <script id="v160-battle2">
 (function(){
   'use strict';
@@ -36773,8 +36956,41 @@ function rcManualAdd(){
   var V=window.__vb; if(!V)return;
   function $(id){return document.getElementById(id);}
   function st(){try{return V.st?V.st():null;}catch(e){return null;}}
+  /* v1.6.0.8：强力技能改「百分比最大血量」伤害（处决 / 彗星 / 破坏器），基础题伤与脉冲仍为固定值 */
+  var EXEC_PCT_PER_SEC=1;     /* 处决：每秒充能 1% 最大血量 */
+  var EXEC_PCT_MAX=20;        /* 处决满充 20% 最大血量（20 秒） */
+  var PCT_COMET=5;            /* 彗星命中：5% 最大血量 */
+  var PCT_DISRUPT=4;          /* 破坏器命中：4% 最大血量 */
+  var DMG_PULSE=160;          /* 脉冲护盾：每 1.5 秒 160（固定值） */
+  /* v1.6.1.0：词海再生 = 回复最大血量 40%；被动回血按「题目进度」分档按百分比回复 */
+  var HEAL_BOSS_PCT=30;       /* BOSS 词海再生：回复 30% 最大血量（v1.6.1.2 由 40% 下调） */
+  var HEAL_CAST_MS=5000;      /* 蓄力 5 秒 */
+  var HEAL_BREAK_NEED=2;      /* 期间答对 2 题打断 */
+  var REGEN_PCT=[0.25,0.5,0.75,1];    /* 被动回血：0-25%/25-50%/50-75%/75-100% 每秒恢复最大血量的 0.25%/0.5%/0.75%/1% */
   function now(){return Date.now();}
+  /* v1.6.0.7：BOSS 处决期「无敌」——无敌期间对 BOSS 的一切伤害都被挡下 */
+  var EXEC_SEC=30;              /* BOSS 处决充能秒数（30 秒） */
+  var EXEC_NEED=6;              /* 解除处决需要的「连续」答对题数 */
+  function bossImmune(){
+    try{var B=st();return !!(B&&B.sh&&B.sh.bossExecActive);}catch(e){return false;}
+  }
+  /* 统一对 BOSS 造成伤害：处决期（无敌）直接挡掉，返回实际生效伤害 */
+  function hitBoss(n){
+    try{
+      var B=st(); if(!B)return 0;
+      if(bossImmune()){fxFloatBoss(0,false,'无敌');return 0;}
+      /* v1.6.0.8：狂暴药剂 = 本场对 BOSS 伤害乘区（题目 / 处决 / 彗星 / 破坏器 / 脉冲通用） */
+      var mul=Math.max(1,(B.sh&&B.sh.dmgMul)||1);
+      /* v1.6.0.2：答对一题永久 +1% 攻击力（本场累计） */
+      mul*=(1+0.01*((B.correct||0)));
+      if(mul>1)n=Math.max(1,Math.round(n*mul));
+      B.boss=Math.max(0,B.boss-n);
+      fxFloatBoss(n);
+      return n;
+    }catch(e){return 0;}
+  }
   function toast(m){try{if(typeof window.toast==='function')window.toast(m);}catch(e){}}
+  function vfx(k){try{if(window.__vb163)window.__vb163.fx(k);}catch(e){}}
   function starPts(cx,cy,R,r,n,rot){
     var p=[];for(var i=0;i<n*2;i++){var a=(rot||0)+i*Math.PI/n;var rad=(i%2)?r:R;
       p.push((cx+Math.cos(a)*rad).toFixed(2)+' '+(cy+Math.sin(a)*rad).toFixed(2));}
@@ -36787,31 +37003,48 @@ function rcManualAdd(){
     comet:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#3a1230" stroke="#8a2f6e"/><path d="M27 9 C20 10 14 14 10 22 C16 20 22 18 28 16 L34 12 Z" fill="#ff6ec7" opacity=".85"/><circle cx="26" cy="12" r="4.6" fill="#ff8edb"/>',
     exec:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#3a1010" stroke="#8a2a22"/><path d="M18 7 H22 V22 H27 L20 34 L13 22 H18 Z" fill="#ff5c4d"/><path d="M9 20 L12 26 M31 20 L28 26" stroke="#ff8a80" stroke-width="1.6" opacity=".7"/>',
     bullet:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#0d2233" stroke="#2f6ea8"/><circle cx="20" cy="21" r="10" fill="none" stroke="#8fc6f8" stroke-width="2.2"/><path d="M20 14 V21 L26 24.5" stroke="#8fc6f8" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
-    shop:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#0d2233" stroke="#2f6ea8"/><path d="M12 15 H28 L26.6 31 H13.4 Z" fill="rgba(124,196,255,.16)" stroke="#7cc4ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 15 C16 10 24 10 24 15" stroke="#7cc4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    shop:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#0d2233" stroke="#2f6ea8"/><path d="M12 15 H28 L26.6 31 H13.4 Z" fill="rgba(124,196,255,.16)" stroke="#7cc4ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 15 C16 10 24 10 24 15" stroke="#7cc4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    rage:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#3a1a10" stroke="#a8502a"/><path d="M20 7 L23.4 15.6 L32.4 16.4 L25.4 22.4 L27.6 31.2 L20 26.4 L12.4 31.2 L14.6 22.4 L7.6 16.4 L16.6 15.6 Z" fill="rgba(255,150,80,.20)" stroke="#ff9d5c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20.6" r="3" fill="#ffb07a"/>',
+    vital:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#3a1024" stroke="#a82a56"/><path d="M20 31 C11 25.6 8 21 8 16.6 C8 13 10.8 10.4 14.2 10.4 C16.6 10.4 18.6 11.8 20 14 C21.4 11.8 23.4 10.4 25.8 10.4 C29.2 10.4 32 13 32 16.6 C32 21 29 25.6 20 31 Z" fill="rgba(255,110,150,.20)" stroke="#ff6e96" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 16.5 V24.5 M16 20.5 H24" stroke="#ffd0dd" stroke-width="2.2" stroke-linecap="round"/>',
+    mend:'<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#10301f" stroke="#2f8f56"/><path d="M20 31 C12 25 9 21 9 17 C9 13.6 11.6 11 15 11 C17 11 18.8 12 20 13.8 C21.2 12 23 11 25 11 C28.4 11 31 13.6 31 17 C31 21 28 25 20 31 Z" fill="rgba(126,226,160,.18)" stroke="#7ee2a0" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 22 C16.6 20 23.4 20 26 22" stroke="#b6ffd0" stroke-width="2" fill="none" stroke-linecap="round"/>'
   };
   function ico(k,sz){
     var c=ICO[k]; if(!c)return '';
     return '<svg class="vb160-ic" viewBox="0 0 40 40" width="'+(sz||18)+'" height="'+(sz||18)+'" aria-hidden="true">'+c+'</svg>';
   }
   var CODEX=[
-    {ic:'shield',n:'护盾',en:'SHIELD',
+    {ic:'shield',n:'护盾',en:'SHIELD',c:120,
      self:'30 秒内免疫除 BOSS 处决外的所有伤害（反噬、BOSS 攻击、破坏器、彗星）与 BOSS 破坏器的影响；挡下一次后护盾破碎。',
      boss:''},
-    {ic:'exec',n:'处决',en:'EXECUTE',
-     self:'充能 20 秒，随时释放 · 每充能 1 秒 = 1% BOSS 最大血量真实伤害（上限 20%）· 不再自伤，取代价为后续倒计时 +8% 加速并追加 3 道题。',
-     boss:'BOSS 血量 ≤5% 时开始 40 秒充能，充满将立即击败你；充能期间累计答对 6 题可打断。'},
-    {ic:'pulse',n:'脉冲护盾',en:'PULSE',
-     self:'充能 1 秒 · 持续 10 秒 · 免疫 BOSS 破坏器与彗星 · 持续期间每 1.5 秒对 BOSS 造成 200 + 当前答对词数的固定伤害。',
+    {ic:'exec',n:'处决',en:'EXECUTE',c:200,
+     self:'充能 20 秒，可随时释放，满 20 秒自动释放 · 每秒充能 1% 最大血量，满充 = 20% 最大血量（百分比伤害）· 不再自伤，取代价为后续倒计时 +8% 加速并追加 3 道题。',
+     boss:'BOSS 血量 ≤5% 时进入处决期：BOSS 无敌，充能 30 秒并追加题目；必须连续答对 6 题才能解除（断一次清零），充满立即击败你。'},
+    {ic:'pulse',n:'脉冲护盾',en:'PULSE',c:140,
+     self:'充能 1 秒 · 持续 10 秒 · 免疫 BOSS 破坏器与彗星 · 持续期间每 1.5 秒对 BOSS 造成 160 伤害（10 秒约 960）。',
      boss:''},
-    {ic:'comet',n:'彗星攻击',en:'COMET',
-     self:'充能 1 秒后待发 · 连续答对 3 题发射彗星，对 BOSS 造成 8% 最大血量伤害。',
+    {ic:'comet',n:'彗星攻击',en:'COMET',c:160,
+     self:'充能 1 秒后待发 · 连续答对 3 题发射彗星，对 BOSS 造成 5% 最大血量伤害（中间答错即技能失效）。',
      boss:'随机放出彗星追击：BOSS 的彗星从 100% 追你的逃逸条（你从 75% 起跑），答对题目可冲刺，被追上爆炸造成 15% 血量伤害（脉冲可免疫）。'},
-    {ic:'disrupter',n:'破坏器',en:'DISRUPTER',
-     self:'充能 1 秒后待发 · 第 5 题为破坏器激活题：答对重创 BOSS（6% 血量），答错反噬自伤。',
+    {ic:'disrupter',n:'破坏器',en:'DISRUPTER',c:150,
+     self:'充能 1 秒后待发 · 第 5 题为破坏器激活题：答对重创 BOSS（4% 最大血量伤害），答错反噬自伤。',
      boss:'BOSS 在倒计时进度条埋设破坏器（位置 ≤50%）：进度条走到标记处爆炸，本题直接作废（脉冲可免疫）。'},
-    {ic:'bullet',n:'子弹时间',en:'BULLET TIME',
-     self:'充能 1 秒 · 持续 10 秒 · 倒计时放慢 80%。',
+    {ic:'bullet',n:'子弹时间',en:'BULLET TIME',c:110,
+     self:'充能 1 秒 · 持续 10 秒 · 倒计时、BOSS 被动回血与彗星追赶一起放慢 80%。',
+     boss:''},
+    {ic:'rage',n:'狂暴药剂',en:'RAGE',c:180,
+     self:'可升级：每使用一次本场攻击力 +2%，最多 +10%（5 级封顶）；作用于题目、处决、彗星、破坏器、脉冲。',
+     boss:''},
+    {ic:'vital',n:'生命强化',en:'VITALITY',c:160,
+     self:'使用后本场最大血量 +400，并立刻回复 400 血量（可叠加，无上限）。',
+     boss:''},
+    {ic:'mend',n:'回春秘药',en:'MENDING',c:150,
+     self:'使用后本场答对题目的回血效果 +100%（可叠加至 ×4）。',
      boss:''}
+  ];
+  /* v1.6.0.6：BOSS 专属技能（只列 BOSS 独有、道具栏里没有的；破坏器 / 彗星 / 处决已合并在上面道具条目的「BOSS 使用」一栏） */
+  var BOSSSK=[
+    {ic:'shield',n:'词海再生',en:'REGEN',d:'BOSS 血量 ≤60% 时发动，蓄力 5 秒后立即回复 30% 最大血量；蓄力期间答对 2 题可打断（打断后 30 秒冷却）。不限制次数。'},
+    {ic:'pulse',n:'生命恢复（被动）',en:'LIFE REGEN',d:'常驻被动（第 3 关起 / 道具玩法练习战生效）：按题目进度分档，每秒回复最大血量的 0.25% / 0.5% / 0.75% / 1%（进度 0-25% / 25-50% / 50-75% / 75-100%），每秒飘一次字。BOSS 处决期（无敌 30 秒）内停止回血；玩家子弹时间生效时回血速度降至 20%。'}
   ];
   function bossCast(kind){
     try{
@@ -36819,8 +37052,9 @@ function rcManualAdd(){
       var M={
         disrupter:{ic:'disrupter',t:'⚠ BOSS 施放 · 破坏器',s:'倒计时条上出现红色破坏器 · 走到标记处本题作废',c:'#b18cff'},
         comet:{ic:'comet',t:'⚠ BOSS 施放 · 彗星追击',s:'彗星从 100% 追来 · 答对题目让逃逸条向 0% 冲刺',c:'#ff6ec7'},
-        exec:{ic:'exec',t:'⚠ BOSS 施放 · 处决充能',s:'40 秒内累计答对 6 题可打断，否则立即被击败',c:'#ff5c4d'},
-        execHit:{ic:'exec',t:'💀 BOSS 处决 · 发动',s:'血量告急 · 处决已不可打断',c:'#ff3b30'}
+        exec:{ic:'exec',t:'⚠ BOSS 施放 · 处决充能',s:'BOSS 无敌 30 秒 · 必须连续答对 6 题才能解除（断一次清零）',c:'#ff5c4d'},
+        execHit:{ic:'exec',t:'💀 BOSS 处决 · 发动',s:'血量告急 · 处决已不可打断',c:'#ff3b30'},
+        heal:{ic:'shield',t:'🧬 BOSS 施放 · 词海再生',s:'蓄力 5 秒后回复 30% 最大血量 · 期间答对 2 题可打断',c:'#4ade80'}
       }[kind];
       if(!M)return;
       var old=$('vb160-cast'); if(old)old.remove();
@@ -36829,12 +37063,77 @@ function rcManualAdd(){
       el.innerHTML='<span class="vb160-cast-ic">'+ico(M.ic,34)+'</span><div><b>'+M.t+'</b><em>'+M.s+'</em></div>';
       war.appendChild(el);
       war.classList.add('vb160-castflash');
+      if(kind==='exec')vfx('execCast');
+      else if(kind==='execHit')vfx('execHit');
+      else if(kind==='comet')vfx('cometCast');
+      else if(kind==='disrupter')vfx('disrupterCast');
+      else if(kind==='heal')vfx('bossHeal');
       setTimeout(function(){try{war.classList.remove('vb160-castflash');}catch(e){}},600);
       setTimeout(function(){try{el.classList.add('out');}catch(e){}},2300);
       setTimeout(function(){try{el.remove();}catch(e){}},2850);
     }catch(e){}
   }
   var SHARD_POLYS=['polygon(0 100%,50% 0,100% 100%)','polygon(0 60%,35% 0,100% 30%,72% 100%)','polygon(0 0,100% 22%,58% 100%)','polygon(50% 0,100% 55%,18% 100%,0 32%)','polygon(0 0,70% 8%,100% 100%,26% 82%)'];
+  /* v1.6.0.4：统一的玩家受伤入口 —— 免疫判定在扣血之前完成（护盾 / 脉冲护盾拦住即 0 伤害），
+     返回：true=已扣血；'shield'/'pulse'=已免疫；null=本层不可用（回退旧逻辑） */
+  function fxFloatMe(n){
+    try{
+      var box=$('vbw-box'); if(!box)return;
+      var el=document.createElement('div'); el.className='vbw-dmg pop'; el.textContent='-'+n;
+      el.style.color='#ff8a80';
+      el.style.left='calc(66% + '+(Math.random()*22-11).toFixed(1)+'px)';
+      el.style.top='60px'; el.style.position='absolute';
+      box.appendChild(el); setTimeout(function(){try{el.remove();}catch(e){}},1000);
+    }catch(e){}
+  }
+  /* v1.6.0.5：本层自己的 BOSS 侧飘字（floatDmg 是 v252 IIFE 的私有函数，这里不能直接调） */
+  function fxFloatBoss(n,heal,txt){
+    try{
+      var box=$('vbw-box'); if(!box)return;
+      var el=document.createElement('div'); el.className='vbw-dmg pop';
+      el.textContent=(txt!=null&&txt!=='')?txt:(n<0?'+'+Math.abs(n):'-'+n);
+      el.style.color=heal?'#7ee2a0':(txt==='无敌'?'#8fa8c8':'#ffb38a');
+      el.style.left='calc(32% + '+(Math.random()*22-11).toFixed(1)+'px)';
+      el.style.top='60px'; el.style.position='absolute';
+      box.appendChild(el); setTimeout(function(){try{el.remove();}catch(e){}},1000);
+    }catch(e){}
+  }
+  function fxHurt(){
+    try{
+      var war=$('vb-war'); if(!war)return;
+      war.classList.remove('vbfx-hit','vbfx-crit','vbfx-hurt'); void war.offsetWidth;
+      war.classList.add('vbfx-hurt');
+      setTimeout(function(){try{war.classList.remove('vbfx-hurt');}catch(e){}},470);
+    }catch(e){}
+  }
+  function immPop(amt,src){
+    try{
+      var box=$('vbw-box'); if(!box)return;
+      var el=document.createElement('div'); el.className='vb164-imm';
+      el.textContent='🛡 免疫 · '+(src||'伤害')+(amt?(' -'+amt):'');
+      box.appendChild(el);
+      setTimeout(function(){try{el.remove();}catch(e){}},1100);
+    }catch(e){}
+  }
+  function hurt(amount,src,pulseOk){
+    try{
+      var B=st(); if(!B)return null; initB(B); var s=B.sh; if(!s)return null;
+      var amt=Math.max(0,Math.round(amount||0)); if(!amt)return false;
+      if(pulseOk && s.pulseUntil>now()){
+        toast('💠 脉冲护盾免疫了'+(src||'伤害')+' -'+amt);immPop(amt,src);return 'pulse';
+      }
+      if(s.shield && (!s.shieldUntil || now()<s.shieldUntil)){
+        breakShield(src||'伤害');
+        toast('🛡 护盾破碎 · 免疫了'+(src||'伤害')+' -'+amt);immPop(amt,src);paintMe();
+        return 'shield';
+      }
+      B.hp=Math.max(0,B.hp-amt);
+      /* v1.6.0.4：floatDmg / impact 是 v252 IIFE 里的私有函数，这里不能直接调，
+         用本层自己的伤害飘字与受击震屏代替（原来直接调用会抛错，导致 hurt 返回 null） */
+      fxFloatMe(amt); fxHurt(); paintMe();
+      return true;
+    }catch(e){return null;}
+  }
   function absorb(src,pulseOk,quiet){
     try{
       var B=st(); if(!B)return false; initB(B); var s=B.sh; if(!s)return false;
@@ -36854,6 +37153,7 @@ function rcManualAdd(){
     try{
       var B=st(); if(B&&B.sh){B.sh.shield=false;B.sh.shieldUntil=0;}
       var war=$('vb-war'); if(war)war.classList.remove('vb160-shield');
+      vfx('shieldBreak');
       var me=(war&&war.querySelector)?war.querySelector('.vbw-me'):null;
       var r=(me&&me.getBoundingClientRect)?me.getBoundingClientRect():null;
       var hasRect=!!(r&&r.width);
@@ -36888,9 +37188,46 @@ function rcManualAdd(){
       var war=$('vb-war'); if(!war)return;
       var comet=!!(s&&s.cometRun), exec=!!(s&&s.bossExec>0);
       war.classList.toggle('vb160-aim',comet||exec);
+    /* v1.6.0.4：BOSS 处决蓄能 → UI 四周红色氛围灯（强度随蓄能进度上升） */
+    war.classList.toggle('vb164-rage',exec);
+    if(s)war.style.setProperty('--vb164-exec',(Math.max(0,Math.min(1,(s.bossExec||0)/EXEC_SEC))).toFixed(3));
+    /* v1.6.0.5：玩家处决蓄能 → 同款蓝色氛围灯（强度随蓄能进度上升，满 20 秒自动释放） */
+    var px=!!(s&&s.exec);
+    war.classList.toggle('vb165-px',px);
+    if(s)war.style.setProperty('--vb165-ec',(Math.max(0,Math.min(1,(now()-(s.execStart||now()))/20000))).toFixed(3));
+    /* v1.6.0.4：破坏器标记的引爆倒计时 */
+    (function(){
+      var dt=$('vbw-dptxt'); if(!dt||!s||!s.bossDisrupter)return;
+      var B=st(); if(!B||!B.deadline)return;
+      var lft=Math.max(0,(B.deadline-now())/1000), lm=(B.q&&B.q.limit)||10;
+      var eta=Math.max(0,(lft/lm-(s.bossDisrupterPos||0))*lm);
+      var tx='破坏器 '+(Math.round(eta*10)/10)+'s 后引爆';
+      if(dt.textContent!==tx)dt.textContent=tx;
+    })();
       war.classList.toggle('vb160-aim-comet',comet);
       war.classList.toggle('vb160-aim-exec',exec&&!comet);
       war.classList.toggle('vb160-shield',!!(s&&s.shield));
+      /* v1.6.0.4b：BOSS 被玩家彗星瞄准 / 处决蓄能时，BOSS 血条同款呼吸灯 + 准星 */
+      var bcomet=!!(s&&s.comet), bexec=!!(s&&s.exec);
+      war.classList.toggle('vb160-aim-boss',bcomet||bexec);
+      war.classList.toggle('vb160-aim-boss-comet',bcomet);
+      war.classList.toggle('vb160-aim-boss-exec',bexec&&!bcomet);
+      (function(){
+        var bar=war.querySelector('.vbw-boss'); if(!bar)return;
+        var tg=bar.querySelector('.vb160-aimtag'), sv=bar.querySelector('.vb160-aimsvg');
+        if(bcomet||bexec){
+          var k2=bcomet?'comet':'exec';
+          var tx2=bcomet?('◎ 彗星瞄准 · 连对 '+Math.min(3,s.cometStreak||0)+'/3'):('◎ 处决蓄能 · '+Math.min(20,Math.round((now()-(s.execStart||now()))/1000))+'/20s');
+          if(!tg){tg=document.createElement('span');tg.className='vb160-aimtag';var tt=bar.querySelector('.t');if(tt)tt.appendChild(tg);}
+          if(tg){if(tg.textContent!==tx2)tg.textContent=tx2;tg.setAttribute('data-k',k2);}
+          if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','vb160-aimsvg');sv.setAttribute('viewBox','0 0 48 48');
+            sv.innerHTML='<circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".9"/><circle cx="24" cy="24" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M24 2 V14 M24 34 V46 M2 24 H14 M34 24 H46" stroke="currentColor" stroke-width="1.8" fill="none"/>';
+            bar.appendChild(sv);}
+        }else{
+          if(tg)tg.remove();
+          if(sv)sv.remove();
+        }
+      })();
       var me=war.querySelector('.vbw-me'); if(!me)return;
       var tag=me.querySelector('.vb160-aimtag');
       var svg=me.querySelector('.vb160-aimsvg');
@@ -36913,8 +37250,13 @@ function rcManualAdd(){
     var m=document.createElement('div'); m.id='vb160-codex';
     m.innerHTML='<div class="vb160-cx"><div class="vb160-cxt">ITEM CODEX · 道具图鉴</div><div class="vb160-cxh">📖 对战道具图鉴</div>'
       +'<div class="vb160-cxs">同一件道具，玩家与 BOSS 的用法与数值并不相同 · BOSS 不会使用的道具只写「自己使用」。</div>'
-      +CODEX.map(function(it){return '<div class="vb160-cxi">'+ico(it.ic,42)+'<div><div class="vb160-cxn">'+it.n+'<em>'+it.en+'</em></div>'
+      +CODEX.map(function(it){return '<div class="vb160-cxi">'+ico(it.ic,42)+'<div><div class="vb160-cxn">'+it.n+'<em>'+it.en+'</em>'+(it.c?'<span class="vb160-cxc">🪙 '+it.c+'</span>':'')+'</div>'
         +'<div class="vb160-cxd'+(it.boss?'':' solo')+'"><div><b>自己使用</b>'+it.self+'</div>'+(it.boss?'<div class="boss"><b>BOSS 使用</b>'+it.boss+'</div>':'')+'</div></div></div>';}).join('')
+      +'<div class="vb160-cxt" style="margin-top:18px">BOSS SKILLS · BOSS 专属技能</div>'
+      +'<div class="vb160-cxh">☠️ BOSS 专属技能</div>'
+      +'<div class="vb160-cxs">第 3 关起 / 道具玩法练习战生效 · 破坏器与彗星可被脉冲护盾免疫，处决充能与词海再生可用答题打断。</div>'
+      +BOSSSK.map(function(it){return '<div class="vb160-cxi vb160-cxib">'+ico(it.ic,42)+'<div><div class="vb160-cxn">'+it.n+'<em>'+it.en+'</em></div>'
+        +'<div class="vb160-cxd solo"><div class="boss"><b>BOSS</b>'+it.d+'</div></div></div></div>';}).join('')
       +'<button class="vb160-close" id="vb160-codex-close">关闭图鉴</button></div>';
     document.body.appendChild(m);
     var cb=$('vb160-codex-close'); if(cb)cb.onclick=function(){m.remove();};
@@ -36925,7 +37267,7 @@ function rcManualAdd(){
     var e=$('vb160-codex-entry');
     if(!e){
       e=document.createElement('section'); e.id='vb160-codex-entry'; e.className='dl-panel';
-      e.innerHTML='<div class="vb160-cdb"><div><div class="vb160-cdk">ITEM CODEX · 道具图鉴</div><div class="vb160-cdt">📖 对战道具图鉴</div></div>'
+      e.innerHTML='<div class="vb160-cdb"><div><div class="vb160-cdk">ITEM CODEX · 道具图鉴</div><div class="vb160-cdt">📖 对战道具图鉴 · BOSS 技能</div></div>'
         +'<button class="vb160-cdbtn" id="vb160-codex-open">打开图鉴</button></div>';
       page.appendChild(e);
       var ob=$('vb160-codex-open'); if(ob)ob.onclick=openCodex;
@@ -36936,13 +37278,15 @@ function rcManualAdd(){
   function initB(B){
     if(!B||B.__v160)return;
     B.__v160=1;
-    B.sh={opens:0,boost:1,shield:false,shieldUntil:0,pulseUntil:0,pulseTickAt:0,comet:false,cometStreak:0,
+    B.sh={opens:0,boost:1,gold:0,shield:false,shieldUntil:0,pulseUntil:0,pulseTickAt:0,comet:false,cometStreak:0,
       disrupter:false,disrupterAt:0,disrupterBase:0,disrupterQActive:false,
-      bulletUntil:0,exec:false,execStart:0,execUsed:false,execBoost:0,
-      paused:false,_pauseAt:0,
+      bulletUntil:0,exec:false,execStart:0,execUsed:false,execBoost:0,bag:[],
+      dmgMul:1,healMul:1,hpUp:0,
+      paused:false,_pauseAt:0,_lt:0,
       bossDisrupter:false,bossDisrupterPos:0,bossDisrupterDone:false,
       cometRun:false,cometStart:0,cometMy:75,cometPos:100,
-      bossExec:0,bossExecCorrect:0,bossExecCastDone:false,bulletFx:false};
+      bossExec:0,bossExecCorrect:0,bossExecCastDone:false,bossExecActive:false,bossExecStreak:0,bossExecCd:0,bulletFx:false,
+      bossHealCast:0,bossHealCd:0,bossHealCount:0,bossHealBase:0,regenAcc:0};
     B.__v160_lastCorrect=B.correct; B.__v160_lastWrong=B.wrong; B.__v160_lastPos=B.pos; B.__v160_lastHp=B.hp;
   }
   function paintMe(){
@@ -36952,95 +37296,301 @@ function rcManualAdd(){
     var bb=$('vbw-bossbar'); if(bb)bb.style.width=Math.max(0,B.boss/B.bossMax*100)+'%';
     var bn=$('vbw-bossnum'); if(bn)bn.textContent=Math.max(0,B.boss)+' / '+B.bossMax;
   }
+  /* v1.6.0.1：按钮点击丢失修复 —— 此前每 100ms 整条 #vb160-bar innerHTML 重建，
+     按钮在 mousedown 与 mouseup 之间被替换，浏览器不会派发 click（点不动 / 延迟很高）。
+     现在结构只在「道具栏出现或消失 / 处决按钮出现或消失」时重建，其余只改文字与状态类。 */
+  function chipText(el,on,txt,extra){
+    if(!el)return;
+    el.classList.toggle('on',!!on);
+    if(extra)el.classList.toggle(extra,!!on);
+    var em=el.querySelector('.vb160-cl');
+    if(em&&em.textContent!==txt)em.textContent=txt;
+  }
   function ensureBar(){
     var box=$('vbw-box'); if(!box)return;
     var b=$('vb160-bar');
     if(!b){b=document.createElement('div');b.id='vb160-bar';var meta=$('vbw-meta');if(meta&&meta.parentNode)meta.parentNode.insertBefore(b,meta.nextSibling);else box.appendChild(b);}
     var B=st(); if(!B)return; initB(B); var s=B.sh;
-    var h='';
-    if(B.setNo>=3||B.pracItems)h+='<button class="vb160-btn" id="vb160-shop">'+ico('shop',15)+'商店'+(s.opens?' <i>×'+s.opens+'</i>':'')+'</button>';
-    h+='<span class="vb160-chip'+(s.shield?' on shold':'')+'">'+ico('shield',15)+'护盾'+(s.shield?(' '+Math.max(0,Math.round((s.shieldUntil-now())/1000))+'s'):'')+'</span>';
-    h+='<span class="vb160-chip'+(s.pulseUntil>now()?' on':'')+'">'+ico('pulse',15)+'脉冲'+(s.pulseUntil>now()?(' '+Math.max(0,Math.round((s.pulseUntil-now())/1000))+'s'):'')+'</span>';
-    h+='<span class="vb160-chip'+(s.comet?' on':'')+'">'+ico('comet',15)+'彗星'+(s.comet?(' '+s.cometStreak+'/3'):'')+'</span>';
-    h+='<span class="vb160-chip'+(s.disrupter?' on':'')+'">'+ico('disrupter',15)+'破坏器</span>';
-    h+='<span class="vb160-chip'+(s.bulletUntil>now()?' on':'')+'">'+ico('bullet',15)+'子弹</span>';
-    if(s.exec){var ch=Math.max(0,Math.min(20,Math.round((now()-(s.execStart||now()))/1000)));h+='<button class="vb160-chip exec" id="vb160-execfire">'+ico('exec',15)+'处决 '+ch+'%</button>';}
-    if(B.setNo>=3||B.pracItems){var ec=s.bossExec;h+='<span class="vb160-chip boss'+(ec>=35?' danger':'')+'">'+ico('exec',15)+'BOSS处决 '+Math.min(40,Math.round(ec*10)/10)+'s/40</span>';}
-    b.innerHTML=h;
-    var sh=$('vb160-shop'); if(sh)sh.onclick=openShop;
-    var ef=$('vb160-execfire'); if(ef)ef.onclick=fireExec;
+    var itemMode=(B.setNo>=3||B.pracItems)?1:0;
+    var sig=itemMode+'|'+(s.exec?1:0)+'|'+(((s.dmgMul||1)>1)?1:0)+(((s.healMul||1)>1)?1:0)+(((s.hpUp||0)>0)?1:0);
+    if(b.getAttribute('data-sig')!==sig){
+      var h='';
+      if(itemMode)h+='<button class="vb160-btn" id="vb160-shop">'+ico('shop',15)+'<span class="vb160-cl">商店</span><i id="vb160-shopn"></i></button>';
+      if(itemMode)h+='<span class="vb160-gold" id="vb160-gold">🪙 0</span>';
+      if(itemMode){
+        h+='<span class="vb160-bagtag">🎒 道具栏 '+(s.bag?s.bag.length:0)+'/2</span>';
+        h+='<button class="vb160-slot" id="vb160-slot0"><span class="vb160-sic"></span><em class="vb160-cl">空</em></button>';
+        h+='<button class="vb160-slot" id="vb160-slot1"><span class="vb160-sic"></span><em class="vb160-cl">空</em></button>';
+      }
+      h+='<span class="vb160-chip" id="vb160-c-shield">'+ico('shield',15)+'<em class="vb160-cl">护盾</em></span>';
+      h+='<span class="vb160-chip" id="vb160-c-pulse">'+ico('pulse',15)+'<em class="vb160-cl">脉冲</em></span>';
+      h+='<span class="vb160-chip" id="vb160-c-comet">'+ico('comet',15)+'<em class="vb160-cl">彗星</em></span>';
+      h+='<span class="vb160-chip" id="vb160-c-dis">'+ico('disrupter',15)+'<em class="vb160-cl">破坏器</em></span>';
+      h+='<span class="vb160-chip" id="vb160-c-bullet">'+ico('bullet',15)+'<em class="vb160-cl">子弹</em></span>';
+      if(s.exec)h+='<button class="vb160-chip exec" id="vb160-execfire">'+ico('exec',15)+'<em class="vb160-cl">处决</em></button>';
+      h+='<span class="vb160-chip" id="vb160-c-atk" title="答对一题永久 +1% 攻击力（本场累计）">'+ico('rage',15)+'<em class="vb160-cl">攻击</em></span>';
+      if((s.dmgMul||1)>1)h+='<span class="vb160-chip" id="vb160-c-dmg" title="狂暴药剂加成中">'+ico('rage',15)+'<em class="vb160-cl">伤害</em></span>';
+      if((s.healMul||1)>1)h+='<span class="vb160-chip" id="vb160-c-heal" title="回春秘药加成中">'+ico('mend',15)+'<em class="vb160-cl">回血</em></span>';
+      if((s.hpUp||0)>0)h+='<span class="vb160-chip" id="vb160-c-hp" title="生命强化加成中">'+ico('vital',15)+'<em class="vb160-cl">血量</em></span>';
+      if(itemMode)h+='<span class="vb160-chip boss" id="vb160-c-bexec">'+ico('exec',15)+'<em class="vb160-cl">BOSS处决</em></span>';
+      if(itemMode)h+='<span class="vb160-chip healer" id="vb160-c-bheal">'+ico('shield',15)+'<em class="vb160-cl">词海再生</em></span>';
+      b.innerHTML=h;
+      b.setAttribute('data-sig',sig);
+      var sh=$('vb160-shop'); if(sh)sh.onclick=openShop;
+      var ef=$('vb160-execfire'); if(ef)ef.onclick=fireExec;
+      var sl0=$('vb160-slot0'); if(sl0)sl0.onclick=function(){useBag(0);};
+      var sl1=$('vb160-slot1'); if(sl1)sl1.onclick=function(){useBag(1);};
+    }
+    var sn=$('vb160-shopn'); if(sn){var stx=s.opens?('×'+s.opens):'';if(sn.textContent!==stx)sn.textContent=stx;}
+    var gd=$('vb160-gold'); if(gd){var gtx='🪙 '+(s.gold||0);if(gd.textContent!==gtx)gd.textContent=gtx;}
+    var bt=b.querySelector('.vb160-bagtag'); if(bt){var btx='🎒 道具栏 '+((s.bag||[]).length)+'/2';if(bt.textContent!==btx)bt.textContent=btx;}
+    slotFill($('vb160-slot0'),0,s); slotFill($('vb160-slot1'),1,s);
+    var shT=Math.max(0,Math.round((s.shieldUntil-now())/1000));
+    chipText($('vb160-c-shield'),s.shield,'护盾'+(s.shield?(' '+shT+'s'):''),'shold');
+    var pul=s.pulseUntil>now();
+    chipText($('vb160-c-pulse'),pul,'脉冲'+(pul?(' '+Math.max(0,Math.round((s.pulseUntil-now())/1000))+'s'):''));
+    chipText($('vb160-c-comet'),s.comet,'彗星'+(s.comet?(' '+(s.cometStreak||0)+'/3'):''));
+    chipText($('vb160-c-dis'),s.disrupter,'破坏器');
+    chipText($('vb160-c-bullet'),s.bulletUntil>now(),'子弹');
+    if(s.exec){var ch=Math.max(0,Math.min(20,Math.round((now()-(s.execStart||now()))/1000)));chipText($('vb160-execfire'),false,'处决 '+ch+'%');}
+    var _gm=1+0.01*((B.correct||0));
+    chipText($('vb160-c-atk'),_gm>1.0001,'攻击 ×'+_gm.toFixed(2));
+    chipText($('vb160-c-dmg'),(s.dmgMul||1)>1,'伤害 ×'+(s.dmgMul||1));
+    chipText($('vb160-c-heal'),(s.healMul||1)>1,'回血 ×'+(s.healMul||1));
+    chipText($('vb160-c-hp'),(s.hpUp||0)>0,'血量 +'+(s.hpUp||0));
+    if(itemMode){var ec=s.bossExec||0;var be=$('vb160-c-bexec');chipText(be,!!s.bossExecActive,'BOSS处决 '+Math.min(EXEC_SEC,Math.round(ec*10)/10)+'s/'+EXEC_SEC+' · 连对 '+Math.min(EXEC_NEED,s.bossExecStreak||0)+'/'+EXEC_NEED);if(be)be.classList.toggle('danger',ec>=EXEC_SEC-10);
+      var bh=$('vb160-c-bheal');if(bh){var hc=(s.bossHealCast||0)/1000;chipText(bh,hc>0,hc>0?('再生 '+(Math.round(hc*10)/10).toFixed(1)+'s'):'词海再生');}}
   }
   var ITEMS=[
-    {k:'shield',ic:'shield',n:'护盾',d:'主动 · 30 秒内免疫除 BOSS 处决外的所有伤害与破坏器，挡下一次后护盾破碎'},
-    {k:'exec',ic:'exec',n:'处决',d:'充能 20 秒，随时释放 · 每充能 1 秒 = 1% 真实伤害（上限 20%）；无自伤，改为后续倒计时加速 + 追加题目'},
-    {k:'pulse',ic:'pulse',n:'脉冲护盾',d:'充能 1 秒 · 持续 10 秒 · 免疫 BOSS 破坏器与彗星 · 期间每 1.5 秒造成 200 + 当前答对词数的固定伤害'},
-    {k:'comet',ic:'comet',n:'彗星攻击',d:'充能 1 秒 · 待发后连续答对 3 题发射彗星攻击 BOSS'},
-    {k:'disrupter',ic:'disrupter',n:'破坏器',d:'充能 1 秒 · 待发后第 5 题为破坏器题 · 答对重创 BOSS，否则自伤'},
-    {k:'bullet',ic:'bullet',n:'子弹时间',d:'充能 1 秒 · 持续 10 秒 · 倒计时放慢 80%'}
+    {k:'shield',ic:'shield',n:'护盾',c:120,d:'主动 · 30 秒内免疫除 BOSS 处决外的所有伤害与破坏器，挡下一次后护盾破碎'},
+    {k:'exec',ic:'exec',n:'处决',c:200,d:'充能 20 秒，随时释放 · 每充能 1 秒 = 1% 真实伤害（上限 20%）；无自伤，改为后续倒计时加速 + 追加题目'},
+    {k:'pulse',ic:'pulse',n:'脉冲护盾',c:140,d:'充能 1 秒 · 持续 10 秒 · 免疫 BOSS 破坏器与彗星 · 期间每 1.5 秒对 BOSS 造成 160 伤害'},
+    {k:'comet',ic:'comet',n:'彗星攻击',c:160,d:'充能 1 秒 · 待发后连续答对 3 题发射彗星攻击 BOSS（断连即失效）'},
+    {k:'disrupter',ic:'disrupter',n:'破坏器',c:150,d:'充能 1 秒 · 待发后第 5 题为破坏器题 · 答对重创 BOSS，否则自伤'},
+    {k:'bullet',ic:'bullet',n:'子弹时间',c:110,d:'充能 1 秒 · 持续 10 秒 · 倒计时放慢 80%（BOSS 回血与彗星追赶同样放慢 80%）'},
+    {k:'dmgup',ic:'rage',n:'狂暴药剂',c:180,d:'可升级：每使用一次本场攻击力 +2%，最多 +10%（5 级封顶）· 作用于题目 / 处决 / 彗星 / 破坏器 / 脉冲'},
+    {k:'hpup',ic:'vital',n:'生命强化',c:160,d:'可升级：每升一级本场最大血量 +400 并回复 400 血量，最多 10 级（最高 +4000）'},
+    {k:'healup',ic:'mend',n:'回春秘药',c:150,d:'可升级：每升一级本场答对题目的回血效果 +100%，最多 4 级（回血 ×5）'}
   ];
   function openShop(){
     var B=st(); if(!B||B.over)return; initB(B);
     if(B.setNo<3&&!B.pracItems){toast('第 3 关起开放局内商店');return;}
     if($('vb160-modal'))return;
     var m=document.createElement('div');m.id='vb160-modal';m.className='vb160-modal';
-    m.innerHTML='<div class="vb160-mbox"><div class="vb160-mt">🛒 局内商店 · 打开即暂停倒计时（每次打开，本关倒计时永久 +5% 加速惩罚）</div>'
-      +ITEMS.map(function(it){return '<div class="vb160-item">'+ico(it.ic,26)+'<b>'+it.n+'</b><span>'+it.d+'</span><button data-k="'+it.k+'">激活</button></div>';}).join('')
+    m.innerHTML='<div class="vb160-mbox"><div class="vb160-mt">🛒 局内商店 · <b class="vb160-goldin">🪙 金币 <i id="vb160-goldin">0</i></b> · 用答对题目获得的对战金币购买 · 购买后放入道具栏（上限 2 个，点道具栏使用） · 打开即暂停倒计时（每次打开，本关倒计时永久 +5% 加速惩罚）</div>'
+      +ITEMS.map(function(it){return '<div class="vb160-item">'+ico(it.ic,26)+'<b>'+it.n+'</b><span>'+it.d+'</span><em class="vb160-cost">🪙 '+it.c+'</em><button data-k="'+it.k+'">入栏</button></div>';}).join('')
       +'<button class="vb160-close">关闭 · 继续战斗</button></div>';
     document.body.appendChild(m);
     m.querySelectorAll('.vb160-item button').forEach&&[].forEach.call(m.querySelectorAll('.vb160-item button'),function(btn){btn.onclick=function(){buy(btn.getAttribute('data-k'));};});
     m.querySelector('.vb160-close').onclick=closeShop;
-    B.sh._pauseAt=now();B.sh.paused=true;
+    refreshShop(m);
+    B.sh.paused=true;B.sh.pauseAt=now();
+    B.sh.pauseRem=Math.max(0,(B.deadline||0)-now());
+  }
+  /* v1.6.0.3：对战金币 —— 答对题目按 题型 / 单词长度 / 作答时间 结算金币 */
+  function gainGold(lg){
+    try{
+      var BASE={en2cn:16,cn2en:18,judge:12,spell:26,cnSpell:28,meaning:28,grid:24};
+      var base=BASE[lg.type]||16;
+      var len=String(lg.word||'').length;
+      var lenF=1+Math.min(0.8,0.08*Math.max(0,len-4));
+      var lim=Number(lg.limit)||10;
+      var speed=Math.max(0,Math.min(1,(lim-(Number(lg.time)||lim))/lim));
+      var timeF=0.6+0.8*speed;
+      return Math.max(1,Math.round(base*lenF*timeF));
+    }catch(e){return 0;}
+  }
+  function goldPop(g){
+    try{
+      var host=$('vb160-gold');
+      var r=(host&&host.getBoundingClientRect)?host.getBoundingClientRect():null;
+      var sp=document.createElement('div'); sp.className='vb160-gpop'; sp.textContent='+'+g+' 🪙';
+      var x=(r&&r.width)?(r.left+r.width/2):((window.innerWidth||1000)/2);
+      var y=(r&&r.height)?r.top:((window.innerHeight||700)*0.3);
+      sp.style.left=x+'px'; sp.style.top=y+'px';
+      document.body.appendChild(sp);
+      setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},900);
+    }catch(e){}
+  }
+  function refreshShop(m){
+    m=m||$('vb160-modal'); if(!m)return;
+    var B=st(); if(!B||!B.sh)return;
+    var g=B.sh.gold||0;
+    var gi=$('vb160-goldin'); if(gi)gi.textContent=g;
+    var btns=m.querySelectorAll('.vb160-item button');
+    for(var i=0;i<btns.length;i++){
+      var k=btns[i].getAttribute('data-k');
+      var it=ITEMS.filter(function(x){return x.k===k;})[0]; if(!it)continue;
+      var can=g>=(it.c||0);
+      btns[i].disabled=!can;
+      btns[i].classList.toggle('poor',!can);
+      var lab=can?'入栏':'金币不足';
+      if(k==='dmgup'){var __lv=Math.min(5,Math.round((((B.sh&&B.sh.dmgMul)||1)-1)/0.02));if(__lv>=5){lab='已满级';btns[i].disabled=true;}else lab=(can?('升级 Lv.'+(__lv+1)+'/5'):'金币不足');}
+      if(k==='hpup'){var __h=(B.sh&&B.sh.hpUpN)||0;if(__h>=10){lab='已满级';btns[i].disabled=true;}else lab=(can?('升级 Lv.'+(__h+1)+'/10'):'金币不足');}
+      if(k==='healup'){var __m=(B.sh&&B.sh.mendN)||0;if(__m>=4){lab='已满级';btns[i].disabled=true;}else lab=(can?('升级 Lv.'+(__m+1)+'/4'):'金币不足');}
+      if(btns[i].textContent!==lab)btns[i].textContent=lab;
+    }
   }
   function closeShop(){
     var B=st();
     var m=$('vb160-modal');if(m)m.remove();
     if(B&&B.sh){
-      if(B.sh.paused){var dt=now()-(B.sh._pauseAt||now());if(B.deadline)B.deadline+=dt;B.sh.paused=false;}
+      if(B.sh.paused){
+        var pd=Math.max(0,now()-(B.sh.pauseAt||now()));
+        if(B.sh.cometStart)B.sh.cometStart+=pd;
+        if(B.sh.pulseUntil)B.sh.pulseUntil+=pd;
+        if(B.sh.pulseTickAt)B.sh.pulseTickAt+=pd;
+        if(B.sh.shieldUntil)B.sh.shieldUntil+=pd;
+        if(B.sh.bulletUntil)B.sh.bulletUntil+=pd;
+        B.sh.paused=false;B.sh.pauseAt=0;B.sh.pauseRem=null;
+      }
       B.sh.opens++;B.sh.boost=1+0.05*B.sh.opens;
       toast('⏱ 倒计时加速 +5%（累计 '+B.sh.opens+' 次）');
     }
   }
+  function itemName(k){var it=ITEMS.filter(function(x){return x.k===k;})[0];return it?it.n:k;}
+  function slotFill(el,i,s){
+    if(!el)return;
+    var k=(s.bag&&s.bag[i])||'';
+    if(el.getAttribute('data-k')!==k){
+      el.setAttribute('data-k',k);
+      var sic=el.querySelector('.vb160-sic');
+      if(sic)sic.innerHTML=k?ico(k,14):'';
+      el.classList.toggle('has',!!k);
+      el.title=k?('使用「'+itemName(k)+'」'):'道具栏空位';
+    }
+    var nm=el.querySelector('.vb160-cl'),t=k?itemName(k):'空';
+    if(nm&&nm.textContent!==t)nm.textContent=t;
+  }
+  /* v1.6.0.2：道具改为库存制（道具栏上限 2，点道具栏使用，商店购买=入栏） */
+  function canUse(k,s){
+    if(k==='shield'&&s.shield)return '护盾已生效，无需再用';
+    if(k==='exec'&&s.exec)return '处决已就绪，先释放它再买下一个';
+    if(k==='pulse'&&s.pulseUntil>now())return '脉冲护盾生效期间无法使用第二个脉冲';
+    if(k==='comet'&&s.comet)return '彗星已待发，等它打完再放';
+    if(k==='disrupter'&&s.disrupter)return '破坏器已待发';
+    if(k==='bullet'&&s.bulletUntil>now())return '子弹时间生效中';
+    if(k==='dmgup'&&(s.dmgMul||1)>=1.1)return '狂暴药剂已满级（+10%）';
+    if(k==='hpup'&&(s.hpUpN||0)>=10)return '生命强化已满级（10/10）';
+    if(k==='healup'&&(s.mendN||0)>=4)return '回春秘药已满级（4/4）';
+    return '';
+  }
+  function useItem(k){
+    var B=st(); if(!B)return false; initB(B); var s=B.sh;
+    var why=canUse(k,s); if(why){toast('⚠ '+why);return false;}
+    if(k==='shield'){s.shield=true;s.shieldUntil=now()+30000;toast('🛡️ 护盾生效 30 秒');vfx('shield');}
+    else if(k==='exec'){s.exec=true;s.execStart=now();toast('⚡ 处决充能中（20 秒后达 20%）');vfx('execCharge');}
+    else if(k==='pulse'){s.pulseUntil=now()+11000;s.pulseTickAt=now()+2500;toast('💠 脉冲护盾充能中…');vfx('pulse');}
+    else if(k==='comet'){s.comet=true;s.cometStreak=0;toast('☄️ 彗星待发 · 必须连续答对 3 题发射（断连即失效）');vfx('comet');}
+    else if(k==='disrupter'){s.disrupter=true;s.disrupterAt=(B.pos||0)+5;s.disrupterBase=B.correct;s.disrupterQActive=false;toast('⚙️ 破坏器待发 · 第 5 题引爆');vfx('disrupter');}
+    else if(k==='bullet'){s.bulletUntil=now()+11000;toast('⏱ 子弹时间充能中…');vfx('bullet');}
+    else if(k==='dmgup'){s.dmgMul=Math.min(1.10,Math.round(((s.dmgMul||1)+0.02)*100)/100);toast('💥 狂暴药剂 Lv.'+Math.min(5,Math.round((s.dmgMul-1)/0.02))+'/5 · 本场攻击力 +'+Math.round((s.dmgMul-1)*100)+'%');vfx('heal');}
+    else if(k==='hpup'){s.hpUpN=Math.min(10,(s.hpUpN||0)+1);B.hpMax=Math.max(1,B.hpMax+400);B.hp=Math.min(B.hpMax,B.hp+400);s.hpUp=(s.hpUp||0)+400;paintMe();toast('❤️ 生命强化 Lv.'+s.hpUpN+'/10 · 最大血量 +400（当前 '+B.hpMax+'）');vfx('heal');}
+    else if(k==='healup'){s.mendN=Math.min(4,(s.mendN||0)+1);s.healMul=Math.min(5,(s.healMul||1)+1);toast('🌿 回春秘药 Lv.'+s.mendN+'/4 · 本场回血 ×'+s.healMul.toFixed(1));vfx('heal');}
+    ensureBar(); return true;
+  }
+  function useBag(i){
+    var B=st(); if(!B)return false; initB(B); var s=B.sh;
+    var k=(s.bag||[])[i]; if(!k){toast('🎒 该格为空');return false;}
+    if(!useItem(k))return false;
+    s.bag.splice(i,1);
+    ensureBar(); return true;
+  }
+  function addBag(k){
+    var B=st(); if(!B)return false; initB(B); var s=B.sh;
+    if(!s.bag)s.bag=[];
+    if(s.bag.length>=2){toast('🎒 道具栏已满（2/2），无法再获得「'+itemName(k)+'」');return false;}
+    s.bag.push(k); ensureBar(); return true;
+  }
   function buy(k){
-    var B=st(); if(!B)return; initB(B); var s=B.sh;
-    if(k==='shield'){if(s.shield){toast('护盾已生效');return;}s.shield=true;s.shieldUntil=now()+30000;toast('🛡️ 护盾生效 30 秒');}
-    else if(k==='exec'){if(s.exec||s.execUsed){toast('处决已用');return;}s.exec=true;s.execStart=now();toast('⚡ 处决充能中（20 秒后达 20%）');}
-    else if(k==='pulse'){s.pulseUntil=now()+11000;s.pulseTickAt=now()+2500;toast('💠 脉冲护盾充能中…');}
-    else if(k==='comet'){s.comet=true;s.cometStreak=0;toast('☄️ 彗星待发 · 连续答对 3 题发射');}
-    else if(k==='disrupter'){s.disrupter=true;s.disrupterAt=(B.pos||0)+5;s.disrupterBase=B.correct;s.disrupterQActive=false;toast('⚙️ 破坏器待发 · 第 5 题引爆');}
-    else if(k==='bullet'){s.bulletUntil=now()+11000;toast('⏱ 子弹时间充能中…');}
-    closeShop();ensureBar();
+    var B=st(); if(!B)return false; initB(B); var s=B.sh;
+    var it=ITEMS.filter(function(x){return x.k===k;})[0]; if(!it)return false;
+    if(k==='dmgup'&&(s.dmgMul||1)>=1.1){toast('💥 狂暴药剂已满级（+10%）');return false;}
+    if(k==='hpup'&&(s.hpUpN||0)>=10){toast('❤️ 生命强化已满级（10/10）');return false;}
+    if(k==='healup'&&(s.mendN||0)>=4){toast('🌿 回春秘药已满级（4/4）');return false;}
+    var cost=it.c||0;
+    if((s.gold||0)<cost){toast('🪙 金币不足 · 需要 '+cost+'，当前 '+(s.gold||0));refreshShop();return false;}
+    if(!addBag(k)){refreshShop();return false;}
+    s.gold=(s.gold||0)-cost;
+    toast('🎒 「'+it.n+'」已入栏 · 花费 🪙 '+cost+' · 点道具栏使用');
+    ensureBar(); refreshShop();
+    return true;
   }
   function fireExec(){
     var B=st(); if(!B)return; initB(B); if(!B.sh.exec)return;
     var ch=Math.max(1,Math.min(20,Math.round((now()-(B.sh.execStart||now()))/1000)));
-    var dmg=Math.round(B.bossMax*ch/100);
-    B.boss=Math.max(0,B.boss-dmg);
+    /* v1.6.0.8：处决 = 百分比最大血量（每秒充能 1%，满 20 秒 = 20%） */
+    var pct=Math.min(EXEC_PCT_MAX,ch*EXEC_PCT_PER_SEC);
+    var dmg=Math.max(1,Math.round(B.bossMax*pct/100));
+    var landed=hitBoss(dmg);
     B.sh.exec=false;B.sh.execUsed=true;
     /* 处决不再自伤：改为作用于题目 —— 后续倒计时加速 + 追加题目 */
     B.sh.execBoost=(B.sh.execBoost||0)+0.08;
     var added=0;
     if(B.plan&&B.plan.length){for(var i=0;i<3;i++){var sl=B.plan[Math.floor(Math.random()*B.plan.length)];if(sl)B.plan.push({i:sl.i,t:sl.t});added++;}}
-    paintMe();toast('⚡ 处决 · BOSS -'+dmg+'（'+ch+'%）· 后续倒计时 +8% 加速 · 追加 '+added+' 题');
+    paintMe();toast(landed>0?('⚡ 处决 · BOSS -'+landed+'（'+pct+'% 最大血量 · 充能 '+ch+'s）· 后续倒计时 +8% 加速 · 追加 '+added+' 题'):('⚡ 处决 · BOSS 处决期无敌，伤害被挡下（'+pct+'% 最大血量）'));
+    vfx('execFire');
     ensureBar();
     if(B.boss<=0){setTimeout(function(){try{V.finishB&&V.finishB(true);}catch(e){}},120);}
   }
   function drawDisrupter(on,pos){
     var tb=$('vbw-tbar'); if(!tb)return;
-    if(on){tb.classList.add('has-dp');tb.style.setProperty('--bdp',(pos*100).toFixed(1)+'%');}
-    else{tb.classList.remove('has-dp');tb.style.removeProperty('--bdp');}
+    if(on){
+      tb.classList.add('has-dp');tb.style.setProperty('--bdp',(pos*100).toFixed(1)+'%');
+      /* v1.6.0.4：爆炸点用「炸弹图标 + 竖向光柱 + 剩余秒数」标在倒计时条上 */
+      var mk=$('vbw-dp');
+      if(!mk){
+        mk=document.createElement('i');mk.className='vbw-dp';mk.id='vbw-dp';
+        mk.innerHTML='<b>💣</b><s id="vbw-dptxt">破坏器</s>';
+        tb.appendChild(mk);
+      }
+      var t2=$('vbw-dptxt');
+      if(t2){
+        var B2=st(), lft=(B2&&B2.deadline)?Math.max(0,(B2.deadline-now())/1000):0;
+        var lm=(B2&&B2.q&&B2.q.limit)||10, eta=Math.max(0,(lft/lm-pos)*lm);
+        t2.textContent='破坏器 '+(Math.round(eta*10)/10)+'s 后引爆';
+      }
+    }else{
+      tb.classList.remove('has-dp');tb.style.removeProperty('--bdp');
+      var mk2=$('vbw-dp'); if(mk2&&mk2.parentNode)mk2.parentNode.removeChild(mk2);
+    }
   }
   function drawComet(){
     var B=st(); if(!B||!B.sh)return;
     var c=$('vb160-cometbar');
     if(!B.sh.cometRun){if(c)c.remove();return;}
-    if(!c){c=document.createElement('div');c.id='vb160-cometbar';var box=$('vbw-box');if(box)box.appendChild(c);}
-    c.innerHTML='<span class="vb160-cometlbl">☄️ 彗星追击 · 答对题目向 0% 冲刺，被追上则爆炸</span>'
-      +'<div class="vb160-comettr"><i id="vb160-you" style="left:'+B.sh.cometMy+'%"></i><i id="vb160-cometp" style="left:'+Math.max(0,Math.min(100,B.sh.cometPos))+'%"></i></div>';
+    if(!c){
+      c=document.createElement('div');c.id='vb160-cometbar';var box=$('vbw-box');if(box)box.appendChild(c);
+      c.innerHTML='<span class="vb160-cometlbl">☄️ 彗星追击 · 答对题目向 0% 冲刺，被追上则爆炸 · 最长 20 秒，超时即逃脱</span>'
+        +'<div class="vb160-comettr"><i id="vb160-you"></i><i id="vb160-cometp"></i></div>'
+        +'<div class="vb160-chasetr"><i id="vb160-chase"></i></div><span class="vb160-chasetxt" id="vb160-chasetxt">追赶进度 0%</span>';
+    }
+    var y=$('vb160-you'),p=$('vb160-cometp');
+    if(y)y.style.left=(B.sh.cometMy||0)+'%';
+    if(p)p.style.left=Math.max(0,Math.min(100,B.sh.cometPos))+'%';
+    var chs=$('vb160-chase'),cht=$('vb160-chasetxt');
+    if(chs){
+      var tot=100-(B.sh.cometMy||0);
+      var pc=tot>0?Math.max(0,Math.min(100,(100-(B.sh.cometPos||100))/tot*100)):0;
+      chs.style.width=pc.toFixed(1)+'%';
+      if(cht){var ctx='追赶进度 '+Math.round(pc)+'%';if(cht.textContent!==ctx)cht.textContent=ctx;}
+    }
   }
   function clearComet(){var c=$('vb160-cometbar');if(c)c.remove();}
   function bulletFx(on){var b=$('vb160-bulletfx');if(on){if(!b){b=document.createElement('div');b.id='vb160-bulletfx';document.body.appendChild(b);}}else if(b)b.remove();}
-  function clearOverlay(){var b=$('vb160-bar');if(b)b.remove();clearComet();bulletFx(false);var m=$('vb160-modal');if(m)m.remove();}
-  window.__vb160={openShop:openShop,closeShop:closeShop,buy:buy,fireExec:fireExec,ensureBar:ensureBar,st:st,initB:initB,ticks:0,openCodex:openCodex,ensureCodex:ensureCodex,bossCast:bossCast,aimSync:aimSync,absorb:absorb,breakShield:breakShield,ico:ico,CODEX:CODEX};
+  var _pauseTimer=null;
+  function stopPauseFreeze(){if(_pauseTimer){clearInterval(_pauseTimer);_pauseTimer=null;}}
+  function startPauseFreeze(){
+    if(_pauseTimer)return;
+    _pauseTimer=setInterval(function(){
+      try{
+        var B=st(); if(!B||!B.sh||B.over||!B.sh.paused){stopPauseFreeze();return;}
+        if(B.deadline&&B.sh.pauseRem!=null)B.deadline=now()+B.sh.pauseRem;
+      }catch(e){stopPauseFreeze();}
+    },25);
+  }
+  function clearOverlay(){stopPauseFreeze();var b=$('vb160-bar');if(b)b.remove();clearComet();bulletFx(false);var m=$('vb160-modal');if(m)m.remove();}
+  window.__vb160={bossImmune:bossImmune,hitBoss:hitBoss,EXEC_SEC:EXEC_SEC,EXEC_NEED:EXEC_NEED,startPauseFreeze:startPauseFreeze,stopPauseFreeze:stopPauseFreeze,openShop:openShop,closeShop:closeShop,buy:buy,useBag:useBag,useItem:useItem,addBag:addBag,itemName:itemName,fireExec:fireExec,ensureBar:ensureBar,st:st,initB:initB,ticks:0,openCodex:openCodex,ensureCodex:ensureCodex,bossCast:bossCast,aimSync:aimSync,absorb:absorb,breakShield:breakShield,hurt:hurt,immPop:immPop,drawDisrupter:drawDisrupter,ico:ico,CODEX:CODEX,BOSSSK:BOSSSK,DMG:{execPerSec:EXEC_PCT_PER_SEC,execMax:EXEC_PCT_MAX,pctComet:PCT_COMET,pctDisrupt:PCT_DISRUPT,pulse:DMG_PULSE,healPct:HEAL_BOSS_PCT,regenPct:REGEN_PCT}};
   setInterval(function(){try{ensureCodex();}catch(e){}},700);
   var _ss=V.startSlot,_stt=V.start,_step=V.step;
   V.startSlot=function(){var r=_ss.apply(null,arguments);try{setTimeout(function(){initB(st());ensureBar();},0);}catch(e){}return r;};
@@ -37054,29 +37604,65 @@ function rcManualAdd(){
     initB(B);
     if(B.over){clearOverlay();return;}
     var s=B.sh;
-    var prevCorrect=B.__v160_lastCorrect, prevPos=B.__v160_lastPos, prevHp=B.__v160_lastHp;
+    var _t0=now(), dt=Math.min(600,Math.max(0,_t0-(s._lt||(_t0-100)))); s._lt=_t0;
+    var prevCorrect=B.__v160_lastCorrect, prevWrong=B.__v160_lastWrong, prevPos=B.__v160_lastPos, prevHp=B.__v160_lastHp;
+    /* v1.6.0.2：商店打开期间整局冻结（倒计时 / 彗星 / 脉冲 / 护盾 / 子弹 / BOSS 处决） */
+    if(s.paused){
+      if(B.deadline&&s.pauseRem!=null)B.deadline=now()+s.pauseRem;
+      startPauseFreeze();
+      try{ensureBar();}catch(e){}
+      aimSync(s);
+      return;
+    }
     /* 护盾：除处决外的一切伤害免疫（一次性，挡下即破碎） */
     if(s.shield&&s.shieldUntil&&now()>=s.shieldUntil){s.shield=false;s.shieldUntil=0;toast('🛡 护盾消散');}
-    if(s.shield){
-      if(B.hp<prevHp){B.hp=prevHp;breakShield();toast('🛡 护盾破碎 · 免疫了伤害');paintMe();}
-    }
-    /* 脉冲护盾：持续期间每 1.5 秒造成 200 + 当前答对词数 固伤 */
+    /* v1.6.0.5：处决充能满 20 秒仍未释放 → 自动释放（满额 20%） */
+    if(s.exec&&s.execStart&&now()-s.execStart>=20000){try{fireExec();}catch(e){}}
+    /* BOSS 被动「生命恢复」——按题目进度分档按百分比每秒回复（0.25%/0.5%/0.75%/1%，第 3 关起 / 道具玩法练习战） */
+    /* v1.6.0.2：BOSS 处决期（无敌 30 秒）期间被动「生命恢复」停止生效；
+       子弹时间生效时被动回血速度降到 20%（与倒计时同步放慢 80%） */
+    if((B.setNo>=3||B.pracItems)&&B.boss>0&&B.boss<B.bossMax&&!s.bossExecActive){
+      s.regenAcc=(s.regenAcc||0)+dt*((s.bulletUntil>now())?0.2:1);
+      var _did=0,_lastRg=0;
+      while(s.regenAcc>=1000){
+        s.regenAcc-=1000;
+        var _frac=B.plan&&B.plan.length?Math.min(1,B.pos/B.plan.length):0;
+        var _pct=REGEN_PCT[Math.min(3,Math.floor(_frac*4))]||1;
+        _lastRg=Math.max(1,Math.round(B.bossMax*_pct/100));
+        if(B.boss<B.bossMax){B.boss=Math.min(B.bossMax,B.boss+_lastRg);_did++;}
+      }
+      /* v1.6.0.6：每秒一跳、每秒飘一次字（不再 5 秒合并） */
+      if(_did){for(var _ri=0;_ri<_did;_ri++)fxFloatBoss(-_lastRg,true);paintMe();}
+    }else if(s.regenAcc){s.regenAcc=0;}
+    /* v1.6.0.4：免疫判定改到扣血之前（hurt()），不再用「血量掉了再补回去」——
+       原来这套兜底与 submit 里 420ms 的失败判定 / 连续两次命中会打架，看起来像「碎了但没免疫」 */
+    /* 脉冲护盾：持续期间每 1.5 秒造成 160 固定伤害 */
     if(s.pulseUntil>now()){
       if(!s.pulseTickAt)s.pulseTickAt=now()+1500;
       if(now()>=s.pulseTickAt){
         s.pulseTickAt+=1500;
-        var pfd=200+(B.correct||0);
-        B.boss=Math.max(0,B.boss-pfd);
+        var pfd=DMG_PULSE;
+        var pd=hitBoss(pfd);
         paintMe();
-        toast('♒ 脉冲固伤 BOSS -'+pfd);
+        if(pd>0){toast('♒ 脉冲固伤 BOSS -'+pfd);vfx('pulseTick');}
+        else toast('♒ 脉冲 · BOSS 处决期无敌，伤害被挡下');
         if(B.boss<=0){setTimeout(function(){try{V.finishB&&V.finishB(true);}catch(e){}},120);}
       }
     }else if(s.pulseTickAt){s.pulseTickAt=0;}
-    /* 玩家彗星：连续答对 3 题 */
+    /* 玩家彗星：必须「连续」答对 3 题 —— 中间答错即技能失效（v1.6.0.7） */
     if(s.comet){
       if(B.correct>prevCorrect){
-        s.cometStreak++;
-        if(s.cometStreak>=3){var d=Math.round(B.bossMax*0.08);B.boss=Math.max(0,B.boss-d);s.comet=false;s.cometStreak=0;toast('☄️ 彗星命中 BOSS -'+d);paintMe();if(B.boss<=0){setTimeout(function(){try{V.finishB&&V.finishB(true);}catch(e){}},120);}}
+        s.cometStreak=(s.cometStreak||0)+1;
+        if(s.cometStreak>=3){
+          var d=Math.max(1,Math.round(B.bossMax*PCT_COMET/100));var dhit=hitBoss(d);
+          s.comet=false;s.cometStreak=0;
+          toast(dhit>0?('☄️ 彗星命中 BOSS -'+dhit+'（'+PCT_COMET+'% 最大血量）'):'☄️ 彗星命中 · BOSS 处决期无敌，伤害被挡下');
+          vfx('cometHit');paintMe();
+          if(B.boss<=0){setTimeout(function(){try{V.finishB&&V.finishB(true);}catch(e){}},120);}
+        }
+      } else if(B.wrong>prevWrong && (s.cometStreak||0)>0){
+        s.comet=false;s.cometStreak=0;
+        toast('☄️ 彗星连对中断 · 技能失效');
       }
     }
     /* 玩家破坏器：第 5 题 */
@@ -37085,13 +37671,18 @@ function rcManualAdd(){
       if(s.disrupterQActive && B.pos>s.disrupterAt){
         s.disrupter=false;s.disrupterQActive=false;
         var ok=B.correct>s.disrupterBase;
-        if(ok){var dd=Math.round(B.bossMax*0.06);B.boss=Math.max(0,B.boss-dd);toast('⚙️ 破坏器命中 BOSS -'+dd);}
-        else{if(!absorb('破坏器反噬',false,false)){var sd=Math.round(B.hpMax*0.08);B.hp=Math.max(1,B.hp-sd);toast('⚙️ 破坏器反噬 -'+sd);}}
+        if(ok){var dd=Math.max(1,Math.round(B.bossMax*PCT_DISRUPT/100));var ddh=hitBoss(dd);if(ddh>0){toast('⚙️ 破坏器命中 BOSS -'+ddh+'（'+PCT_DISRUPT+'% 最大血量）');vfx('disrupterHit');}else toast('⚙️ 破坏器命中 · BOSS 处决期无敌，伤害被挡下');}
+        else{var sd=Math.round(B.hpMax*0.08);var hs=hurt(sd,'破坏器反噬',false);
+          if(hs===null){B.hp=Math.max(1,B.hp-sd);toast('⚙️ 破坏器反噬 -'+sd);}
+          else if(hs===true)toast('⚙️ 破坏器反噬 -'+sd);}
         paintMe();
       }
     }
     /* 子弹时间：倒计时放慢 80% + 特效 */
-    if(s.bulletUntil>now()){if(B.deadline)B.deadline+=80;bulletFx(true);}else bulletFx(false);
+    if(!s.paused && s.bulletUntil>now()){if(B.deadline)B.deadline+=dt*0.8;
+      /* v1.6.0.2：子弹时间同时放慢 BOSS 彗星追击（起点前移 = 逃逸条只按 20% 速度收窄） */
+      if(s.cometRun&&s.cometStart)s.cometStart+=dt*0.8;
+      bulletFx(true);}else bulletFx(false);
     /* BOSS 技能（第 3 关起） */
     if(B.setNo>=3||B.pracItems){
       /* 新题 → 随机施放 BOSS 破坏器（25%），位置 ≤50% */
@@ -37107,7 +37698,7 @@ function rcManualAdd(){
           s.bossDisrupterDone=true;s.bossDisrupter=false;drawDisrupter(false,0);
           var ab=absorb('破坏器',true,true);
           if(ab){toast((ab==='pulse'?'💠 脉冲护盾':'🛡 护盾破碎')+' · 免疫破坏器 · 本题继续作答');}
-          else{toast('☄ BOSS 破坏器引爆 · 本题作废');try{V.forceTimeout&&V.forceTimeout();}catch(e){}}
+          else{toast('☄ BOSS 破坏器引爆 · 本题作废');vfx('disruptBoom');try{V.forceTimeout&&V.forceTimeout();}catch(e){}}
         }
       }
       /* BOSS 彗星（随机触发） */
@@ -37116,28 +37707,98 @@ function rcManualAdd(){
       }
       if(s.cometRun){
         var t=(now()-s.cometStart)/1000;
-        if(t>1.5){s.cometPos=100-(t-1.5)*2;}
-        if(B.correct>prevCorrect){s.cometMy=Math.max(0,s.cometMy-8);}
-        drawComet();
-        if(s.cometMy<=0){s.cometRun=false;clearComet();toast('🛰 逃逸成功 · 彗星未命中');}
-        else if(s.cometPos<=s.cometMy){
+        if(t>=20){
+          /* v1.6.0.4：彗星追击最长 20 秒，超时即成功逃脱 */
           s.cometRun=false;clearComet();
-          var ab=absorb('彗星',true,true);
-          if(ab){toast((ab==='pulse'?'💠 脉冲护盾':'🛡 护盾破碎')+' · 免疫彗星 · 未受伤害');}
-          else{var cd=Math.round(B.hpMax*0.15);B.hp=Math.max(0,B.hp-cd);paintMe();toast('☄ 彗星命中 · 自伤 -'+cd);if(B.hp<=0){setTimeout(function(){try{V.finishB&&V.finishB(false);}catch(e){}},120);}}
+          toast('🛰 彗星追击已达 20 秒上限 · 你成功逃脱');vfx('pulseTick');
+        }else{
+          if(t>1.5){s.cometPos=100-(t-1.5)*2;}
+          if(B.correct>prevCorrect){s.cometMy=Math.max(0,s.cometMy-8);}
+          drawComet();
+          if(s.cometMy<=0){s.cometRun=false;clearComet();toast('🛰 逃逸成功 · 彗星未命中');}
+          else if(s.cometPos<=s.cometMy){
+            s.cometRun=false;clearComet();
+            var cd=Math.round(B.hpMax*0.15);
+            var hc=hurt(cd,'彗星',true);
+            if(hc===null||hc===true){if(hc===null){B.hp=Math.max(0,B.hp-cd);paintMe();}toast('☄ 彗星命中 · 自伤 -'+cd);vfx('hitPlayer');}
+            if(B.hp<=0){setTimeout(function(){try{V.finishB&&V.finishB(false);}catch(e){}},120);}
+          }
         }
       }
-      /* BOSS 处决：血量 ≤5% 时充能 40s，期间答对 6 题可打断 */
-      if(B.boss/B.bossMax<=0.05){
-        if(!s.bossExecCastDone){s.bossExecCastDone=true;bossCast('exec');}
-        s.bossExec=(s.bossExec||0)+0.1;
-        if(B.correct>prevCorrect){s.bossExecCorrect=(s.bossExecCorrect||0)+1;if(s.bossExecCorrect>=6){s.bossExec=0;s.bossExecCorrect=0;toast('👁 处决被你的连续答题打断');}}
-        if(s.bossExec>=40){s.bossExec=0;s.bossExecCorrect=0;bossCast('execHit');toast('👁 BOSS 处决 · 立即击败你');B.hp=0;paintMe();setTimeout(function(){try{V.finishB&&V.finishB(false);}catch(e){}},120);}
-      }else{s.bossExec=0;s.bossExecCorrect=0;}
+      /* v1.6.0.7：BOSS 处决 —— 血量 ≤5% 进入「处决期」：BOSS 无敌、充能 30 秒，
+         期间额外追加题目；必须「连续」答对 6 题才能解除，断一次进度清零 */
+      var _execStart=!s.bossExecActive && B.boss/B.bossMax<=0.05 && now()>=(s.bossExecCd||0);
+      if(s.bossExecActive || _execStart){
+        if(!s.bossExecActive){
+          s.bossExecActive=true;s.bossExec=0;s.bossExecStreak=0;s.bossExecCorrect=0;
+          var addN=0;
+          try{
+            if(B.plan&&B.plan.length){
+              for(var ei=0;ei<EXEC_NEED;ei++){var sl2=B.plan[Math.floor(Math.random()*B.plan.length)];if(sl2){B.plan.push({i:sl2.i,t:sl2.t});addN++;}}
+              B.setTotal=B.plan.length;
+            }
+          }catch(e){}
+          bossCast('exec');
+          toast('👁 BOSS 进入处决期 · 无敌 30 秒 · 连续答对 6 题可解除（追加 '+addN+' 题）');
+        }
+        if(!s.paused)s.bossExec=(s.bossExec||0)+dt/1000;
+        if(B.correct>prevCorrect){
+          s.bossExecStreak=(s.bossExecStreak||0)+1;
+          if(s.bossExecStreak>=EXEC_NEED){
+            s.bossExecActive=false;s.bossExec=0;s.bossExecStreak=0;s.bossExecCorrect=0;
+            s.bossExecCd=now()+15000;
+            toast('👁 处决已解除 · 连续答对 '+EXEC_NEED+' 题（BOSS 恢复可伤害）');
+            vfx('pulseTick');
+          }
+        } else if(B.wrong>prevWrong){
+          if((s.bossExecStreak||0)>0)toast('👁 连对中断 · 处决进度清零（0/'+EXEC_NEED+'）');
+          s.bossExecStreak=0;
+        }
+        if(s.bossExec>=EXEC_SEC){
+          s.bossExecActive=false;s.bossExec=0;s.bossExecStreak=0;
+          bossCast('execHit');toast('👁 BOSS 处决 · 立即击败你');B.hp=0;paintMe();
+          setTimeout(function(){try{V.finishB&&V.finishB(false);}catch(e){}},120);
+        }
+      }else if(!s.bossExecActive){s.bossExec=0;s.bossExecStreak=0;}
+      /* v1.6.0.6：BOSS 回血技能「词海再生」 —— 血量 ≤60% 时发动，引导 3 秒后回复 900 血量；
+         引导期间答对 1 题立即打断；每场最多 2 次、两次之间冷却 30 秒 */
+      if(s.bossHealCast>0){
+        if(B.correct-(s.bossHealBase||0)>=HEAL_BREAK_NEED){
+          s.bossHealCast=0;s.bossHealCd=now()+30000;
+          toast('🧬 词海再生被打断 · 答对 '+HEAL_BREAK_NEED+' 题');vfx('pulseTick');
+        }else if(!s.paused){
+          s.bossHealCast=Math.max(0,s.bossHealCast-dt);
+          if(s.bossHealCast<=0){
+            s.bossHealCast=0;s.bossHealCd=now()+30000;s.bossHealCount=(s.bossHealCount||0)+1;
+            var healAmt=Math.max(0,Math.min(B.bossMax-B.boss,Math.round(B.bossMax*(HEAL_BOSS_PCT/100))));
+            if(healAmt>0){B.boss=Math.min(B.bossMax,B.boss+healAmt);fxFloatBoss(-healAmt,true);paintMe();
+              toast('🧬 BOSS 词海再生 · 回复 '+healAmt);vfx('bossHeal');}
+          }
+        }
+      }else if(B.q&&B.boss>0&&B.boss<=B.bossMax*0.6&&now()>=(s.bossHealCd||0)&&!s.paused){
+        s.bossHealCast=HEAL_CAST_MS;s.bossHealBase=B.correct;
+        bossCast('heal');
+      }
     }
-    /* 商店暂停冻结 / 加速惩罚 */
-    if(s.paused && B.deadline){B.deadline+=120;}
-    else if(B.deadline){var bst=(s.boost-1)+(s.execBoost||0);if(bst>0)B.deadline-=bst*100;}
+    /* v1.6.0.3：答对题目获得对战金币（题型 + 单词长度 + 作答时间） */
+    if(B.correct>prevCorrect){
+      var lg=(B.log&&B.log[B.log.length-1])||null;
+      if(lg&&lg.ok){
+        var gg=gainGold(lg);
+        if(gg>0){s.gold=(s.gold||0)+gg;goldPop(gg);ensureBar();}
+      }
+    }
+    /* 答对概率掉道具（道具模式） */
+    if(B.correct>prevCorrect && (B.setNo>=3||B.pracItems) && (s.bag||[]).length<2 && Math.random()<0.12){
+      var dpool=['shield','exec','pulse','comet','disrupter','bullet'];
+      var dk=dpool[Math.floor(Math.random()*dpool.length)];
+      s.bag.push(dk);
+      toast('🎁 答对奖励 · 获得「'+itemName(dk)+'」· 点道具栏使用');
+      ensureBar();
+    }
+    /* 商店暂停冻结 / 加速惩罚（按真实 dt 补偿，修掉暂停时倒计时正着走） */
+    stopPauseFreeze();
+    if(B.deadline){var bst=(s.boost-1)+(s.execBoost||0);if(bst>0)B.deadline-=bst*dt;}
     B.__v160_lastCorrect=B.correct;B.__v160_lastWrong=B.wrong;B.__v160_lastPos=B.pos;B.__v160_lastHp=B.hp;
     try{ensureBar();}catch(e){window.__vb160.tickErr=String(e&&e.message||e);}
     aimSync(s);
@@ -37193,11 +37854,14 @@ function rcManualAdd(){
           +'<b>四、局内商店（第 3 关起）</b><br>'
           +'· 打开商店倒计时暂停，每次打开后续倒计时永久加速 5% 作为惩罚。<br>'
           +'· 六件装备：<b>护盾</b>（30 秒抵挡一次伤害/反噬）、<b>处决</b>（充能 20 秒，每充 1 秒=1% 真实伤害，上限 20%，自己承伤）、<b>脉冲护盾</b>（充能 1 秒，10 秒免疫破坏器与彗星）、<b>彗星攻击</b>（充能 1 秒，连续答对 3 题发射）、<b>破坏器</b>（充能 1 秒，第 5 题引爆，答对重创 BOSS 否则自伤）、<b>子弹时间</b>（充能 1 秒，10 秒倒计时放慢 80%）。<br><br>'
-          +'<b>五、BOSS 三技能（第 3 关起）</b><br>'
+          +'<b>五、BOSS 四技能（第 3 关起）</b><br>'
           +'· <b>破坏器</b>：在下一题进度条埋雷（位置 ≤50%），进度条走到雷处本题作废且你受破坏器伤害。<br>'
           +'· <b>彗星追击</b>：上方出现追击条，你从 75% 起，答对题目向 0% 冲刺；彗星从第 1.5 秒起追赶，追上即爆炸。<br>'
-          +'· <b>处决</b>：BOSS 血量 ≤5% 时开始 40 秒处决充能，充能满立即击败你；期间累计答对 6 题可打断。<br><br>'
+          +'· <b>处决</b>：BOSS 血量 ≤5% 时进入处决期（BOSS 无敌），30 秒充能期间额外追加题目；必须「连续」答对 6 题才能解除，断一次清零，充满立即击败你。<br>'
+          +'· <b>词海再生</b>：BOSS 血量 ≤60% 时发动，引导 3 秒后回复 <b>900 血量</b>；引导期间答对 1 题即可打断。每场最多 2 次、每次冷却 30 秒。<br><br>'
           +'<b>六、伤害再平衡</b><br>'
+          +'· 你对 BOSS 的伤害<b>统一按固定数值</b>结算（v1.6.0.6 起）：处决满充 1600、彗星 700、破坏器 500、脉冲护盾每 1.5 秒 160。<br>'
+          +'· BOSS 血量改为<b>「关卡基础血量 + 题目数量与题型占比带来的额外血量」</b>（第 1 关基础 9000）：题目越多、题型越重，血量越高，可以超过基础血量的 2–3 倍。<br>'
           +'· BOSS 更耐打、答错反噬更强，避免「题没做完 BOSS 先被打穿、自己满血」的情况。<br><br>'
           +'祝你刷词愉快！';
         state.mailbox.push({id:'v160_mail',from:'系统 · 单词新生代',title:'v1.6.0「单词新生代」更新说明',body:body,ts:Date.now(),read:false});
@@ -37208,6 +37872,1423 @@ function rcManualAdd(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
   try{setTimeout(ensureAnn,2500);}catch(e){}
+})();
+</script>
+
+<script id="v161-notes">
+/* v1.6.0.1：版本号 / 首页公告 / 邮件（道具玩法点击修复 + 单词批次） */
+(function(){
+  'use strict';
+  if(window.__v161n)return; window.__v161n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-161';
+  var POINTS=[
+    '修复道具玩法按钮点不动 / 延迟高：整条道具栏此前每 100ms 被重建一次，按钮在按下与抬起之间被换掉 → 现在只在结构变化时重建，文字与状态原地刷新',
+    '新增「批次」：单词的最小存储单位变成「批」，同一标签下可以有多批，每批可自定义命名、可切换、可删除',
+    '录入新单词不再混进上一批：当前批通关后自动开新批（也可手动「＋ 新批次」），每批独立词库、独立六关进度',
+    '词库面板显示批数；同一标签的迁移会按批整批并入，同名单词去重',
+    '细节：彗星追击条不再每帧重建；道具栏状态改为原地更新，开关商店更跟手'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.1</b>'
+      +'<span class="ann-d">道具玩法点击修复 · 单词批次（批为最小存储单位）</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v161_mail'])return;
+      state.mailGranted['v161_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v161_mail';})){
+        var body='各位考生：<br><br><b>v1.6.0.1</b> 是 v1.6.0「单词新生代」的修正版，主要修两件事：道具玩法按钮点不动、以及单词录入没有按批次分。'
+          +'<br><br><b>一、道具玩法按钮点不动 / 延迟高</b><br>'
+          +'· 现象：局内道具栏（商店 / 护盾 / 脉冲 / 彗星 / 破坏器 / 子弹 / 处决）点了没反应，或者要连点好几次才有反应。<br>'
+          +'· 原因：道具栏整条 HTML 每 100ms 被整体重建一次，你按下按钮的瞬间节点就被换掉了，浏览器不会把「按下 + 抬起」算成一次点击。<br>'
+          +'· 修复：道具栏现在只在「道具栏出现/消失、处决按钮出现/消失」时重建结构，其余时间只原地改文字和状态类；彗星追击条也不再每帧重建。<br><br>'
+          +'<b>二、单词改成按「批」存储</b><br>'
+          +'· 以前：一个标签下的单词全部堆在一起，录入新词时还是上一批的内容，也没法分类。<br>'
+          +'· 现在：单词的最小存储单位是<b>批</b>。同一标签下可以有多批，每批有自己的名字、自己的词表、自己的六关闯关进度。<br>'
+          +'· 录入页顶部新增「📦 批次」面板：点批名切换，点「＋ 新批次」新建，可以改名、删除本批。<br>'
+          +'· 当前批已经通关时再录词，会自动新建一批（提示「上一批已通关 → 已自动新建」），新词不会再混进上一批。<br>'
+          +'· 对战页会显示「当前批次：批次名 · 词数 · 状态」；词库面板显示「X 批 · N 词」。<br>'
+          +'· 迁移到别的分类时按批整批并入，同名单词去重。<br><br>'
+          +'另外，练习战里已经可以自选「正常玩法 / 道具玩法」。<br><br>祝你刷词愉快！';
+        state.mailbox.push({id:'v161_mail',from:'系统 · 单词新生代',title:'v1.6.0.1 更新说明：道具玩法点击修复 · 单词批次',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  /* 首页重绘后立刻补齐（赶在同一帧绘制前），切回首页时再补一次 */
+  try{
+    var _rh161=window.renderHome;
+    if(typeof _rh161==='function'&&!_rh161.__v161ann){
+      window.renderHome=function(){var r=_rh161.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v161ann=1;
+    }
+    var _sp161=window.switchPage;
+    if(typeof _sp161==='function'&&!_sp161.__v161ann){
+      window.switchPage=function(n){var r=_sp161.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v161ann=1;
+    }
+    var _host161=document.getElementById('ann-list');
+    if(_host161&&!_host161.__v161obs){
+      _host161.__v161obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host161,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v162-notes">
+/* v1.6.0.2：版本号 / 首页公告 / 邮件（商店修复 + 暂停计时 + 道具库存制 + 彗星追赶进度） */
+(function(){
+  'use strict';
+  if(window.__v162n)return; window.__v162n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-162';
+  var POINTS=[
+    '修复「商店打不开」：局内商店弹窗的层级(8640)比战斗层(9400)低，弹窗其实开了但被战斗层盖住 → 现在提到战斗层之上',
+    '修复「打开商店后倒计时反而正着走」：暂停时每 100ms 多加 20ms，剩余时间越等越长 → 改为按真实经过时间补偿，暂停期间计时冻结（彗星 / 脉冲 / 护盾 / 子弹时间 / BOSS 处决一起冻结）',
+    '道具改为库存制：道具栏最多同时持有 2 个，商店购买只是「入栏」，点道具栏里的道具才使用；答对题目有概率直接掉一个道具（12%，栏满不掉）',
+    '脉冲护盾生效期间无法使用第二个脉冲（会提示并保留道具）；护盾 / 彗星 / 破坏器 / 子弹时间同样有占用校验，不会白白消耗',
+    'BOSS 的彗星追击新增「追赶进度」条：按彗星逼近逃逸条的百分比实时显示，追平即 100% 爆炸'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>更新</b>'
+      +'<span class="ann-d">商店修复 · 暂停计时 · 道具库存制 · 彗星追赶进度</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){ /* 旧 1.6.0.2 卡已并入 ann-1612（本版汇总卡） */ return; }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v162_mail'])return;
+      state.mailGranted['v162_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v162_mail';})){
+        var body='各位考生：<br><br><b>v1.6.0.2</b> 修了道具玩法的两个硬伤，并把道具改成了真正的「道具栏」。'
+          +'<br><br><b>一、商店打不开</b><br>'
+          +'· 现象：点「商店」没反应，同时倒计时还在动（甚至正着走）。<br>'
+          +'· 原因：商店弹窗的层级(z-index 8640)比战斗全屏层(9400)低，弹窗其实已经打开了，只是被战斗层整个盖住；你看不到它，却已经进入「暂停」状态。<br>'
+          +'· 修复：商店弹窗提到战斗层之上（9600），点开立刻可见。<br><br>'
+          +'<b>二、打开商店后倒计时正着走</b><br>'
+          +'· 原因：暂停期间每 100ms 给截止时间多加 120ms，等于每秒把剩余时间往回补 0.2 秒，越等剩余越多。<br>'
+          +'· 修复：改为按真实经过时间补偿（暂停加 dt、加速减 dt），并让彗星、脉冲、护盾、子弹时间、BOSS 处决在暂停期间一起冻结。<br><br>'
+          +'<b>三、道具栏（库存制）</b><br>'
+          +'· 道具栏最多 2 格，商店购买 = 放进道具栏，<b>点道具栏里的道具才使用</b>。<br>'
+          +'· 答对题目有 12% 概率直接掉一个道具进道具栏（栏满就不掉）。<br>'
+          +'· 脉冲护盾生效期间无法使用第二个脉冲；护盾 / 彗星 / 破坏器 / 子弹时间若已生效，会提示并保留道具，不会白消耗。<br><br>'
+          +'<b>四、彗星追击的追赶进度</b><br>'
+          +'· BOSS 的彗星追击多了一条「追赶进度」条：按彗星逼近你的逃逸条的比例实时显示，追平即 100% 并爆炸。<br><br>'
+          +'祝你复习顺利！';
+        state.mailbox.push({id:'v162_mail',from:'系统 · 单词新生代',title:'更新说明：商店修复 · 倒计时修复 · 道具栏上限 2',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh162=window.renderHome;
+    if(typeof _rh162==='function'&&!_rh162.__v162ann){
+      window.renderHome=function(){var r=_rh162.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v162ann=1;
+    }
+    var _sp162=window.switchPage;
+    if(typeof _sp162==='function'&&!_sp162.__v162ann){
+      window.switchPage=function(n){var r=_sp162.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v162ann=1;
+    }
+    var _host162=document.getElementById('ann-list');
+    if(_host162&&!_host162.__v162obs){
+      _host162.__v162obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host162,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<style id="v163-fx-css">
+/* ===== v1.6.0.3：对战金币 / 技能动效 / 击败特效 ===== */
+#vb160-bar .vb160-gold{font-size:11px;font-weight:800;color:#ffd75e;background:rgba(40,32,10,.55);border:1px solid rgba(255,215,94,.35);padding:3px 9px;border-radius:9px;white-space:nowrap;letter-spacing:.02em;text-shadow:0 0 10px rgba(255,215,94,.45)}
+.vb160-gpop{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:9685;color:#ffd75e;font-weight:900;font-size:15px;text-shadow:0 0 14px rgba(255,215,94,.85),0 2px 6px rgba(0,0,0,.6);animation:vb160GPop .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes vb160GPop{0%{opacity:0;transform:translate(-50%,-10%) scale(.7)}30%{opacity:1;transform:translate(-50%,-70%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-260%) scale(.95)}}
+#vb160-modal .vb160-goldin{color:#ffd75e;font-weight:800;letter-spacing:.02em}
+#vb160-modal .vb160-goldin i{font-style:normal;font-family:var(--mono);font-size:13px}
+#vb160-modal .vb160-item em.vb160-cost{font-style:normal;font-size:12px;font-weight:800;color:#ffd75e;white-space:nowrap;min-width:74px;text-align:right;letter-spacing:.01em}
+#vb160-modal .vb160-item button:disabled,#vb160-modal .vb160-item button.poor{background:rgba(120,140,170,.18);border-color:rgba(140,180,240,.2);color:#6b819a;cursor:not-allowed;box-shadow:none}
+#vb160-codex .vb160-cxn .vb160-cxc{margin-left:auto;font-size:11.5px;font-weight:800;color:#ffd75e;background:rgba(40,32,10,.6);border:1px solid rgba(255,215,94,.32);padding:2px 8px;border-radius:8px}
+
+/* 技能动效层（重击感） */
+#vb163-fx{position:fixed;inset:0;pointer-events:none;z-index:9690;overflow:hidden}
+#vb163-fx .fwrap{position:absolute;inset:0;--fx:50%;--fy:42%}
+#vb163-fx .f-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--fx) var(--fy),var(--c1,rgba(255,255,255,.85)),var(--c2,rgba(255,90,60,.35)) 26%,transparent 62%);animation:v163Flash var(--fd,.55s) ease-out forwards}
+@keyframes v163Flash{0%{opacity:1}55%{opacity:.55}100%{opacity:0}}
+#vb163-fx .f-ring{position:absolute;left:var(--fx);top:var(--fy);width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:3px solid var(--c1,#fff);box-shadow:0 0 34px var(--c2,rgba(255,90,60,.6)),inset 0 0 26px var(--c1,#fff);animation:v163Ring .66s cubic-bezier(.16,.7,.3,1) forwards}
+@keyframes v163Ring{0%{transform:scale(.18);opacity:.95}70%{opacity:.5}100%{transform:scale(9.5);opacity:0}}
+#vb163-fx .f-glyph{position:absolute;left:var(--fx);top:var(--fy);font-size:var(--gs,68px);line-height:1;filter:drop-shadow(0 0 18px var(--c1,#fff)) drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:v163Glyph .78s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes v163Glyph{0%{transform:translate(-50%,-50%) scale(.26) rotate(-16deg);opacity:0}32%{transform:translate(-50%,-50%) scale(1.24) rotate(5deg);opacity:1}56%{transform:translate(-50%,-50%) scale(.96) rotate(0deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7) rotate(0deg);opacity:0}}
+#vb163-fx .f-shard{position:absolute;left:var(--fx);top:var(--fy);width:var(--sw,6px);height:var(--sh,26px);border-radius:2px;background:linear-gradient(180deg,var(--c1,#fff),transparent);box-shadow:0 0 12px var(--c1,#fff);animation:v163Shard .72s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes v163Shard{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--sr,0deg)) scaleY(.35)}65%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) rotate(calc(var(--sr,0deg) + 160deg)) scaleY(1.25)}}
+#vb-war.vb163-sk1 .vbw-box{animation:v163Shk1 .34s cubic-bezier(.36,.07,.19,.97)}
+#vb-war.vb163-sk2 .vbw-box{animation:v163Shk2 .52s cubic-bezier(.36,.07,.19,.97)}
+#vb-war.vb163-sk3 .vbw-box{animation:v163Shk3 .78s cubic-bezier(.36,.07,.19,.97)}
+@keyframes v163Shk1{0%,100%{transform:translate(0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+@keyframes v163Shk2{0%,100%{transform:translate(0) rotate(0)}15%{transform:translate(-8px,4px) rotate(-.6deg)}30%{transform:translate(7px,-4px) rotate(.5deg)}45%{transform:translate(-6px,3px) rotate(-.4deg)}60%{transform:translate(5px,-2px) rotate(.3deg)}80%{transform:translate(-3px,1px)}}
+@keyframes v163Shk3{0%,100%{transform:translate(0) rotate(0) scale(1)}10%{transform:translate(-14px,7px) rotate(-1.2deg) scale(1.012)}22%{transform:translate(12px,-7px) rotate(1deg)}34%{transform:translate(-10px,5px) rotate(-.8deg)}46%{transform:translate(8px,-4px) rotate(.6deg)}58%{transform:translate(-6px,3px) rotate(-.4deg)}72%{transform:translate(4px,-2px)}86%{transform:translate(-2px,1px)}}
+
+/* 击败 BOSS：整块战斗框撕裂成碎片 */
+#vb163-vic{position:fixed;inset:0;pointer-events:none;z-index:9760;overflow:hidden}
+#vb163-vic .v-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.95),rgba(255,150,110,.55) 26%,rgba(160,20,20,.35) 52%,transparent 70%);animation:v163VicFlash .7s ease-out forwards}
+@keyframes v163VicFlash{0%{opacity:1}60%{opacity:.5}100%{opacity:0}}
+#vb163-vic .v-title{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(44px,8vw,84px);font-weight:900;letter-spacing:.14em;color:#fff;text-shadow:0 0 26px rgba(255,140,90,.95),0 0 64px rgba(255,60,40,.75),0 6px 18px rgba(0,0,0,.7);animation:v163Title 1.1s cubic-bezier(.22,1,.36,1) both}
+@keyframes v163Title{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4);letter-spacing:.5em}40%{opacity:1;transform:translate(-50%,-50%) scale(.94)}55%{transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-52%) scale(1.12);letter-spacing:.2em}}
+#vb163-vic .v-sub{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:13px;letter-spacing:.42em;color:#ffd0c0;text-shadow:0 0 16px rgba(255,120,90,.8);animation:v163Sub .95s ease-out both}
+@keyframes v163Sub{0%{opacity:0;transform:translate(-50%,-40%)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-64%)}}
+#vb163-vic .v-frag{position:fixed;overflow:hidden;will-change:transform;animation:v163Frag 1.15s cubic-bezier(.22,.8,.3,1) forwards;animation-delay:var(--d,0s)}
+#vb163-vic .v-frag>*{pointer-events:none}
+@keyframes v163Frag{0%{transform:translate3d(0,0,0) rotate(0) scale(1);opacity:1}55%{opacity:1}100%{transform:translate3d(var(--dx,0),var(--dy,0),0) rotate(var(--rot,0deg)) scale(var(--sc,.84));opacity:0}}
+</style>
+
+<script id="v163-battle3">
+/* v1.6.0.3：技能重击动效层 + 击败 BOSS 撕裂/碎片特效 */
+(function(){
+  'use strict';
+  if(window.__v163)return; window.__v163=1;
+  function $(id){return document.getElementById(id);}
+  function st(){try{return (window.__vb&&window.__vb.st)?window.__vb.st():null;}catch(e){return null;}}
+  var SPEC={
+    execFire:{c1:'rgba(255,238,230,.96)',c2:'rgba(255,80,50,.6)',g:'\u2694',gs:78,shk:3,fd:0.55,rings:2,shards:16},
+    execCharge:{c1:'rgba(255,150,120,.9)',c2:'rgba(200,40,30,.45)',g:'\u23f3',gs:62,shk:2,fd:0.36,rings:1,shards:8},
+    execCast:{c1:'rgba(255,120,100,.92)',c2:'rgba(180,30,20,.55)',g:'\ud83d\udc80',gs:82,shk:3,fd:0.52,rings:2,shards:14},
+    execHit:{c1:'rgba(255,80,60,.96)',c2:'rgba(140,10,10,.62)',g:'\ud83d\udc80',gs:92,shk:3,fd:0.66,rings:3,shards:20},
+    shield:{c1:'rgba(210,255,240,.92)',c2:'rgba(46,230,168,.5)',g:'\ud83d\udee1',gs:62,shk:1,fd:0.32,rings:1,shards:6},
+    shieldBreak:{c1:'rgba(214,255,245,.92)',c2:'rgba(46,230,168,.45)',g:'\u2727',gs:54,shk:2,fd:0.36,rings:2,shards:12},
+    pulse:{c1:'rgba(190,230,255,.92)',c2:'rgba(124,196,255,.5)',g:'\ud83d\udca0',gs:62,shk:1,fd:0.32,rings:2,shards:6},
+    pulseTick:{c1:'rgba(190,230,255,.75)',c2:'rgba(124,196,255,.4)',g:'',gs:0,shk:0,fd:0.2,rings:1,shards:0},
+    comet:{c1:'rgba(255,170,230,.9)',c2:'rgba(255,90,160,.5)',g:'\u2604',gs:62,shk:1,fd:0.3,rings:1,shards:6},
+    cometCast:{c1:'rgba(255,150,210,.92)',c2:'rgba(180,30,110,.5)',g:'\u2604',gs:74,shk:2,fd:0.42,rings:2,shards:12},
+    cometHit:{c1:'rgba(255,180,235,.96)',c2:'rgba(255,60,140,.58)',g:'\u2604',gs:82,shk:3,fd:0.52,rings:2,shards:16},
+    disrupter:{c1:'rgba(215,180,255,.9)',c2:'rgba(120,60,200,.5)',g:'\u2699',gs:58,shk:1,fd:0.28,rings:1,shards:6},
+    bossHeal:{c1:'rgba(180,255,214,.92)',c2:'rgba(46,200,140,.5)',g:'\u271a',gs:70,shk:1,fd:0.34,rings:2,shards:10},
+    disrupterCast:{c1:'rgba(200,160,255,.9)',c2:'rgba(90,40,170,.5)',g:'\u2699',gs:64,shk:2,fd:0.3,rings:1,shards:8},
+    disrupterHit:{c1:'rgba(210,170,255,.96)',c2:'rgba(110,50,190,.56)',g:'\u2699',gs:78,shk:3,fd:0.46,rings:2,shards:16},
+    disruptBoom:{c1:'rgba(255,200,180,.95)',c2:'rgba(190,60,40,.56)',g:'\u2739',gs:84,shk:3,fd:0.52,rings:3,shards:18},
+    bullet:{c1:'rgba(190,230,255,.85)',c2:'rgba(80,140,210,.45)',g:'\u23f1',gs:62,shk:1,fd:0.28,rings:1,shards:4},
+    hitPlayer:{c1:'rgba(255,160,150,.9)',c2:'rgba(190,40,30,.5)',g:'',gs:0,shk:2,fd:0.36,rings:1,shards:10}
+  };
+  function fx(kind){
+    try{
+      var sp=SPEC[kind]; if(!sp)return;
+      var war=$('vb-war');
+      if(sp.shk&&war){
+        var cls='vb163-sk'+(sp.shk>=3?3:(sp.shk===2?2:1));
+        war.classList.remove('vb163-sk1','vb163-sk2','vb163-sk3');
+        void war.offsetWidth;
+        war.classList.add(cls);
+        setTimeout(function(){try{war.classList.remove(cls);}catch(e){}},860);
+      }
+      var host=$('vb163-fx');
+      if(!host){host=document.createElement('div');host.id='vb163-fx';document.body.appendChild(host);}
+      var w=document.createElement('div'); w.className='fwrap';
+      w.style.setProperty('--fx','50%'); w.style.setProperty('--fy','42%');
+      w.style.setProperty('--c1',sp.c1); w.style.setProperty('--c2',sp.c2);
+      var h='<i class="f-flash" style="--fd:'+(sp.fd||0.5)+'s"></i>';
+      for(var i=0;i<(sp.rings||0);i++)h+='<i class="f-ring" style="animation-delay:'+(i*80)+'ms"></i>';
+      if(sp.g)h+='<b class="f-glyph" style="--gs:'+(sp.gs||60)+'px">'+sp.g+'</b>';
+      for(var j=0;j<(sp.shards||0);j++){
+        var a=Math.random()*Math.PI*2, d=90+Math.random()*240;
+        h+='<i class="f-shard" style="--dx:'+(Math.cos(a)*d).toFixed(0)+'px;--dy:'+(Math.sin(a)*d*0.8).toFixed(0)+'px;--sr:'+(Math.random()*360).toFixed(0)+'deg;--sw:'+(3+Math.random()*5).toFixed(0)+'px;--sh:'+(14+Math.random()*26).toFixed(0)+'px;animation-delay:'+(Math.random()*70).toFixed(0)+'ms"></i>';
+      }
+      w.innerHTML=h;
+      host.appendChild(w);
+      setTimeout(function(){try{if(w.parentNode)w.parentNode.removeChild(w);}catch(e){}},1400);
+    }catch(e){}
+  }
+  function victory(){
+    try{
+      fx('execHit');
+      var box=$('vbw-box'), r=(box&&box.getBoundingClientRect)?box.getBoundingClientRect():null;
+      /* 兜底：某些环境（无布局引擎）拿不到尺寸时用视口比例替代，保证碎片特效一定能演 */
+      if(!r||!r.width||!r.height){
+        var vw=(window.innerWidth||1000), vh=(window.innerHeight||700);
+        var cw=Math.min(640,Math.round(vw*0.56)), chh=Math.min(vh*0.66,Math.round(vh*0.66));
+        r={left:Math.round((vw-cw)/2),top:Math.round(vh*0.1),width:cw,height:Math.round(chh),right:Math.round((vw+cw)/2),bottom:Math.round(vh*0.1+chh)};
+      }
+      var ov=document.createElement('div'); ov.id='vb163-vic';
+      ov.innerHTML='<i class="v-flash"></i><div class="v-title">\u51fb\u7834</div><div class="v-sub">BOSS \u5df2\u788e\u88c2</div>';
+      document.body.appendChild(ov);
+      if(box&&r&&r.width&&r.height){
+        var N=7, H=r.height/N, seg=6;
+        for(var i=0;i<N;i++){
+          var f=document.createElement('div'); f.className='v-frag';
+          f.style.left=r.left+'px'; f.style.top=(r.top+i*H)+'px';
+          f.style.width=r.width+'px'; f.style.height=(H+2)+'px';
+          var pts=[],k;
+          for(k=0;k<=seg;k++){pts.push((k/seg*100).toFixed(1)+'% '+((k===0||k===seg)?0:Math.round(6+Math.random()*18))+'%');}
+          for(k=seg;k>=0;k--){pts.push((k/seg*100).toFixed(1)+'% '+((k===0||k===seg)?100:Math.round(76+Math.random()*18))+'%');}
+          var poly='polygon('+pts.join(',')+')';
+          f.style.clipPath=poly; f.style.webkitClipPath=poly;
+          try{
+            var cl=box.cloneNode(true);
+            cl.style.cssText='position:absolute;left:0;top:'+(-i*H)+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;transform:none;pointer-events:none';
+            f.appendChild(cl);
+          }catch(e){}
+          var up=(i<N/2);
+          f.style.setProperty('--dx',((Math.random()*2-1)*230).toFixed(0)+'px');
+          f.style.setProperty('--dy',((up?-1:1)*(70+Math.random()*130)).toFixed(0)+'px');
+          f.style.setProperty('--rot',((Math.random()*2-1)*24).toFixed(0)+'deg');
+          f.style.setProperty('--sc','0.82');
+          f.style.setProperty('--d',(i*22)+'ms');
+          ov.appendChild(f);
+        }
+      }
+      setTimeout(function(){try{if(ov.parentNode)ov.parentNode.removeChild(ov);}catch(e){}},1750);
+    }catch(e){}
+  }
+  /* 击败检测：任意路径把 BOSS 血量打到 0 → 撕裂特效（结算面板随后在其下方出现） */
+  setInterval(function(){
+    try{
+      var B=st();
+      if(!B||B.over)return;
+      if(B.boss<=0&&!B.__v163vic){B.__v163vic=1;(window.__vb164&&window.__vb164.victory)?window.__vb164.victory():victory();}
+    }catch(e){}
+  },80);
+  window.__vb163={fx:fx,victory:victory};
+})();
+</script>
+
+
+<script id="v163-notes">
+/* v1.6.0.3：版本号 / 首页公告 / 邮件（对战金币 · 技能重击动效 · 击败 BOSS 碎片特效） */
+(function(){
+  'use strict';
+  if(window.__v163n)return; window.__v163n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-163';
+  var POINTS=[
+    '局内商店改为用「对战金币」购买：每答对一题即获得金币，数额由 单词长度 + 题型 + 作答时间 共同决定（越长的词、越难的题型、答得越快，金币越多）',
+    '对战金币每场独立（每关重新开始）：顶栏 🪙 实时显示，答对时飘出「+N 🪙」；金币不足时商店按钮显示「金币不足」并禁用',
+    '处决动画重做（玩家与 BOSS 两侧）：三层震屏 + 冲击波 + 大字 + 碎片，处决落下有明确的「砸下去」的层级感',
+    '其余技能一并加强：护盾 / 脉冲护盾 / 彗星 / 破坏器 / 子弹时间 / BOSS 施放技能 都带闪光、冲击波、震屏与命中反馈',
+    '击败 BOSS 全新特效：战斗框被撕成 7 片碎片飞散 + 白红爆闪 + 「击破」大字；同时修掉结算面板里残留的「/4 轮」「重新挑战四轮」旧文案 → 统一为 6 关'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.3</b>'
+      +'<span class="ann-d">对战金币 · 技能重击动效 · 击败 BOSS 碎片特效</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v163_mail'])return;
+      state.mailGranted['v163_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v163_mail';})){
+        var body='各位考生：<br><br><b>v1.6.0.3</b> 把道具玩法做成了「打怪赚钱」的经济，并给处决与击败 BOSS 加了重量。'
+          +'<br><br><b>一、对战金币</b><br>'
+          +'· 每答对一题获得金币，数额 = 题型基础值 × 单词长度系数 × 作答时间系数。<br>'
+          +'· 题型基础值：判断 12 / 英译汉 16 / 汉译英 18 / 字母格 24 / 拼写 26 / 汉译英拼写 28 / 写释义 28。<br>'
+          +'· 单词长度：4 个字母以内为基数 1，每多 1 个字母 +8%（封顶 1.8 倍）。<br>'
+          +'· 作答时间：答得越快系数越高，从 0.6 倍到 1.4 倍之间。<br>'
+          +'· 金币是「本场」货币：每开一关从 0 开始，顶栏 🪙 实时显示，答对会飘出「+N 🪙」。<br><br>'
+          +'<b>二、商店价格（对战金币）</b><br>'
+          +'· 护盾 120 · 脉冲护盾 140 · 破坏器 150 · 彗星攻击 160 · 处决 200 · 子弹时间 110。<br>'
+          +'· 金币不足时按钮变为「金币不足」并禁用，不会再点了没反应。<br><br>'
+          +'<b>三、处决与技能动效重做</b><br>'
+          +'· 处决（自己释放 / BOSS 施放 / BOSS 处决发动）都加了：三级震屏 + 冲击波 + 大字 + 飞散碎片。<br>'
+          +'· 护盾、脉冲护盾、彗星、破坏器、子弹时间、BOSS 技能也有各自的配色闪光与冲击波。<br><br>'
+          +'<b>四、击败 BOSS 特效</b><br>'
+          +'· BOSS 血量归零时，战斗框被撕成 7 片带锯齿边缘的碎片炸开飞散，配白红爆闪与「击破」大字。<br>'
+          +'· 顺手修掉结算面板里残留的「/4 轮」「重新挑战四轮」旧文案，统一为 6 关。<br><br>'
+          +'祝你复习顺利！';
+        state.mailbox.push({id:'v163_mail',from:'系统 · 单词新生代',title:'v1.6.0.3 更新说明：对战金币 · 技能重击动效 · 击败 BOSS 碎片特效',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh163=window.renderHome;
+    if(typeof _rh163==='function'&&!_rh163.__v163ann){
+      window.renderHome=function(){var r=_rh163.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v163ann=1;
+    }
+    var _sp163=window.switchPage;
+    if(typeof _sp163==='function'&&!_sp163.__v163ann){
+      window.switchPage=function(n){var r=_sp163.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v163ann=1;
+    }
+    var _host163=document.getElementById('ann-list');
+    if(_host163&&!_host163.__v163obs){
+      _host163.__v163obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host163,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+
+<style id="v164-css">
+/* ===== v1.6.0.4：BOSS 处决红色氛围灯 / 破坏器爆炸点标记 / 护盾免疫提示 / 击败 UI 开裂→碎裂（7s） ===== */
+#vb-war.vb164-rage::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(128% 98% at 50% 48%,transparent 36%,rgba(255,44,32,.24) 68%,rgba(255,40,28,.68) 100%);
+  box-shadow:inset 0 0 190px 46px rgba(255,28,16,.46),inset 0 0 0 3px rgba(255,72,54,.62);
+  opacity:calc(.52 + var(--vb164-exec,.3) * .48);
+  animation:vb164Rage 1.15s ease-in-out infinite;
+}
+@keyframes vb164Rage{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.85)}}
+/* v1.6.0.5：玩家处决蓄能时的蓝色同款氛围灯 */
+#vb-war.vb165-px::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(128% 98% at 50% 48%,transparent 36%,rgba(44,150,255,.22) 68%,rgba(64,178,255,.62) 100%);
+  box-shadow:inset 0 0 190px 44px rgba(28,120,255,.42),inset 0 0 0 3px rgba(96,190,255,.6);
+  opacity:calc(.5 + var(--vb165-ec,.3) * .5);
+  animation:vb165Px 1.25s ease-in-out infinite;
+}
+@keyframes vb165Px{0%,100%{filter:brightness(.94)}50%{filter:brightness(1.8)}}
+#vb-war.vb165-px .vbw-box{box-shadow:0 0 0 1px rgba(96,190,255,.5),0 0 90px -8px rgba(50,150,255,.72),0 0 160px -34px rgba(30,120,255,.55)}
+#vb-war.vb164-rage .vbw-box{box-shadow:0 0 0 1px rgba(255,70,52,.55),0 0 90px -6px rgba(255,40,28,.8),0 0 160px -30px rgba(255,24,12,.6)}
+
+/* 破坏器在倒计时条上的位置标记 */
+#vb-war .vbw-tbar.has-dp{overflow:visible}
+#vb-war .vbw-tbar .vbw-dp{position:absolute;left:var(--bdp,50%);top:50%;z-index:7;pointer-events:none;width:0;height:0}
+#vb-war .vbw-tbar .vbw-dp::before{content:'';position:absolute;left:-1.5px;top:-18px;width:3px;height:36px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,92,77,0),#ff5c4d 26%,#ff5c4d 74%,rgba(255,92,77,0));
+  box-shadow:0 0 12px #ff5c4d,0 0 24px rgba(255,92,77,.6);animation:vb164DpPulse 1.05s ease-in-out infinite}
+#vb-war .vbw-tbar .vbw-dp b{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:12px;line-height:1;filter:drop-shadow(0 0 9px rgba(255,92,77,.95))}
+#vb-war .vbw-tbar .vbw-dp s{position:absolute;left:50%;top:16px;transform:translateX(-50%);text-decoration:none;font-size:9.5px;color:#ffb3ad;white-space:nowrap;letter-spacing:.02em;text-shadow:0 0 8px rgba(255,60,45,.5)}
+@keyframes vb164DpPulse{0%,100%{opacity:.72}50%{opacity:1}}
+
+/* 免疫飘字 */
+.vb164-imm{position:absolute;left:66%;top:52px;transform:translateX(-50%);pointer-events:none;z-index:6;font-size:12.5px;font-weight:800;color:#9fe3c0;
+  text-shadow:0 0 12px rgba(46,230,168,.85),0 2px 6px rgba(0,0,0,.6);animation:vb164Imm 1.05s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes vb164Imm{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(1.02)}}
+
+/* 击败：对战框先开裂再碎掉（总时长 ~7s） */
+#vb164-vic{position:fixed;inset:0;z-index:9760;pointer-events:none;overflow:hidden}
+#vb164-vic .v-back{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%,rgba(12,18,30,.55),rgba(3,6,12,.95));
+  animation:vb164Back 3.2s linear forwards}
+@keyframes vb164Back{0%{opacity:0}5%{opacity:1}78%{opacity:1}100%{opacity:0}}
+#vb164-vic .v-dry{position:fixed;overflow:hidden}
+#vb164-vic .v-dry.crack{animation:vb164DryShake 1s cubic-bezier(.4,.06,.24,.98) forwards}
+@keyframes vb164DryShake{
+  0%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}
+  8%{transform:translate3d(-1px,1px,0) rotate(-.06deg);filter:brightness(1.02)}
+  18%{transform:translate3d(2px,-1px,0) rotate(.1deg);filter:brightness(1.04)}
+  28%{transform:translate3d(-2px,2px,0) rotate(-.14deg);filter:brightness(1.07)}
+  38%{transform:translate3d(3px,-2px,0) rotate(.18deg);filter:brightness(1.1)}
+  48%{transform:translate3d(-4px,3px,0) rotate(-.22deg);filter:brightness(1.15)}
+  58%{transform:translate3d(4px,-3px,0) rotate(.26deg);filter:brightness(1.21)}
+  68%{transform:translate3d(-5px,3px,0) rotate(-.3deg);filter:brightness(1.28)}
+  77%{transform:translate3d(6px,-4px,0) scale(1.01);filter:brightness(1.36)}
+  86%{transform:translate3d(-7px,4px,0) scale(1.016);filter:brightness(1.46)}
+  94%{transform:translate3d(8px,-5px,0) scale(1.024);filter:brightness(1.58)}
+  100%{transform:translate3d(0,0,0) scale(1.035);filter:brightness(1.72)}
+}
+#vb164-vic .v-crack{position:absolute;overflow:visible}
+#vb164-vic .v-crack path{fill:none;stroke:rgba(234,247,255,.94);stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 2.6px rgba(180,225,255,.95));stroke-dasharray:260;stroke-dashoffset:260;animation:vb164Crack 1s ease-out forwards}
+@keyframes vb164Crack{to{stroke-dashoffset:0}}
+#vb164-vic .v-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.98),rgba(255,150,110,.6) 24%,transparent 62%);
+  animation:vb164Flash .95s ease-out forwards}
+@keyframes vb164Flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+#vb164-vic .v-frag{position:fixed;overflow:hidden;will-change:transform,opacity;animation:vb164Frag 2s cubic-bezier(.16,.74,.26,1) forwards;animation-delay:var(--d,0s)}
+@keyframes vb164Frag{
+  0%{transform:translate3d(0,0,0) rotate(0) scale(1);opacity:1}
+  14%{opacity:1}
+  70%{opacity:.92}
+  100%{transform:translate3d(var(--dx,0),var(--dy,0),0) rotate(var(--rot,0deg)) scale(var(--sc,.9));opacity:0}
+}
+#vb164-vic .v-cracklbl{position:absolute;left:50%;top:9%;transform:translate(-50%,-50%);font-size:12px;letter-spacing:.42em;color:#cfe3f8;opacity:0;
+  text-shadow:0 0 16px rgba(140,200,255,.6);animation:vb164CrackLbl 1.1s ease-out both}
+@keyframes vb164CrackLbl{0%{opacity:0;letter-spacing:.62em}8%{opacity:.95;letter-spacing:.42em}74%{opacity:.85}100%{opacity:0}}
+#vb164-vic .v-title{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(46px,8vw,88px);font-weight:900;letter-spacing:.14em;color:#fff;
+  text-shadow:0 0 28px rgba(255,140,90,.95),0 0 72px rgba(255,60,40,.8),0 6px 18px rgba(0,0,0,.7);animation:vb164Title 1.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes vb164Title{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4);letter-spacing:.5em}16%{opacity:1;transform:translate(-50%,-50%) scale(.94)}28%{transform:translate(-50%,-50%) scale(1.04)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-52%) scale(1.12);letter-spacing:.2em}}
+#vb164-vic .v-sub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;letter-spacing:.4em;color:#ffd0c0;
+  text-shadow:0 0 16px rgba(255,120,90,.8);animation:vb164Sub 1.8s ease-out both}
+@keyframes vb164Sub{0%{opacity:0;transform:translate(-50%,-40%)}16%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%)}}
+@media (prefers-reduced-motion: reduce){
+  #vb164-vic .v-dry.crack,#vb164-vic .v-frag,#vb164-vic .v-title,#vb164-vic .v-sub,#vb164-vic .v-flash,#vb164-vic .v-back,#vb164-vic .v-crack path,#vb164-vic .v-cracklbl,#vb-war.vb164-rage::after,#vb-war.vb165-px::after{animation-duration:.01s!important}
+}
+</style>
+
+<script id="v164-victory">
+/* v1.6.0.4：击败 BOSS —— 对战框先开裂、再整体碎裂飞散（总时长约 7 秒） */
+(function(){
+  'use strict';
+  if(window.__vb164)return; window.__vb164=1;
+  function $(id){return document.getElementById(id);}
+  function st(){try{return (window.__vb&&window.__vb.st)?window.__vb.st():null;}catch(e){return null;}}
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function stripIds(n){try{if(n&&n.querySelectorAll)n.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});}catch(e){}return n;}
+  /* v1.6.0.6：开裂 1 秒 → 炸开 2 秒（原 5 秒 + 2 秒） */
+  var T={crackShake:20,shakerDur:1000,shatter:1000,title:1150,cleanup:3200};
+  /* v1.6.0.4c：拍下「答题对话框」快照（结算覆盖前），击败时用它做对话框本体开裂→碎裂 */
+  var SNAP=null, SNAP_SIG='';
+  function snapTick(){
+    try{
+      if($('vb164-vic'))return;
+      var box=$('vbw-box'); if(!box)return;
+      var B=st(); if(!B||B.over||!(B.boss>0))return;
+      if(!box.querySelector('.vbw-stem,.vbw-opts,.vbw-grid,.vbw-in'))return;
+      var sig=String(box.innerHTML.length)+'|'+(B.pos||0)+'|'+String(box.textContent||'').slice(0,120);
+      if(sig===SNAP_SIG)return;
+      SNAP_SIG=sig;
+      var r=(box.getBoundingClientRect)?box.getBoundingClientRect():null;
+      SNAP={node:stripIds(box.cloneNode(true)),rect:(r&&r.width&&r.height)?{left:r.left,top:r.top,width:r.width,height:r.height}:null};
+      window.__vb164_snap=SNAP;
+    }catch(e){}
+  }
+  setInterval(snapTick,120);
+  function rectOf(el){
+    var r=(el&&el.getBoundingClientRect)?el.getBoundingClientRect():null;
+    if(r&&r.width&&r.height)return {left:r.left,top:r.top,width:r.width,height:r.height};
+    var vw=window.innerWidth||1000, vh=window.innerHeight||700;
+    var cw=Math.min(660,Math.round(vw*0.58)), ch=Math.min(vh*0.68,Math.round(vh*0.66));
+    return {left:Math.round((vw-cw)/2),top:Math.round(vh*0.09),width:cw,height:ch};
+  }
+  function makeCracks(W,H){
+    var seeds=[[50,50],[27,33],[73,30],[38,73],[66,71],[50,18],[18,58],[82,60]];
+    var s='',i,k;
+    for(i=0;i<16;i++){
+      var sp=seeds[i%seeds.length], a=Math.random()*Math.PI*2;
+      var x=sp[0], y=sp[1], pts=[[x,y]], steps=3+Math.floor(Math.random()*3);
+      for(k=0;k<steps;k++){
+        var ang=a+rnd(-.45,.45), len=9+Math.random()*15;
+        x=x+Math.cos(ang)*len; y=y+Math.sin(ang)*len;
+        if(x<-8||x>108||y<-8||y>108)break;
+        pts.push([x,y]);
+      }
+      if(pts.length<2)continue;
+      s+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+'" style="animation-delay:'+(Math.random()*0.55).toFixed(2)+'s;stroke-width:'+(rnd(.6,1.15)).toFixed(2)+'"/>';
+    }
+    return s;
+  }
+  /* v1.6.0.6：克隆出来的对话框脱离 #vb-war 作用域 → 之前「看起来没渲染」；
+     这里把 #vb-war 开头的全部规则复写成 #vb164-vic.vbw-snap 版本，让快照保留完整样式 */
+  function aliasStyles(){
+    try{
+      if($('v166-snapcss'))return;
+      var css='', n=0;
+      var sheets=document.styleSheets||[];
+      for(var i=0;i<sheets.length;i++){
+        var rules=null; try{rules=sheets[i].cssRules;}catch(e){continue;}
+        if(!rules)continue;
+        for(var j=0;j<rules.length;j++){
+          var ru=rules[j]; var sel=ru&&ru.selectorText;
+          if(!sel||sel.indexOf('#vb-war')<0)continue;
+          var parts=sel.split(','), out=[];
+          for(var k=0;k<parts.length;k++){
+            var pp=parts[k].trim();
+            if(pp.indexOf('#vb-war')<0)continue;
+            out.push(pp.replace(/#vb-war/g,'#vb164-vic.vbw-snap'));
+          }
+          if(!out.length)continue;
+          try{css+=out.join(',')+'{'+(ru.style&&ru.style.cssText||'')+'}\n';n++;}catch(e){}
+        }
+      }
+      if(n){var st=document.createElement('style');st.id='v166-snapcss';st.textContent=css;document.head.appendChild(st);}
+    }catch(e){}
+  }
+  function victory(){
+    try{
+      if($('vb164-vic'))return;
+      aliasStyles();
+      var liveBox=$('vbw-box');
+      var snap=(window.__vb164_snap&&window.__vb164_snap.node)?window.__vb164_snap:null;
+      var box=snap?snap.node:liveBox;
+      var r=(snap&&snap.rect)?snap.rect:rectOf(liveBox), W=r.width, H=r.height;
+      if(liveBox)liveBox.style.visibility='hidden';
+      var ov=document.createElement('div'); ov.id='vb164-vic'; ov.className='vbw-snap';
+      ov.innerHTML='<i class="v-back"></i><div class="v-cracklbl">结构崩解 · STRUCTURE FAILURE</div>';
+      document.body.appendChild(ov);
+      var dry=null, svg=null, baseClone=null;
+      if(box){
+        baseClone=stripIds(box.cloneNode(true));
+        dry=document.createElement('div'); dry.className='v-dry';
+        dry.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+W+'px;height:'+H+'px';
+        var c1=stripIds(box.cloneNode(true));
+        c1.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;margin:0;transform:none;pointer-events:none';
+        dry.appendChild(c1);
+        ov.appendChild(dry);
+        svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('class','v-crack');
+        svg.setAttribute('viewBox','0 0 100 100');
+        svg.setAttribute('preserveAspectRatio','none');
+        svg.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+W+'px;height:'+H+'px';
+        svg.innerHTML=makeCracks(W,H);
+        ov.appendChild(svg);
+        setTimeout(function(){try{dry.classList.add('crack');}catch(e){}},T.crackShake);
+      }
+      setTimeout(function(){
+        try{
+          if(svg&&svg.parentNode)svg.parentNode.removeChild(svg);
+          if(dry&&dry.parentNode)dry.parentNode.removeChild(dry);
+          var fl=document.createElement('i'); fl.className='v-flash'; ov.appendChild(fl);
+          var cols=6, rows=4, cw=W/cols, chh=H/rows;
+          for(var ci=0;ci<cols;ci++){
+            for(var ri=0;ri<rows;ri++){
+              var f=document.createElement('div'); f.className='v-frag';
+              f.style.left=(r.left+ci*cw)+'px'; f.style.top=(r.top+ri*chh)+'px';
+              f.style.width=(cw+1)+'px'; f.style.height=(chh+1)+'px';
+              var pts=[],j;
+              for(j=0;j<=4;j++)pts.push((j*25)+'% '+(j===0||j===4?0:Math.round(rnd(3,15)))+'%');
+              for(j=4;j>=0;j--)pts.push((j*25)+'% '+(j===0||j===4?100:Math.round(rnd(85,97)))+'%');
+              var poly='polygon('+pts.join(',')+')';
+              f.style.clipPath=poly; f.style.webkitClipPath=poly;
+              try{
+                var c2=stripIds(baseClone.cloneNode(true));
+                c2.style.cssText='position:absolute;left:'+(-ci*cw)+'px;top:'+(-ri*chh)+'px;width:'+W+'px;height:'+H+'px;margin:0;transform:none;pointer-events:none';
+                f.appendChild(c2);
+              }catch(e){}
+              var ox=(ci-(cols-1)/2), oy=(ri-(rows-1)/2);
+              f.style.setProperty('--dx',Math.round(ox*rnd(26,58)+rnd(-26,26))+'px');
+              f.style.setProperty('--dy',Math.round(oy*rnd(22,44)+rnd(-20,20))+'px');
+              f.style.setProperty('--rot',Math.round(rnd(-46,46))+'deg');
+              f.style.setProperty('--sc',rnd(.84,.99).toFixed(2));
+              f.style.setProperty('--d',Math.round(Math.sqrt(ox*ox+oy*oy)*40)+'ms');
+              ov.appendChild(f);
+            }
+          }
+          var ti=document.createElement('div'); ti.className='v-title'; ti.textContent='击破';
+          var sb=document.createElement('div'); sb.className='v-sub'; sb.textContent='对战面板已碎裂';
+          ov.appendChild(ti); ov.appendChild(sb);
+        }catch(e){}
+      },T.shatter);
+      setTimeout(function(){
+        try{if(ov.parentNode)ov.parentNode.removeChild(ov);}catch(e){}
+        try{if(liveBox)liveBox.style.visibility='';}catch(e){}
+      },T.cleanup);
+    }catch(e){}
+  }
+  window.__vb164={victory:victory,T:T};
+})();
+</script>
+
+
+<script id="v164-notes">
+/* v1.6.0.4：版本号 / 首页公告 / 邮件（处决氛围灯 · 彗星 20 秒上限 · 护盾免疫修复 · 破坏器标记 · 击败开裂碎裂） */
+(function(){
+  'use strict';
+  if(window.__v164n)return; window.__v164n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-164';
+  var POINTS=[
+    'BOSS 处决蓄能期间，界面四周亮起红色氛围灯（随蓄能进度变强、呼吸脉动），蓄能结束立即熄灭',
+    'BOSS 彗星追击设最长 20 秒：超过 20 秒仍未追上即判定成功逃脱，彗星条上也标明了「最长 20 秒，超时即逃脱」',
+    '修复护盾偶尔没免疫伤害：免疫判定改为「扣血之前就拦下」，护盾/脉冲护盾挡住时 0 伤害，并飘出「🛡 免疫 · 来源 -N」',
+    'BOSS 埋设破坏器时，倒计时条上会立起醒目的标记：💣 图标 + 竖向红色光柱 + 「破坏器 X.Xs 后引爆」实时倒计时',
+    '击败 BOSS 特效重做：对战框先开裂约 5 秒（十几道裂纹逐条爬满 + 渐强震屏），再用 2 秒整块碎成二十多片飞散，合计约 7 秒后揭示结算'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.4</b>'
+      +'<span class="ann-d">处决氛围灯 · 彗星 20 秒上限 · 护盾免疫修复 · 破坏器标记 · 击败 7 秒碎裂</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v164_mail'])return;
+      state.mailGranted['v164_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v164_mail';})){
+        var body='各位考生：<br><br>本版把 <b>BOSS 处决</b> 的存在感、<b>护盾免疫</b> 的可靠性、以及 <b>击败 BOSS</b> 的收尾一次性修到位。'
+          +'<br><br><b>一、BOSS 处决：红色氛围灯</b><br>'
+          +'· BOSS 血量跌破 5% 开始蓄能处决时，整个战斗界面四周会亮起红色氛围灯，并随蓄能进度逐渐变亮、呼吸脉动。<br>'
+          +'· 处决被打断或解除后氛围灯立即熄灭。<br><br>'
+          +'<b>二、BOSS 彗星追击：最长 20 秒</b><br>'
+          +'· 彗星追击从 100% 开始向你的位置逼近，此前没有时间上限。<br>'
+          +'· 现在最多追击 20 秒：超时仍未追上你，直接判定「成功逃脱」，不再有无限拉锯。<br><br>'
+          +'<b>三、护盾免疫修复</b><br>'
+          +'· 旧逻辑是「先扣血，再由下一次心跳把血量补回去」，与失败判定赛跑时会出现「护盾碎了但血还是掉了」。<br>'
+          +'· 现在所有伤害（反噬 / BOSS 攻击 / 破坏器反噬 / 彗星）都先问护盾与脉冲护盾，拦下即 0 伤害，并飘出「🛡 免疫 · 来源 -N」。<br><br>'
+          +'<b>四、破坏器落点可视化</b><br>'
+          +'· BOSS 埋设破坏器后，倒计时进度条上会出现 💣 图标与竖向红色光柱，正下方实时显示「破坏器 X.Xs 后引爆」。<br><br>'
+          +'<b>五、击败 BOSS：先开裂，再碎掉（约 7 秒）</b><br>'
+          +'· 阶段一（约 2 秒）对战面板表面出现十几道裂纹并逐渐加深，伴随越来越强的震屏。<br>'
+          +'· 阶段二面板碎成 24 块带锯齿边的碎片飞散，闪白 +「击破」大字。<br>'
+          +'· 阶段三碎片漂散淡出，约 7 秒后揭示结算面板。<br><br>'
+          +'祝你复习顺利！';
+        state.mailbox.push({id:'v164_mail',from:'系统 · 单词新生代',title:'v1.6.0.4 更新说明：处决氛围灯 · 彗星 20 秒 · 护盾免疫修复 · 破坏器标记 · 击败碎裂',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v164ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v164ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v164ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v164ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v164obs){
+      _host.__v164obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v165-notes">
+/* v1.6.0.5：版本号 / 首页公告 / 邮件（BOSS 血量随题量增长 · 词海再生 + 生命恢复 · 蓝色处决灯 · 图鉴 BOSS 技能 · 处决期无敌 30 秒 · 连对解除） */
+(function(){
+  'use strict';
+  if(window.__v165n)return; window.__v165n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-165';
+  var POINTS=[
+    'BOSS 血量改为「固定数值」：第 1 关 9000 / 第 2 关 9500 / 弱词关 8000–9500，不再与题目数量成正比',
+    'BOSS 新增「词海再生」：血量 ≤60% 时引导 3 秒回复 900 血量，引导期间答对 1 题即可打断（冷却 30 秒，不限制次数）',
+    'BOSS 新增被动「生命恢复」：第 3 关起 / 道具玩法练习战，每秒回复 8 血量（每秒一跳、每秒飘字）',
+    '玩家处决蓄能时也会亮起同款蓝色氛围灯；满 20 秒未手动释放会自动释放，并飘出伤害数字（脉冲 / 彗星 / 破坏器命中同样飘字）',
+    '图鉴新增「BOSS 专属技能」区块：破坏器埋雷 / 彗星追击 / 处决充能 / 词海再生 / 生命恢复（对照玩家用法与数值）',
+    'BOSS 处决期重做：进入处决期时 BOSS 无敌、充能缩短为 30 秒，期间额外追加题目；必须「连续」答对 6 题才能解除，断一次进度清零',
+    '玩家「彗星攻击」同样要求连续答对 3 题：中途答错即技能失效'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.5</b>'
+      +'<span class="ann-d">BOSS 血量随题量增长 · 词海再生 · 蓝色处决灯 · 图鉴 BOSS 技能 · 处决期无敌 30 秒</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v165_mail'])return;
+      state.mailGranted['v165_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v165_mail';})){
+        var body='各位考生：<br><br>本版围绕 <b>BOSS 战</b> 做了成长性与手感两方面的加强。'
+          +'<br><br><b>一、BOSS 血量随题目数量增长</b><br>'
+          +'· BOSS 血量不再固定 20000 上限，而是「每题基准血量 × 题量」：第 1 关约 1000/题、第 2 关（扫描关）1150/题、第 3 关起约 1050/题，题越多血越厚。<br>'
+          +'· 练习战的练习靶同样按 1000/题计算，血量随题量增长。<br><br>'
+          +'<b>二、BOSS 回血技能「词海再生」</b><br>'
+          +'· 触发：BOSS 血量 ≤60% 时发动，引导 3 秒后回复 <b>900 血量</b>。<br>'
+          +'· 打断：引导期间答对 1 题即可打断（打断后 30 秒冷却）。<br>'
+          +'· 次数：不限制每场次数，只看 30 秒冷却。<br><br>'
+          +'<b>三、BOSS 被动「生命恢复」</b><br>'
+          +'· 第 3 关起 / 道具玩法练习战中，BOSS 每秒回复 8 血量（每秒飘一次绿字）。<br>'
+          +'· 因为 BOSS 会回血，你对 BOSS 的伤害目标也会相应抬高，不再出现「打不穿」。<br><br>'
+          +'<b>四、处决与命中反馈</b><br>'
+          +'· 你的处决蓄能时，界面四周会亮起同款<b>蓝色</b>氛围灯；满 20 秒仍未手动释放将自动释放。<br>'
+          +'· 处决 / 脉冲 / 彗星 / 破坏器命中 BOSS 都会飘出伤害数字。<br><br>'
+          +'<b>五、图鉴新增「BOSS 专属技能」</b><br>'
+          +'· 单词对战页「📖 对战道具图鉴 · BOSS 技能」新增 BOSS 区块：破坏器埋雷 / 彗星追击 / 处决充能 / 词海再生 / 生命恢复（被动）。<br><br>'
+          +'<b>六、BOSS 处决期重做</b><br>'
+          +'· BOSS 血量 ≤5% 进入处决期：<b>BOSS 无条件无敌</b>（任何伤害 0），充能时间由 40 秒缩短为 <b>30 秒</b>。<br>'
+          +'· 30 秒期间会<b>额外追加题目</b>；你必须「<b>连续</b>」答对 6 题才能解除处决，中途答错一次进度清零。<br>'
+          +'· 30 秒内没解除：BOSS 处决发动，立即击败你。<br><br>'
+          +'<b>七、玩家彗星同样要求连续</b><br>'
+          +'· 「彗星攻击」的连续答对 3 题改为真正的「连续」：中途答错即技能失效，需要重新使用。<br><br>'
+          +'祝你刷词顺利！';
+        state.mailbox.push({id:'v165_mail',from:'系统 · 单词新生代',title:'v1.6.0.5 更新说明：BOSS 血量随题量增长 · 词海再生 · 处决期无敌 30 秒 · 连续 6 题解除',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v165ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v165ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v165ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v165ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v165obs){
+      _host.__v165obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+<script id="v166-notes">
+/* v1.6.0.6：版本号 / 首页公告 / 邮件（固定 BOSS 血量 · 绝对伤害 · 图鉴合并 · 开裂 1 秒炸开 2 秒） */
+(function(){
+  'use strict';
+  if(window.__v166n)return; window.__v166n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-166';
+  var POINTS=[
+    'BOSS 血量改为固定数值：第 1 关 9000 / 第 2 关 9500 / 弱词挑战关 8000–9500，不再与题目数量成正比',
+    '答题伤害改回绝对数值：不再按 BOSS 血量百分比缩放，答对就是固定伤害（题型基值 + 字母数 × 30）',
+    '道具与技能伤害改为固定值：处决满充 1600（每秒 +80）、彗星 700、破坏器 500、脉冲护盾每 1.5 秒 160',
+    'BOSS「生命恢复」改为每秒回复 8 血量，每秒一跳、每秒飘一次字；「词海再生」改为引导 3 秒回复 900 血量',
+    '图鉴合并：破坏器 / 彗星 / 处决写进道具条目的「BOSS 使用」一栏，BOSS 专属区块只保留词海再生与生命恢复',
+    '击败 BOSS 的碎裂演出修复：对话框快照不再空白，节奏改为开裂 1 秒 + 炸开 2 秒'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.6</b>'
+      +'<span class="ann-d">固定 BOSS 血量 · 绝对伤害 · 图鉴合并 · 碎裂 1 秒 + 2 秒</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v166_mail'])return;
+      state.mailGranted['v166_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v166_mail';})){
+        var body='各位考生：<br><br>本版把 BOSS 战的数值体系从「百分比」拉回「具体血量与伤害」。'
+          +'<br><br><b>一、BOSS 血量改为固定数值</b><br>'
+          +'· 第 1 关 9000、第 2 关 9500、弱词挑战第 3–6 关 8000 / 8500 / 9000 / 9500。<br>'
+          +'· 不再与题目数量成正比：题多的批次更容易打穿，题少的批次更难。<br>'
+          +'· 练习战靶子血量固定为 6000（道具玩法 6500）。<br><br>'
+          +'<b>二、答题伤害改回绝对数值</b><br>'
+          +'· 取消「按 BOSS 最大血量百分比缩放题目伤害」，答对就是该题型的固定伤害：题型基值 + 字母数 × 30。<br><br>'
+          +'<b>三、道具 / 技能伤害改为固定值</b><br>'
+          +'· 处决：每秒充能 +80 伤害，20 秒满充 = 1600。<br>'
+          +'· 彗星攻击：命中 700。<br>'
+          +'· 破坏器：命中 500。<br>'
+          +'· 脉冲护盾：每 1.5 秒 160（10 秒约 960）。<br><br>'
+          +'<b>四、BOSS 回血改固定值</b><br>'
+          +'· 生命恢复（被动）：每秒回复 8 血量，每秒一跳并飘一次字。<br>'
+          +'· 词海再生：引导 3 秒后回复 900 血量（引导期间答对 1 题可打断）。<br><br>'
+          +'<b>五、图鉴合并</b><br>'
+          +'· 破坏器 / 彗星 / 处决 的玩家与 BOSS 用法合并写在道具条目里（左侧「自己使用」、右侧「BOSS 使用」）。<br>'
+          +'· BOSS 专属技能区块只保留 BOSS 独有的：词海再生、生命恢复。<br><br>'
+          +'<b>六、击败 BOSS 的碎裂演出</b><br>'
+          +'· 修复对话框快照空白（之前克隆出来的面板丢掉了 #vb-war 作用域样式）。<br>'
+          +'· 节奏改为：开裂 1 秒 → 炸开 2 秒 → 露出结算。<br><br>'
+          +'祝你刷词顺利！';
+        state.mailbox.push({id:'v166_mail',from:'系统 · 单词新生代',title:'v1.6.0.6 更新说明：固定 BOSS 血量 · 绝对伤害 · 图鉴合并 · 碎裂 1 秒 + 2 秒',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v166ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v166ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v166ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v166ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v166obs){
+      _host.__v166obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v167-notes">
+/* v1.6.0.7：版本号 / 首页公告 / 邮件（BOSS 血量 = 关卡基础血量 + 题目数量与题型占比的额外血量） */
+(function(){
+  'use strict';
+  if(window.__v167n)return; window.__v167n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-167';
+  var POINTS=[
+    'BOSS 血量改为「基础血量 + 题目血量」：基础血量按关卡固定，额外血量按本场题目数量与题型占比累加',
+    '题目越多、题型越重，BOSS 血量越高：题目多的批次最终血量可以是基础血量的 2 倍、3 倍甚至更多',
+    '基础血量：第 1 关 9000 / 第 2 关 9500 / 弱词挑战第 3–6 关 8000 / 8500 / 9000 / 9500',
+    '练习战按第 3 关（正常玩法，基础 8000）与第 6 关（道具玩法，基础 9500）配置，再按你设定的题目数量与题型占比追加额外血量',
+    '题目伤害仍是绝对数值（题型基值 + 字母数 × 30），不再按 BOSS 血量百分比缩放'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.7</b>'
+      +'<span class="ann-d">BOSS 血量 = 基础血量 + 题目数量与题型占比</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v167_mail'])return;
+      state.mailGranted['v167_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v167_mail';})){
+        var body='各位考生：<br><br>本版调整的是 BOSS 的<b>血量模型</b>。<br><br>'
+          +'<b>一、BOSS 血量 = 基础血量 + 题目血量</b><br>'
+          +'· 基础血量按关卡固定：第 1 关 9000、第 2 关 9500、弱词挑战第 3–6 关 8000 / 8500 / 9000 / 9500。<br>'
+          +'· 额外血量按「本场题目的自然伤害」累加：每道题的伤害按题型基值 + 字母数 × 30 计算，加起来再 × 0.5 计入额外血量。<br>'
+          +'· 因此题目越多、主观题（拼写 / 释义）占比越高，BOSS 血量越高：题目多的批次最终血量可达基础血量的 2 倍、3 倍甚至更多。<br><br>'
+          +'<b>二、练习战配置</b><br>'
+          +'· 普通玩法取第 3 关基础血量（8000），道具玩法取第 6 关基础血量（9500）。<br>'
+          +'· 再根据你设定的题目数量与各题型占比，按同一规则追加额外血量。<br><br>'
+          +'<b>三、伤害仍是绝对数值</b><br>'
+          +'· 答对依然是固定伤害（题型基值 + 字母数 × 30），不按 BOSS 血量百分比缩放。<br>'
+          +'· 道具与技能也是固定值：处决满充 1600、彗星 700、破坏器 500、脉冲护盾每 1.5 秒 160。<br><br>'
+          +'祝你刷词顺利！';
+        state.mailbox.push({id:'v167_mail',from:'系统 · 单词新生代',title:'v1.6.0.7 更新说明：BOSS 血量 = 基础血量 + 题目数量与题型占比',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v167ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v167ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v167ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v167ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v167obs){
+      _host.__v167obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v168-notes">
+/* v1.6.0.8：版本号 / 首页公告 / 邮件（强力技能改百分比伤害 + 商店新增伤害 / 血量 / 回血三类道具） */
+(function(){
+  'use strict';
+  if(window.__v168n)return; window.__v168n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-168';
+  var POINTS=[
+    '强力技能改为「百分比最大血量」伤害：处决每秒充能 1%、满 20 秒 = 20% 最大血量；彗星 5%；破坏器 4%',
+    '基础题伤与脉冲护盾仍为绝对数值（题型基值 + 字母数 × 30 / 每 1.5 秒 160）',
+    '局内商店新增三件强化道具：狂暴药剂（本场对 BOSS 伤害 +50%）、生命强化（最大血量 +400 并立刻回复 400）、回春秘药（本场答对回血 +100%）',
+    '三件强化道具都在道具栏使用（上限 2 格），买下=入栏；可叠加（伤害与回血各自上限 ×4）',
+    '顶部道具条会显示当前生效的加成：伤害 ×、回血 ×、血量 +'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.8</b>'
+      +'<span class="ann-d">强力技能改百分比伤害 · 商店新增伤害 / 血量 / 回血道具</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v168_mail'])return;
+      state.mailGranted['v168_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v168_mail';})){
+        var body='各位考生：<br><br>本版把<b>强力技能的伤害改成百分比最大血量</b>，并在<b>局内商店</b>补了三件强化道具。<br><br>'
+          +'<b>一、强力技能改百分比（按最大血量结算）</b><br>'
+          +'· <b>处决</b>：每秒充能 1% 最大血量，满 20 秒自动释放 = <b>20% 最大血量</b>真实伤害（之前是固定 1600）。<br>'
+          +'· <b>彗星攻击</b>：命中造成 <b>5% 最大血量</b>（之前 700）。<br>'
+          +'· <b>破坏器</b>：命中造成 <b>4% 最大血量</b>（之前 500）。<br>'
+          +'· 以上都是「你打 BOSS」的数值，题伤与脉冲护盾保持绝对数值。<br><br>'
+          +'<b>二、商店新增三件强化道具</b><br>'
+          +'· <b>狂暴药剂</b>（180 金币）：使用后本场你对 BOSS 的所有伤害 +50%（题目 / 处决 / 彗星 / 破坏器 / 脉冲都吃这个乘区，可叠加，最多 ×4）。<br>'
+          +'· <b>生命强化</b>（160 金币）：使用后本场最大血量 +400，并立刻回复 400 血量（可叠加）。<br>'
+          +'· <b>回春秘药</b>（150 金币）：使用后本场答对题目的回血效果 +100%（回复翻倍，可叠加，最多 ×4）。<br>'
+          +'· 买下即入道具栏（上限 2 格），点道具栏即可使用；顶部道具条会显示「伤害 ×1.5 / 回血 ×2 / 血量 +400」。<br><br>'
+          +'祝刷词顺利！';
+        state.mailbox.push({id:'v168_mail',from:'系统 · 单词新生代',title:'v1.6.0.8 更新说明：强力技能改百分比伤害 · 商店新增伤害 / 血量 / 回血道具',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v168ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v168ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v168ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v168ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v168obs){
+      _host.__v168obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<style id="v169-vic-css">
+/* v1.6.0.9：击败 BOSS 取消碎裂 —— 全屏变暗 + 击败动画（低调、只用 opacity/transform） */
+#vb169-vic{position:fixed;inset:0;z-index:9760;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#vb169-vic .v-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(8,14,26,.72),rgba(2,5,11,.94) 70%);
+  opacity:0;animation:vb169Dim 2.5s cubic-bezier(.3,.8,.3,1) forwards}
+@keyframes vb169Dim{0%{opacity:0}16%{opacity:.55}34%{opacity:1}70%{opacity:.92}100%{opacity:0}}
+#vb169-vic .v-glow{position:absolute;left:50%;top:46%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,196,255,.22),rgba(124,196,255,0) 68%);transform:scale(.4);opacity:0;
+  animation:vb169Glow 2.3s ease-out forwards}
+@keyframes vb169Glow{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1)}70%{opacity:.7;transform:scale(1.06)}100%{opacity:0;transform:scale(1.14)}}
+#vb169-vic .v-ring{position:absolute;left:50%;top:46%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;
+  border:2px solid rgba(168,216,255,.85);opacity:0;animation:vb169Ring 1.15s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes vb169Ring{0%{opacity:.95;transform:scale(.25)}100%{opacity:0;transform:scale(2.6)}}
+#vb169-vic .v-title{position:relative;font-size:clamp(46px,8vw,86px);font-weight:900;letter-spacing:.14em;color:#fff;
+  text-shadow:0 0 28px rgba(140,205,255,.9),0 0 72px rgba(60,130,220,.7),0 6px 18px rgba(0,0,0,.75);
+  animation:vb169Title 2.1s cubic-bezier(.22,1,.36,1) both}
+@keyframes vb169Title{0%{opacity:0;transform:scale(2.1);letter-spacing:.5em}18%{opacity:1;transform:scale(.94)}30%{transform:scale(1.04)}76%{opacity:1}100%{opacity:0;transform:scale(1.12);letter-spacing:.2em}}
+#vb169-vic .v-sub{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-size:13px;letter-spacing:.44em;color:#c6ddff;
+  text-shadow:0 0 16px rgba(120,190,255,.7);animation:vb169Sub 1.9s ease-out both}
+@keyframes vb169Sub{0%{opacity:0;transform:translate(-50%,-38%)}22%{opacity:1}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+#vb169-vic .v-bar{position:absolute;left:50%;top:62%;transform:translate(-50%,0);width:min(420px,60vw);height:3px;border-radius:3px;
+  background:linear-gradient(90deg,rgba(124,196,255,0),rgba(124,196,255,.9),rgba(124,196,255,0));opacity:0;
+  animation:vb169Bar 1.6s ease-out forwards}
+@keyframes vb169Bar{0%{opacity:0;width:0}20%{opacity:1;width:min(420px,60vw)}100%{opacity:0;width:min(520px,72vw)}}
+@media (prefers-reduced-motion: reduce){
+  #vb169-vic .v-dim,#vb169-vic .v-glow,#vb169-vic .v-ring,#vb169-vic .v-title,#vb169-vic .v-sub,#vb169-vic .v-bar{animation-duration:.01s!important}
+}
+</style>
+
+<script id="v169-vic">
+/* v1.6.0.9：击败 BOSS 不再碎裂 —— 全屏变暗 + 击败动画 */
+(function(){
+  'use strict';
+  if(window.__vb169)return; window.__vb169=1;
+  function $(id){return document.getElementById(id);}
+  function victory(){
+    try{
+      var old=$('vb164-vic'); if(old&&old.parentNode)old.parentNode.removeChild(old);
+      var old2=$('vb163-vic'); if(old2&&old2.parentNode)old2.parentNode.removeChild(old2);
+      if($('vb169-vic'))return;
+      var ov=document.createElement('div'); ov.id='vb169-vic';
+      ov.innerHTML='<i class="v-dim"></i><i class="v-glow"></i>'
+        +'<i class="v-ring" style="--d:0s"></i><i class="v-ring" style="--d:.16s"></i><i class="v-ring" style="--d:.34s"></i>'
+        +'<div class="v-title">\u51fb\u8d25</div><div class="v-sub">BOSS \u5df2\u5012\u4e0b \u00b7 \u6218\u6597\u7ed3\u675f</div>'
+        +'<i class="v-bar"></i>';
+      document.body.appendChild(ov);
+      setTimeout(function(){try{if(ov.parentNode)ov.parentNode.removeChild(ov);}catch(e){}},2400);
+    }catch(e){}
+  }
+  window.__vb169={victory:victory};
+  /* 覆盖 v164 / v163 的旧碎裂版 */
+  try{ if(window.__vb164)window.__vb164.victory=victory; }catch(e){}
+  try{ if(window.__vb163)window.__vb163.victory=victory; }catch(e){}
+})();
+</script>
+
+<script id="v169-notes">
+/* v1.6.0.9：版本号 / 首页公告 / 邮件（击败改全屏变暗 + 数值再平衡） */
+(function(){
+  'use strict';
+  if(window.__v169n)return; window.__v169n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-169';
+  var POINTS=[
+    '击败 BOSS 不再碎裂：改为整个界面变暗 + 击败动画（击破大字、扩散光环、收尾光线），全程约 2.4 秒',
+    '狂暴药剂改为可升级：每使用一次本场攻击力 +2%，最多 +10%（5 级封顶），不再是 +50% 可叠加',
+    '连击增伤上限下调到 15%（原 50%）：连击第 3 题起 +10%，第 4 题起封顶 +15%',
+    '单次答对伤害上限 999：不会再出现一题四位数',
+    'BOSS 普通攻击伤害 25 → 60（每 20 秒一次）',
+    'BOSS 血量重新配平：基础血量下调、题量系数 0.5 → 0.75（100 题的仗大约要打到 75 题）'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.9</b>'
+      +'<span class="ann-d">击败改成全屏变暗 · 数值再平衡</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v169_mail'])return;
+      state.mailGranted['v169_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v169_mail';})){
+        var body='各位考生：<br><br>本版是<b>手感与数值的收尾调整</b>，共五项。<br><br>'
+          +'<b>一、击败 BOSS 不再碎裂</b><br>'
+          +'· 取消原来的开裂 + 整屏碎片飞散，改为<b>整个界面变暗</b> + <b>击败动画</b>（击破大字、扩散光环、扫光收束），约 2.4 秒后恢复并显示结算。<br><br>'
+          +'<b>二、狂暴药剂改为升级制</b><br>'
+          +'· 每使用一次：本场攻击力 <b>+2%</b>，<b>最多 +10%</b>（5 级封顶）。之前是每次 +50%、最高 ×4，太夸张了；现在商店按钮会显示当前等级。<br><br>'
+          +'<b>三、连击增伤下调</b><br>'
+          +'· 连击第 3 题起 +10%，第 4 题起<b>封顶 +15%</b>（原来是最高 +50%）。<br><br>'
+          +'<b>四、单次答对伤害上限 999</b><br>'
+          +'· 无论暴击、连击、强化怎么叠，单次答对的伤害<b>不会超过 999</b>，不会再出现一题四位数。<br><br>'
+          +'<b>五、BOSS 普通攻击加强</b><br>'
+          +'· BOSS 每 20 秒的普通攻击从 <b>25</b> 提升到 <b>60</b>，站着不动会更危险，记得及时答对回血。<br><br>'
+          +'<b>六、BOSS 血量重新配平</b><br>'
+          +'· 单次伤害封顶 999 之后，血量也跟着重配了一次：<b>基础血量大幅下调</b>（第 1–6 关 1000 / 1100 / 900 / 950 / 1000 / 1100）、<b>题量系数 0.5 → 0.75</b>。<br>'+'· 效果是「题越多、仗越长」：100 道题的练习战大约要打到 75 题才分出胜负，而 8–12 词的小批次（13–24 题）仍然能正常打完。<br><br>'
+          +'祝刷词顺利！';
+        state.mailbox.push({id:'v169_mail',from:'系统 · 单词新生代',title:'v1.6.0.9 更新说明：击败改全屏变暗 · 数值再平衡（狂暴升级 / 连击 15% / 单次上限 999 / BOSS 攻击 60）',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v169ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v169ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v169ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v169ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v169obs){
+      _host.__v169obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v1610-notes">
+/* v1.6.1.0：版本号 / 首页公告 / 邮件（BOSS 词海再生改 5 秒蓄力 + 答对 2 题打断 + 回复 40%；被动回血改按进度百分比） */
+(function(){
+  'use strict';
+  if(window.__v1610n)return; window.__v1610n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-1610';
+  var POINTS=[
+    'BOSS「词海再生」：蓄力 5 秒，期间累计答对 2 题即可打断；否则立即回复最大血量 40%',
+    'BOSS 被动「生命恢复」改为按最大血量百分比回复，并随题目进度分档增强',
+    '进度 0-25%：每秒 0.5% 最大血量；25-50%：1%；50-75%：1.5%；75-100%：2%',
+    '每跳飘一次绿字，回血比原来（每秒 8 点）明显更凶'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>更新</b>'
+      +'<span class="ann-d">BOSS 回血全面加强 · 词海再生 5 秒蓄力回 40%</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){ /* v1.6.0.2：公告卡合并到 ann-1612（本版汇总卡），不再单独插卡 */ return; }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v1610_mail'])return;
+      state.mailGranted['v1610_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v1610_mail';})){
+        var body='各位考生：<br><br>本版把 BOSS 的 <b>回血</b>整个重做了。<br><br>'
+          +'<b>一、BOSS「词海再生」</b><br>'
+          +'· 触发条件不变：BOSS 血量 ≤60% 时发动。<br>'
+          +'· <b>蓄力 5 秒</b>（原 3 秒），期间<b>累计答对 2 题</b>即可打断（原为 1 题）。<br>'
+          +'· 没被打断则在蓄力结束时<b>立即回复最大血量的 40%</b>（原为固定 900 点）。<br>'
+          +'· 打断 / 完成后冷却 30 秒，不限制次数。<br><br>'
+          +'<b>二、BOSS 被动「生命恢复」改为百分比 + 随进度增强</b><br>'
+          +'· 不再每秒固定回 8 点，而是按<b>最大血量百分比</b>回复，并按本场题目进度分档：<br>'
+          +'&nbsp;&nbsp;进度 0-25% → 每秒 <b>0.5%</b> 最大血量<br>'
+          +'&nbsp;&nbsp;进度 25-50% → 每秒 <b>1%</b><br>'
+          +'&nbsp;&nbsp;进度 50-75% → 每秒 <b>1.5%</b><br>'
+          +'&nbsp;&nbsp;进度 75-100% → 每秒 <b>2%</b><br>'
+          +'· 仍然是每秒一跳、每跳飘一次绿字；第 3 关起 / 道具玩法练习战生效。<br>'
+          +'· 换句话说：<b>拖得越久越难磨</b>，前半程尽快把血线压下去，后半程必须连着答题，别给 BOSS 攒血的机会。<br><br>'
+          +'祝刷词顺利！';
+        state.mailbox.push({id:'v1610_mail',from:'系统 · 单词新生代',title:'更新说明：BOSS 回血全面加强（词海再生 5 秒蓄力 · 被动回血按进度百分比）',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v1610ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v1610ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v1610ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v1610ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v1610obs){
+      _host.__v1610obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v1611-notes">
+/* v1.6.1.1：版本号 / 首页公告 / 邮件（取消单次伤害 999 上限；生命强化改升级制最多 10 级；回春秘药最多 4 级） */
+(function(){
+  'use strict';
+  if(window.__v1611n)return; window.__v1611n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-1611';
+  var POINTS=[
+    '取消单次答对伤害的 999 上限，高位伤害（连击 / 暴击 / 狂暴）重新生效',
+    '「生命强化」改为升级道具：每级最大血量 +400 并回 400，最多 10 级（最高 +4000）',
+    '「回春秘药」改为升级道具：每级本场回血 +100%，最多 4 级（回血 ×5）',
+    '商店按钮直接显示「升级 Lv.N/10」「升级 Lv.N/4」，满级后按钮置灰',
+    'BOSS 被动「生命恢复」减半：进度 0-25%/25-50%/50-75%/75-100% → 每秒 0.5% / 1% / 1.5% / 2% 最大血量'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>更新</b>'
+      +'<span class="ann-d">解除 999 上限 · 生命强化 10 级 · 回春秘药 4 级</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){ /* v1.6.0.2：公告卡合并到 ann-1612（本版汇总卡），不再单独插卡 */ return; }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      if(state.mailGranted['v1611_mail'])return;
+      state.mailGranted['v1611_mail']=true;
+      if(!state.mailbox.some(function(m){return m&&m.id==='v1611_mail';})){
+        var body='各位考生：<br><br>本版是对战斗数值的解绑与道具改版。<br><br>'
+          +'<b>一、取消单次答对伤害的 999 上限</b><br>'
+          +'· 连击 / 暴击 / 狂暴药剂叠加后的高位伤害重新生效。<br>'
+          +'· 上一版为防止「一两题秒掉 BOSS」加的 999 封顶已移除；BOSS 血量仍按「关卡基础血量 + 本场每题自然伤害之和 × 0.75」计算。<br><br>'
+          +'<b>二、「生命强化」改为升级道具（最多 10 级）</b><br>'
+          +'· 每升 1 级：本场最大血量 +400，并立刻回复 400 血量。<br>'
+          +'· 上限 10 级，最高 +4000 最大血量。<br>'
+          +'· 商店按钮显示「升级 Lv.N/10」，满级后置灰并提示已满级。<br><br>'
+          +'<b>三、「回春秘药」改为升级道具（最多 4 级）</b><br>'
+          +'· 每升 1 级：本场答对题目的回血效果 +100%。<br>'
+          +'· 上限 4 级，满级时回血 ×5。<br>'
+          +'· 商店按钮显示「升级 Lv.N/4」，满级后置灰并提示已满级。<br><br>'
+          +'<b>四、BOSS 被动「生命恢复」减半</b><br>'
+          +'· 按题目进度分档的每秒回复量整体减半：0-25% → 0.5% 最大血量，25-50% → 1%，50-75% → 1.5%，75-100% → 2%。<br>'
+          +'· 词海再生（蓄力 5 秒 / 答对 2 题打断 / 回 40%）不变。<br><br>'
+          +'祝刷词顺利！';
+        state.mailbox.push({id:'v1611_mail',from:'系统 · 单词新生代',title:'更新说明：解除单次伤害 999 上限 · 生命强化 10 级 · 回春秘药 4 级',body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v1611ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v1611ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v1611ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v1611ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v1611obs){
+      _host.__v1611obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
+})();
+</script>
+
+<script id="v1612-notes">
+/* v1.6.1.2：版本号 / 首页公告 / 邮件（词海再生 40%→30%；连击增伤上限 15%→50%） */
+(function(){
+  'use strict';
+  if(window.__v1612n)return; window.__v1612n=1;
+  function $(id){return document.getElementById(id);}
+  var ANN_ID='ann-1612';
+  var POINTS=[
+    '道具玩法修复：局内商店层级提到战斗层之上（不再被盖住）；打开商店期间倒计时/彗星/护盾/子弹时间/BOSS 处决全部冻结',
+    '道具栏上限 2、点道具栏使用；答对题目 12% 概率掉一个道具；彗星追击新增「追赶进度」条',
+    '取消单次答对伤害的 999 上限；生命强化改升级制（最多 10 级 +4000 血）；回春秘药最多 4 级（回血 ×5）',
+    'BOSS 被动「生命恢复」两轮下调：进度 0-25%/25-50%/50-75%/75-100% → 每秒 0.25% / 0.5% / 0.75% / 1% 最大血量',
+    '新增「越战越强」：本场每答对一题，攻击力永久 +1%（作用于题目伤害与处决/彗星/破坏器/脉冲，顶栏显示当前倍率）',
+    'BOSS 处决期（无敌 30 秒）内被动「生命恢复」不再回血；子弹时间改为同时放慢 BOSS 回血（×0.2）与彗星追赶（×0.2）',
+    'BOSS「词海再生」回复量 40% → 30% 最大血量（蓄力 5 秒 / 答对 2 题打断不变）',
+    '连击增伤上限 15% → 50%：从第 3 连起每多 1 连 +10%，第 7 连起封顶 +50%'
+  ];
+  function annHTML(){
+    return '<div class="ann-card" id="'+ANN_ID+'">'
+      +'<div class="ann-h"><span class="ann-tag new">NEW</span><b>v1.6.0.2</b>'
+      +'<span class="ann-d">战斗数值回调：词海再生 30% · 连击上限 50% · 回血减半 · 解除 999 上限</span></div>'
+      +'<ul class="ann-ul">'+POINTS.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'
+      +'</div>';
+  }
+  function ensureAnn(){
+    var list=$('ann-list'); if(!list)return;
+    if($(ANN_ID))return;
+    var tmp=document.createElement('div'); tmp.innerHTML=annHTML();
+    var node=tmp.firstElementChild; if(!node)return;
+    list.insertBefore(node,list.firstChild);
+  }
+  var TITLE1612='v1.6.0.2 更新说明：词海再生 30% · 连击增伤上限 50% · 回血再减半 · 解除 999 上限 · 越战越强';
+  function body1612(){
+    return '各位考生：<br><br>本版继续调低后期难度。<br><br>'
+          +'<b>一、BOSS「词海再生」回复量下调</b><br>'
+          +'· 由回复最大血量的 <b>40%</b> 下调为 <b>30%</b>。<br>'
+          +'· 触发条件（血量 ≤60%）、蓄力 5 秒、期间累计答对 2 题可打断、打断后 30 秒冷却均不变。<br><br>'
+          +'<b>二、连击增伤上限提高</b><br>'
+          +'· 由封顶 <b>+15%</b> 提高到封顶 <b>+50%</b>。<br>'
+          +'· 规则：第 3 连起每多 1 连 +10%，第 7 连起达到 +50% 封顶。<br>'
+          +'· 连击增伤作用于题目伤害 / 处决 / 彗星 / 破坏器 / 脉冲。<br><br>'
+          +'<b>三、BOSS 被动「生命恢复」再降一档</b><br>'
+          +'· 进度 0-25% → 每秒 <b>0.25%</b> 最大血量；25-50% → 0.5%；50-75% → 0.75%；75-100% → 1%。<br><br>'
+          +'<b>四、新增「越战越强」</b><br>'
+          +'· 本场每答对一题，攻击力<b>永久 +1%</b>（本场累计，不因连击中断清零）。<br>'
+          +'· 作用于题目伤害与处决 / 彗星 / 破坏器 / 脉冲；顶栏会显示当前「攻击 ×N.NN」。<br><br>'
+          +'<b>五、BOSS 处决期停用被动回血</b><br>'
+          +'· BOSS 处决期（无敌 30 秒、需连续答对 6 题解除）期间，被动「生命恢复」不再生效。<br><br>'
+          +'<b>六、子弹时间覆盖面扩大</b><br>'
+          +'· 子弹时间（10 秒）除倒计时外，现在同时把 <b>BOSS 被动回血</b> 与 <b>彗星追赶</b> 一起放慢 80%。<br><br>'
+          +'目的：解决「前面打得动、后期越打越打不动」的手感问题。<br><br>'
+          +'祝刷词顺利！';
+  }
+  function ensureMail(){
+    try{
+      state.mailbox=Array.isArray(state.mailbox)?state.mailbox:[];
+      state.mailGranted=state.mailGranted||{};
+      var _has=state.mailbox.filter(function(m){return m&&m.id==='v1612_mail';})[0];
+      state.mailGranted['v1612_mail']=true;
+      if(_has&&_has.__v1621!==1){
+        try{ _has.title=TITLE1612; _has.__v1621=1; _has.body=body1612(); }catch(e){}
+      }
+      if(!_has){
+        var body=body1612();
+        state.mailbox.push({id:'v1612_mail',from:'系统 · 单词新生代',title:TITLE1612,body:body,ts:Date.now(),read:false});
+      }
+    }catch(e){}
+  }
+  function fixOldTitles(){
+    try{
+      (state.mailbox||[]).forEach(function(m){
+        if(!m)return;
+        if(/^v1\.6\.1\.0\s/.test(m.title||''))m.title=m.title.replace(/^v1\.6\.1\.0\s/,'');
+        if(/^v1\.6\.1\.1\s/.test(m.title||''))m.title=m.title.replace(/^v1\.6\.1\.1\s/,'');
+        if(/^v1\.6\.1\.2\s/.test(m.title||''))m.title=m.title.replace(/^v1\.6\.1\.2\s/,'v1.6.0.2 ');
+        if(m.id==='v162_mail'&&/^v1\.6\.0\.2\s/.test(m.title||''))m.title=m.title.replace(/^v1\.6\.0\.2\s/,'');
+      });
+    }catch(e){}
+  }
+  function boot(){ ensureAnn(); ensureMail(); fixOldTitles(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  try{
+    var _rh=window.renderHome;
+    if(typeof _rh==='function'&&!_rh.__v1612ann){
+      window.renderHome=function(){var r=_rh.apply(this,arguments);ensureAnn();return r;};
+      window.renderHome.__v1612ann=1;
+    }
+    var _sp=window.switchPage;
+    if(typeof _sp==='function'&&!_sp.__v1612ann){
+      window.switchPage=function(n){var r=_sp.apply(this,arguments);if(n==='home'){try{ensureAnn();}catch(e){}}return r;};
+      window.switchPage.__v1612ann=1;
+    }
+    var _host=document.getElementById('ann-list');
+    if(_host&&!_host.__v1612obs){
+      _host.__v1612obs=1;
+      try{new MutationObserver(function(){ensureAnn();}).observe(_host,{childList:true});}catch(e){}
+    }
+  }catch(e){}
+  try{setTimeout(ensureAnn,2500);}catch(e){}
+  try{setInterval(function(){try{if(document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'))ensureAnn();}catch(e){}},1500);}catch(e){}
 })();
 </script>
 
